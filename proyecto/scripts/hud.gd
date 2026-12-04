@@ -82,7 +82,6 @@ var _guide_prompt: String = ""
 
 @onready var results_falls: Label = $Root/ResultsPanel/VBox/ResultsFalls
 
-@onready var results_coin_breakdown: Label = $Root/ResultsPanel/VBox/ResultsCoinBreakdown
 
 @onready var time_caption: Label = $Root/ResultsPanel/VBox/TimeCaption
 
@@ -137,6 +136,9 @@ func _ready() -> void:
 		medal_label.text = tr("Oro ≤ %s") % _format_threshold(_level_info.gold_time)
 		_build_progress_ticks()
 	_connect_manager()
+	_fit_left_chip()
+	_fit_right_chip()
+	_fit_rank_chip()
 	_connect_director()
 	_locale = TranslationServer.get_locale()
 	SaveManager.settings_changed.connect(_on_settings_changed)
@@ -288,6 +290,7 @@ func _on_checkpoints_updated(completed: int, total: int) -> void:
 	checkpoints_chip.visible = total > 0
 	if total > 0:
 		checkpoints_label.text = tr("CP %d/%d") % [completed, total]
+		_fit_left_chip()
 		if progress_ticks.get_child_count() == 0:
 			_build_progress_ticks()
 
@@ -297,6 +300,24 @@ func _on_best_time_updated(time: float) -> void:
 		best_time_label.text = tr("Récord: --")
 	else:
 		best_time_label.text = tr("Récord: %s") % _format_time(time)
+	_fit_right_chip()
+
+
+## El marco de cada chip mide lo que mide su texto: ni un píxel de más.
+func _fit_left_chip() -> void:
+	checkpoints_chip.offset_right = (
+		checkpoints_chip.offset_left + checkpoints_chip.get_combined_minimum_size().x
+	)
+
+
+func _fit_right_chip() -> void:
+	top_right_chip.offset_left = (
+		top_right_chip.offset_right - top_right_chip.get_combined_minimum_size().x
+	)
+
+
+func _fit_rank_chip() -> void:
+	rank_chip.offset_left = rank_chip.offset_right - rank_chip.get_combined_minimum_size().x
 
 
 ## El idioma se puede cambiar desde la pausa: los textos ya formateados no
@@ -310,6 +331,7 @@ func _on_settings_changed() -> void:
 		medal_label.text = tr("Oro ≤ %s") % _format_threshold(_level_info.gold_time)
 	if _manager != null:
 		_on_best_time_updated(_manager.best_time)
+	_fit_right_chip()
 
 
 func _on_countdown_tick(value: int) -> void:
@@ -342,6 +364,7 @@ func _on_rank_updated(rank: int, total: int) -> void:
 		tr("Ronda %d/%d · %d.º/%d")
 		% [GameSession.round, GameSession.total_rounds(), rank, total]
 	)
+	_fit_rank_chip()
 	rank_chip.visible = true
 
 
@@ -356,6 +379,7 @@ func _on_qualification_result(qualified: bool, rank: int, qualifiers: int) -> vo
 		tr("Ronda %d/%d · %d.º/%d · %s")
 		% [GameSession.round, GameSession.total_rounds(), rank, total, state]
 	)
+	_fit_rank_chip()
 	if results_rank:
 		results_rank.text = tr("%d.º de %d · %s") % [rank, total, state]
 	rank_chip.visible = true
@@ -374,8 +398,8 @@ func _on_results_ready(data: Dictionary) -> void:
 
 	# El tiempo es el héroe: 64 px, sin prefijo. El récord deja de repetirlo:
 	# cuando es nuevo, se anuncia como sello y no como una segunda cifra.
-	results_panel.offset_top = -310.0
-	results_panel.offset_bottom = 310.0
+	results_panel.offset_top = -260.0
+	results_panel.offset_bottom = 260.0
 	_hide_hud_chrome()
 	time_caption.show()
 	results_time.show()
@@ -404,10 +428,6 @@ func _on_results_ready(data: Dictionary) -> void:
 		tr("Total %s · %s")
 		% [_coins_text(int(data.get("coins_total", 0))), fall_text]
 	)
-	if results_coin_breakdown != null:
-		var breakdown: Dictionary = data.get("coins_breakdown", {})
-		results_coin_breakdown.text = _coin_breakdown_text(breakdown)
-		results_coin_breakdown.visible = not results_coin_breakdown.text.is_empty()
 
 	results_rank.remove_theme_font_size_override("font_size")
 	results_rank.modulate = Color(1, 1, 1, 1)
@@ -487,7 +507,6 @@ func _on_failed(reason: String) -> void:
 	results_rank.text = ""
 	results_coins.hide()
 	results_falls.hide()
-	results_coin_breakdown.hide()
 	# Perder no debe costar volver a navegar el menu: se puede reintentar en el sitio.
 	retry_button.visible = true
 	next_round_button.visible = false
@@ -507,8 +526,6 @@ func _coins_text(amount: int) -> String:
 	return tr("%d moneda") % amount if amount == 1 else tr("%d monedas") % amount
 
 
-## Recibo de la recompensa, una línea por concepto: base, tiempo, puesto y
-## medalla. Se lee debajo del hairline, no como una frase de desarrollo.
 ## Al abrirse la segunda pantalla, el HUD se retira: el tiempo del panel es el
 ## único protagonista sobre el fotograma de meta.
 func _hide_hud_chrome() -> void:
@@ -522,22 +539,6 @@ func _hide_hud_chrome() -> void:
 	progress_marker.hide()
 	progress_goal.hide()
 
-
-func _coin_breakdown_text(breakdown: Dictionary) -> String:
-	if breakdown.is_empty():
-		return ""
-	var parts: Array[String] = [tr("Base %d") % int(breakdown.get("base", 0))]
-	var time_coins := int(breakdown.get("time", 0))
-	if time_coins > 0:
-		parts.append(tr("Tiempo %d") % time_coins)
-	var place := int(breakdown.get("place", 0))
-	var place_coins := int(breakdown.get("position", 0))
-	if place > 0 and place_coins > 0:
-		parts.append(tr("Puesto %dº %d") % [place, place_coins])
-	var medal_coins := int(breakdown.get("medal", 0))
-	if medal_coins > 0:
-		parts.append(tr("Medalla %d") % medal_coins)
-	return "\n".join(parts)
 
 
 func _style_medal_chip(medal: String) -> void:

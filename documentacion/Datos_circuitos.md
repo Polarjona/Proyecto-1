@@ -52,7 +52,7 @@ Resultado de la última pasada con Godot 4.7.2 en esta máquina:
 
 | Comprobación                         | Resultado |
 | ------------------------------------ | --------- |
-| Suite obligatoria (`run_tests.sh`)   | 14/14 en verde |
+| Suite obligatoria (`run_tests.sh`)   | 15/15 en verde |
 | Escenas (`check_scenes`)             | 40/40 OK |
 | Tests largos de bots                 | 3/3 OK |
 | `levels_bots_test` — Spin Go Round   | 126,0 s |

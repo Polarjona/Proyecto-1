@@ -280,8 +280,6 @@ func _default_data() -> Dictionary:
 			"vsync": true,
 			"assisted": false,
 			"language": "es",
-			"fullscreen": false,
-			"reduced_motion": false,
 		},
 		"stats":
 		{
@@ -414,12 +412,6 @@ func apply_settings() -> void:
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
 	)
-	var fullscreen := bool(settings.get("fullscreen", false))
-	var mode := DisplayServer.window_get_mode()
-	if fullscreen and mode != DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	elif not fullscreen and mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 ## Calidad (0 = bajo, 1 = medio, 2 = alto): MSAA 2x y SSAO/SSIL solo en alto,
