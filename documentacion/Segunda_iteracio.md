@@ -103,8 +103,8 @@ Además de los obstáculos reutilizables (recuento en [Datos de referencia](Dato
 
 - Perfil JSON versionado en `user://profile.json`, con récord y splits **por circuito**, medallas, monedas, estadísticas, ajustes, personaje y tutorial.
 - Migración automática del antiguo `user://best_time.save` y de perfiles de versiones anteriores.
-- Monedas por medalla, tiempo y puesto, con desglose en el panel de resultados.
-- Ajustes de volumen de música/SFX, intensidad de sacudida, sensibilidad de ratón y pantalla completa.
+- Monedas por medalla, tiempo y puesto, con el total en el panel de resultados.
+- Ajustes de volumen de música/SFX, intensidad de sacudida y sensibilidad de ratón.
 
 ### 3.6 Personajes, lobby y audio
 

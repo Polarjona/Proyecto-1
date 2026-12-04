@@ -36,13 +36,7 @@ const CATALAN := {
 	"CON BOTS · CLASIFICACIÓN EN VIVO": "AMB BOTS · CLASSIFICACIÓ EN VIU",
 	"TEMPORADA": "TEMPORADA",
 	"RUTA DE CIRCUITOS": "RUTA DE CIRCUITS",
-	"4 rondas, 4 circuitos. Clasifícate en el top 3 y llega a la final.":
-	"4 rondes, 4 circuits. Classifica't entre els 3 primers i arriba a la final.",
 	"5 RONDAS": "5 RONDES",
-	"El torneo recorre cuatro circuitos en orden; el quinto es solo para la carrera clásica.":
-	"El torneig recorre quatre circuits en ordre; el cinquè és només per a la cursa clàssica.",
-	"El torneo usa 4 circuitos · top 3 pasa":
-	"El torneig usa 4 circuits · top 3 passa",
 	"PROGRESO AL ORO": "PROGRÉS CAP A L'OR",
 	"Circuito clásico": "Circuit clàssic",
 	"Aún sin récord": "Encara sense rècord",
@@ -270,13 +264,7 @@ const ENGLISH := {
 	"CON BOTS · CLASIFICACIÓN EN VIVO": "WITH BOTS · LIVE STANDINGS",
 	"TEMPORADA": "SEASON",
 	"RUTA DE CIRCUITOS": "CIRCUIT ROUTE",
-	"4 rondas, 4 circuitos. Clasifícate en el top 3 y llega a la final.":
-	"4 rounds, 4 courses. Finish in the top 3 and reach the final.",
 	"5 RONDAS": "5 ROUNDS",
-	"El torneo recorre cuatro circuitos en orden; el quinto es solo para la carrera clásica.":
-	"The tournament runs four courses in order; the fifth is only for classic race.",
-	"El torneo usa 4 circuitos · top 3 pasa":
-	"The tournament uses 4 courses · top 3 advance",
 	"PROGRESO AL ORO": "PROGRESS TO GOLD",
 	"Circuito clásico": "Classic course",
 	"Aún sin récord": "No record yet",

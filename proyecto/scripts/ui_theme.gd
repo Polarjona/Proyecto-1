@@ -68,9 +68,8 @@ func _ready() -> void:
 	get_tree().root.theme = theme
 
 
-## Aplica el tema a un árbol de UI. También normaliza la tipografía: el texto
-## corrido usa Baloo 2, los titulares y botones Lilita One, y los textos
-## pequeños suben a un mínimo legible a 720p.
+## Aplica el tema a un árbol de UI. También normaliza la tipografía: todo el
+## texto usa Lilita One y los textos pequeños suben a un mínimo legible a 720p.
 func apply(root: Control) -> void:
 	if root == null:
 		return

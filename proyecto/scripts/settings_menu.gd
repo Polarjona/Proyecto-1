@@ -1,7 +1,7 @@
 extends CanvasLayer
 
-## Ajustes persistentes: volumen de música/SFX, intensidad de sacudida y
-## pantalla completa. Se puede abrir desde el menú y desde la pausa.
+## Ajustes persistentes de audio, vídeo, controles e idioma. Se puede abrir
+## desde el menú y desde la pausa.
 
 ## Fila maestra y botón de borrado: también se crean en código para no tocar
 ## la escena compartida por el menú y la pausa.

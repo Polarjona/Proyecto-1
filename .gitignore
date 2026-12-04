@@ -23,6 +23,7 @@ profile.json
 *.log
 *.tmp
 *.bak
+tmp_*.png
 proyecto/tools/test-logs/
 
 .obsidian/

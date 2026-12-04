@@ -275,13 +275,22 @@ func _build_roster() -> void:
 		portrait.name = stem + "Portrait"
 		if ResourceLoader.exists(portrait_path):
 			portrait.texture = load(portrait_path) as Texture2D
-		if portrait.texture == null:
-			push_warning("Falta el retrato de %s; ejecuta tools/render_portraits.gd" % id)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		avatar.add_child(portrait)
+		if portrait.texture == null:
+			push_warning("Falta el retrato de %s; ejecuta tools/render_portraits.gd" % id)
+			var initial := Label.new()
+			initial.name = stem + "Initial"
+			initial.text = String(entry["name"]).substr(0, 1).to_upper()
+			initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			initial.add_theme_font_size_override("font_size", 20)
+			initial.add_theme_color_override("font_color", _readable_ink(entry["color"] as Color))
+			initial.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			avatar.add_child(initial)
 
 		var labels := VBoxContainer.new()
 		labels.name = stem + "Labels"
@@ -674,6 +683,13 @@ func _refresh_character_panel() -> void:
 			price_label.text = tr("Bloqueada · te faltan %s") % _coins_text(price - coins)
 			buy_button.text = tr("NECESITAS %d MONEDAS") % price
 			buy_button.disabled = true
+
+
+## Texto legible sobre el color de cada avatar: tinta en los tonos claros y
+## crema en los profundos.
+func _readable_ink(color: Color) -> Color:
+	var luma := color.r * 0.299 + color.g * 0.587 + color.b * 0.114
+	return UITheme.INK if luma > 0.56 else UITheme.CREAM
 
 
 func _load_preview(id: String) -> void:

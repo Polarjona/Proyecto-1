@@ -54,10 +54,10 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 ### Personajes
 
 - **Personajes animados del *Ultimate Animated Character Pack* de Quaternius (CC0)**: Chef, Obrero, Cowboy, Ninja, Pirata, Vikingo, Kimono, Soldado, Ejecutivo y Caballero. Todos traen idle, andar, andar con carrera acelerada, caída y celebración. El catálogo y sus recuentos están en [Datos de referencia](documentacion/Datos_circuitos.md#recuentos-de-contenido).
-- **Cuerpo masculino y femenino, un solo personaje**: cada entrada del catálogo trae las dos versiones. Se desbloquea una vez, ocupa una fila del menú y se elige una vez; el jugador corre siempre con uno de los dos cuerpos y los bots se reparten entre ambos.
+- **Un cuerpo fijo por personaje**: cada entrada del catálogo trae las dos versiones, pero el personaje declara con cuál corre (el cuerpo no se sortea ni cambia entre carreras). Se desbloquea una vez, ocupa una fila del menú y se elige una vez; jugador y bots usan siempre ese mismo cuerpo.
 - **Submenú Personaje** con una tarjeta por corredor, **vista previa 3D** girando y el estado de cada uno (elegido, libre o su precio).
 - **Desbloqueos con monedas**: **Chef** es gratis y el resto cuesta de 200 a 1000 monedas; la compra se guarda en el perfil y el personaje equipado se usa en la siguiente carrera.
-- **Bots con personaje y cuerpo aleatorios** entre todo el catálogo.
+- **Bots con personaje aleatorio** entre todo el catálogo, cada uno con su cuerpo fijo.
 - **Flecha dorada única sobre la cabeza del jugador** (gira y flota) para distinguirlo de los bots.
 
 ### Movimiento y cámara
@@ -73,7 +73,7 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 
 ### Ajustes y accesibilidad
 
-- **Ajustes completos**: volumen general, música y efectos; sacudida; sensibilidad; pantalla completa; **calidad gráfica** (bajo/medio/alto); **FOV** de 45° a 85°; **V-Sync**; reducir movimiento e **idioma ES/CA/EN**.
+- **Ajustes completos**: volumen general, música y efectos; sacudida; sensibilidad; **calidad gráfica** (bajo/medio/alto); **FOV** de 45° a 85°; **V-Sync** e **idioma ES/CA/EN**.
 - **Dificultad asistida**: alarga el *coyote time* ×1,5, baja la penalización por caída a 1,0 s y afloja a los bots un 10 %.
 - **Confirmaciones**: reiniciar carrera y volver al menú desde la pausa preguntan antes de perder el progreso; `R` reinicia directamente.
 - **Tutorial guiado**: tras el panel de primera vez, tres flechas 3D marcan el primer tramo de Pivot Push (corre, salta y sigue hasta la meta).
@@ -107,9 +107,9 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 - **Shaders propios**: toon de bandas + rim + brillo de globo (`toy.gdshader`) en obstáculos y multitud; el mismo acabado plástico en los corredores (`character.gdshader`); suelos con rejilla, vetas y barrido de energía (`platform.gdshader`); mar de nubes animado bajo el circuito (`void_sea.gdshader`).
 - **Postproceso** en tiempo real: viñeta, grano, aberración cromática, *split-toning* frío/cálido, desenfoque radial al correr, líneas de velocidad, dithering, tinte de aturdimiento y flash de impacto.
 - **Cielo procedural** con sol, halo cálido y **dos capas de nubes** a distinta velocidad; niebla volumétrica, SSAO, SSIL, bloom y ajuste de color. Cada circuito tiene su paleta: Pivot Push (azul real/magenta/oro), Spin Go Round (cian/naranja), Glacier Gallop (hielo/cian), Lava Vortex (negro/rojo/naranja) y Abyss Run (turquesa/arena/coral).
-- **Personajes 3D descargados**: los cuerpos del *Ultimate Animated Character Pack* de Quaternius (CC0), GLB con esqueleto y animaciones. El catálogo renombra los clips al vuelo, el jugador usa el que elige en el menú, los bots reciben personaje y cuerpo al azar y todos se escalan a la misma altura. La animación suma una **capa procedural** (`scripts/character_rig.gd`): torso inclinado al esprintar, piernas y brazos recogidos en el salto y flexión al aterrizar.
+- **Personajes 3D descargados**: los cuerpos del *Ultimate Animated Character Pack* de Quaternius (CC0), GLB con esqueleto y animaciones. El catálogo renombra los clips al vuelo, el jugador usa el que elige en el menú, los bots reciben personaje al azar (cada uno con su cuerpo fijo) y todos se escalan a la misma altura. La animación suma una **capa procedural** (`scripts/character_rig.gd`): torso inclinado al esprintar, piernas y brazos recogidos en el salto y flexión al aterrizar.
 - **Escenografía procedural** alrededor de cada circuito: mar de nubes, islas flotantes, anillos de neón, montañas lejanas, gradas con multitud (`MultiMeshInstance3D`), guirnaldas y soportes en cada plataforma.
-- **UI pegatina 3D en el lobby y los menús**: degradado neón, paneles violeta con borde blanco y sombra sólida, botones amarillos y cian inclinados, tipografía **Baloo 2 ExtraBold** con contornos. El HUD de carrera conserva el tema oscuro.
+- **UI pegatina 3D en el lobby y los menús**: degradado neón, paneles violeta con borde blanco y sombra sólida, botones amarillos y cian inclinados, tipografía **Lilita One** con contornos. El HUD de carrera conserva el tema oscuro.
 - **Lobby principal**: barra superior con logotipo, navegación y monedas, **tarjeta de temporada** con progreso hacia el oro y el récord, **escaparate 3D** del corredor equipado girando sobre su peana y un botón **JUGAR!** magenta que abre las dos tarjetas de modo (carrera clásica y torneo). Al terminar cada carrera suena la canción de victoria.
 
 ## Capturas
@@ -134,7 +134,7 @@ proyecto/
 ├── assets/props/           # Pelota de playa CC-BY de Poly Pizza + licencia
 ├── materials/              # Materiales toy/platform (shaders) por color
 ├── shaders/                # postproceso, cielo, toon, plataformas y mar
-├── ui/                     # tema compartido y tipografía Baloo 2 (OFL)
+├── ui/                     # tema compartido y tipografía Lilita One (OFL)
 ├── scenes/
 │   ├── levels/             # los circuitos y los actos
 │   ├── menu/               # menú principal, pausa y ajustes
@@ -222,5 +222,5 @@ El uso de inteligencia artificial está documentado en cada informe (`Primera_en
 - Pelota de playa: [beach ball](https://poly.pizza/m/4IwPTeOmq6c) de **the_ normalgamer**, licencia **CC-BY 3.0** (ver `proyecto/assets/props/README.md`).
 - Referencias de mapa **ajenas**: [Pivot Push](https://sketchfab.com/3d-models/stumble-guys-pivot-push-map-c7abc0bdd0a8490d9f1e9c805e3c05cd) y [Spin Go Round](https://sketchfab.com/3d-models/stumble-guys-spin-go-round-map-71224cc13db44948b91b8bb43c635d5c) de **amogusstrikesback2**, **CC-BY 4.0**; usadas solo como referencia de composición y color, sin redistribuir sus mallas. Las capturas propias del proyecto están en [Capturas](documentacion/Capturas.md).
 - Personajes 3D: [Ultimate Animated Character Pack](https://quaternius.com/packs/ultimatedanimatedcharacter.html) de [Quaternius](https://quaternius.com), licencia **CC0** (ver `proyecto/assets/characters/ultimate/LICENSE_Quaternius.txt`).
-- Tipografía: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) de Ek Type, licencia **SIL OFL 1.1** (ver `proyecto/ui/fonts/OFL-Baloo2.txt`).
+- Tipografía: [Lilita One](https://fonts.google.com/specimen/Lilita+One) de Juan Montoreano, licencia **SIL OFL 1.1** (ver `proyecto/ui/fonts/OFL-LilitaOne.txt`).
 - IA usada en el desarrollo (ver informe en `documentacion/`).

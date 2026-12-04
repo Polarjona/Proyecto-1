@@ -27,7 +27,14 @@ func _initialize() -> void:
 		if variant < 0:
 			failures.append("%s no tiene cuerpo fijo; el retrato no puede mantenerse al día." % id)
 			continue
-		var model_path := String(CharacterCatalog.variant_paths(id)[variant])
+		var paths := CharacterCatalog.variant_paths(id)
+		if paths.is_empty():
+			failures.append("%s: no tiene modelos en el catálogo." % id)
+			continue
+		var model_path := String(paths[variant])
+		if not FileAccess.file_exists(model_path):
+			failures.append("%s: falta el modelo %s." % [id, model_path])
+			continue
 		if not data.has(id):
 			failures.append("%s: falta en el manifiesto; ejecuta tools/render_portraits.gd." % id)
 			continue

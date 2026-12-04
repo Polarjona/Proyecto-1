@@ -123,4 +123,4 @@ La IA (Freebuff, de Codebuff) se ha usado para revisar el estado real del proyec
 - Capturas propias: [Capturas](Capturas.md), generadas con `proyecto/tools/capture_docs.gd`.
 - Pelota de playa: [beach ball](https://poly.pizza/m/4IwPTeOmq6c) de **the_ normalgamer**, **CC-BY 3.0** (ver `proyecto/assets/props/README.md`).
 - Personajes: [Ultimate Animated Character Pack](https://quaternius.com/packs/ultimatedanimatedcharacter.html) de **Quaternius**, **CC0**.
-- Tipografía: **Baloo 2** de Ek Type, **SIL OFL 1.1**.
+- Tipografía: **Lilita One** de Juan Montoreano, **SIL OFL 1.1**.

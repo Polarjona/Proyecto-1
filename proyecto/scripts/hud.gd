@@ -341,7 +341,6 @@ func _on_settings_changed() -> void:
 		medal_label.text = tr("Oro ≤ %s") % _format_threshold(_level_info.gold_time)
 	if _manager != null:
 		_on_best_time_updated(_manager.best_time)
-	_fit_right_chip()
 
 
 func _on_countdown_tick(value: int) -> void:
