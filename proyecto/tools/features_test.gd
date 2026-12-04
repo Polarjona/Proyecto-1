@@ -72,8 +72,8 @@ func _run() -> void:
 	# --- Determinismo de la carrera -------------------------------------
 	var checkpoints: Array = get_nodes_in_group("checkpoints")
 	_check(
-		checkpoints.size() == 11,
-		"Siguen existiendo 11 checkpoints (encontrados: %d)" % checkpoints.size()
+		checkpoints.size() == 9,
+		"Siguen existiendo 9 checkpoints (encontrados: %d)" % checkpoints.size()
 	)
 
 	# --- 1. Nuevos obstaculos presentes en el mapa ----------------------

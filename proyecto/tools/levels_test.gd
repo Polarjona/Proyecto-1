@@ -86,7 +86,7 @@ func _run() -> void:
 	]
 	var ids := ["pivot_push", "spin_go_round", "glacier_gallop", "lava_vortex"]
 	var names := ["Pivot Push", "Spin Go Round", "Glacier Gallop", "Lava Vortex"]
-	var round_counts := [11, 12, 9, 0]
+	var round_counts := [9, 10, 9, 0]
 	# Orden del catálogo: es el que decide las rondas del torneo.
 	var catalog := [
 		LevelPaths.PIVOT_PUSH,

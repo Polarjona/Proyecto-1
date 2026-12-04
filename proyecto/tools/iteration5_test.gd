@@ -571,26 +571,10 @@ func _run() -> void:
 			)
 		)
 
-	# Respawn real en el checkpoint del pasillo de cintas: el jugador debe
-	# quedarse sobre la plataforma, no caer al vacío.
+	# El pasillo de cintas ya no tiene checkpoint propio, así que no hay un
+	# respawn concreto que probar aquí: el bucle anterior ya valida el spawn de
+	# todos los checkpoints. Solo hace falta el jugador para el resto.
 	var player := get_first_node_in_group("player") as CharacterBody3D
-	var conveyor_cp: Node3D = null
-	for node in get_nodes_in_group("checkpoints"):
-		if String(node.get("checkpoint_name")) == "Checkpoint 2":
-			conveyor_cp = node as Node3D
-	if conveyor_cp != null:
-		var spawn: Transform3D = (conveyor_cp.get_node("SpawnMarker") as Node3D).global_transform
-		spawn.origin.y += 0.5
-		player.call("respawn_at", spawn)
-		for i in 60:
-			await physics_frame
-		_check(
-			player.is_on_floor() and player.global_position.y > -1.0,
-			(
-				"Tras el respawn del pasillo de cintas el jugador sigue en la plataforma (y=%.2f)"
-				% player.global_position.y
-			)
-		)
 
 	# El jugador real cruza el balancín y llega andando a su plataforma.
 	player.call("respawn_at", Transform3D(Basis.IDENTITY, Vector3(0, 1.0, -45.5)))

@@ -1293,14 +1293,6 @@ tile_material = ExtResource("27_02tuk")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -121.5)
 checkpoint_name = "Checkpoint 5"
 
-[node name="Checkpoint6" parent="Course" unique_id=196031888 instance=ExtResource("12_oowb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -136)
-checkpoint_name = "Checkpoint 6"
-
-[node name="Checkpoint7" parent="Course" unique_id=212139011 instance=ExtResource("12_oowb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -161)
-checkpoint_name = "Checkpoint 7"
-
 [node name="BoulderA" parent="Course" unique_id=1197781768 instance=ExtResource("28_s6b5q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.00865, 2.6, -189)
 speed = 6.0

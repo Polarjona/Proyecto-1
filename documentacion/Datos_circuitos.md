@@ -10,8 +10,8 @@ Este documento es la **fuente única de las cifras compartidas** por el README y
 
 | Ronda | Modo    | id               | Circuito      | Escena                              | Longitud | Checkpoints | Oro / Plata / Bronce |
 | ----- | ------- | ---------------- | ------------- | ----------------------------------- | -------- | ----------- | -------------------- |
-| 1     | Torneo  | `pivot_push`     | Pivot Push    | `scenes/levels/pivot_push.tscn`     | 368 m    | 11          | 130 / 170 / 215 s    |
-| 2     | Torneo  | `spin_go_round`  | Spin Go Round | `scenes/levels/spin_go_round.tscn`  | 339 m    | 12          | 115 / 145 / 185 s    |
+| 1     | Torneo  | `pivot_push`     | Pivot Push    | `scenes/levels/pivot_push.tscn`     | 368 m    | 9           | 130 / 170 / 215 s    |
+| 2     | Torneo  | `spin_go_round`  | Spin Go Round | `scenes/levels/spin_go_round.tscn`  | 339 m    | 10          | 115 / 145 / 185 s    |
 | 3     | Torneo  | `glacier_gallop` | Glacier Gallop | `scenes/levels/glacier_gallop.tscn` | 367 m    | 9           | 145 / 180 / 225 s    |
 | 4     | Torneo  | `abyss_run`      | Abyss Run     | `scenes/levels/abyss_run.tscn`      | 428 m    | 6           | 112 / 138 / 172 s    |
 | 5     | Torneo  | `lava_vortex`    | Lava Vortex   | `scenes/levels/lava_vortex.tscn`    | 510 m    | 0           | 84 / 100 / 116 s     |

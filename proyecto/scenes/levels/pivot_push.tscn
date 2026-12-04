@@ -460,10 +460,6 @@ spin_direction = -1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 checkpoint_name = "Checkpoint 1"
 
-[node name="Checkpoint2" parent="Course" unique_id=1809009276 instance=ExtResource("12_pdtdj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -35.5)
-checkpoint_name = "Checkpoint 2"
-
 [node name="ConveyorHall" type="StaticBody3D" parent="Course" unique_id=236508970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -34.75)
 
@@ -711,10 +707,6 @@ transform = Transform3D(1, 0, 0, 0, 0.849, 0.5285, 0, -0.5285, 0.849, -2.4, 3.33
 [node name="Checkpoint5" parent="Course" unique_id=1376745690 instance=ExtResource("12_pdtdj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -182.5)
 checkpoint_name = "Checkpoint 5"
-
-[node name="Checkpoint6" parent="Course" unique_id=519406178 instance=ExtResource("12_pdtdj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -209)
-checkpoint_name = "Checkpoint 6"
 
 [node name="FinalRun" type="StaticBody3D" parent="Course" unique_id=147552314]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -189)

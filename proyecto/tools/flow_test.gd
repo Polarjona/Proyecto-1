@@ -49,17 +49,17 @@ func _run() -> void:
 		quit(1)
 		return
 
-	# --- 2. La carrera arranca con 3 checkpoints --------------------------
+	# --- 2. La carrera arranca con 9 checkpoints --------------------------
 	var manager: Node = get_first_node_in_group("race_manager")
 	var checkpoints: Array = get_nodes_in_group("checkpoints")
 	_check(manager != null, "RaceManager presente y en su grupo")
 	_check(
-		checkpoints.size() == 11,
-		"Se detectan los 11 checkpoints (encontrados: %d)" % checkpoints.size()
+		checkpoints.size() == 9,
+		"Se detectan los 9 checkpoints (encontrados: %d)" % checkpoints.size()
 	)
 	_check(
-		manager.checkpoints_total == 11,
-		"El contador total del HUD es 11 (leído: %d)" % manager.checkpoints_total
+		manager.checkpoints_total == 9,
+		"El contador total del HUD es 9 (leído: %d)" % manager.checkpoints_total
 	)
 	_check(manager.is_running and not manager.is_finished, "El cronómetro está en marcha")
 
