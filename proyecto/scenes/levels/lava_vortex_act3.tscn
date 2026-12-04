@@ -64,6 +64,12 @@ size = Vector3(18, 0.5, 18)
 [sub_resource type="BoxMesh" id="BoxMesh_xowfl"]
 size = Vector3(0.9, 7.2, 0.9)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_summitland"]
+size = Vector3(16, 0.5, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_summitland"]
+size = Vector3(16, 0.5, 18)
+
 [node name="Act3" type="Node3D" unique_id=1961753517]
 
 [node name="Spike96_2" type="Node3D" parent="." unique_id=1070522668 instance=ExtResource("1_5hbyk")]
@@ -94,7 +100,7 @@ spike_count = 1
 transform = Transform3D(0.84672445, -0.090848014, 0.52421784, 0, 0.98531324, 0.17075679, -0.53203166, -0.14458394, 0.83428884, 15.241035, 67.950005, -99.57658)
 script = ExtResource("3_x3mxx")
 cycle_speed = 2.5
-push_up = 10.0
+lift_height = 2.2
 phase_offset = 16.150000000000002
 
 [node name="Sweeper86" type="Node3D" parent="." unique_id=2117042864 instance=ExtResource("4_7fbxp")]
@@ -208,7 +214,7 @@ spike_count = 1
 transform = Transform3D(-0.5320328, -0.14458382, 0.8342881, 0, 0.98531324, 0.17075679, -0.84672374, 0.09084821, -0.524219, -9.576577, 43.45, -105.241035)
 script = ExtResource("3_x3mxx")
 cycle_speed = 2.0
-push_up = 10.0
+lift_height = 2.2
 phase_offset = 10.2
 
 [node name="GateGlow88" type="MeshInstance3D" parent="." unique_id=120656760]
@@ -299,16 +305,16 @@ phase_offset = 2.5276444
 spike_count = 1
 
 [node name="SummitPlatform" type="StaticBody3D" parent="." unique_id=1562769443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.749996, 82, -108.43739)
+transform = Transform3D(-0.62348944, 0, 0.78183174, 0, 1, 0, -0.78183174, 0, -0.62348944, -4.186324, 82, -109.684376)
 collision_mask = 0
 
 [node name="@CollisionShape3D@33962" type="CollisionShape3D" parent="SummitPlatform" unique_id=698209130]
-shape = SubResource("BoxShape3D_ohsbs")
+shape = SubResource("BoxShape3D_summitland")
 
 [node name="@MeshInstance3D@33963" type="MeshInstance3D" parent="SummitPlatform" unique_id=361401123]
 material_override = SubResource("ShaderMaterial_aqf6m")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_lpd24")
+mesh = SubResource("BoxMesh_summitland")
 
 [node name="FinishLine" type="Area3D" parent="." unique_id=1092981872 instance=ExtResource("12_hqs7a")]
 transform = Transform3D(-0.62348944, 0, 0.78183174, 0, 1, 0, -0.78183174, 0, -0.62348944, -5.749996, 82.25, -108.43739)

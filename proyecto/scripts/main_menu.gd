@@ -43,6 +43,9 @@ var route_accents: Array[ColorRect] = []
 
 var _route_group: ButtonGroup
 
+## Botones de prueba: entran directo a una ronda del torneo en su circuito.
+var round_test_buttons: Array[Button] = []
+
 @onready var classic_card: Button = $ModeCards/ClassicCard
 
 @onready var tournament_card: Button = $ModeCards/TournamentCard
@@ -56,6 +59,8 @@ var _route_group: ButtonGroup
 @onready var top_bar: Control = $TopBar
 
 @onready var season_card: PanelContainer = $SeasonCard
+
+@onready var season_box: VBoxContainer = $SeasonCard/VBox
 
 @onready var player_badge: PanelContainer = $PlayerBadge
 
@@ -132,6 +137,7 @@ func _ready() -> void:
 	preview_camera.look_at(Vector3(0.0, 0.12, 0.0), Vector3.UP)
 	_build_roster()
 	_build_route()
+	_build_round_tests()
 	_connect_buttons()
 	_connect_character_buttons()
 	controls_panel.hide()
@@ -386,6 +392,51 @@ func _on_level_selected(index: int) -> void:
 	AudioManager.play_sfx("ui", 0.05)
 	GameSession.set_classic_level(index)
 	_refresh_profile()
+
+
+## Prueba de una ronda del torneo concreta. Se añade al pie de la tarjeta de
+## temporada, debajo de la ruta, para poder revisar cada mapa por separado.
+func _build_round_tests() -> void:
+	for button in round_test_buttons:
+		button.queue_free()
+	round_test_buttons.clear()
+	var row := HBoxContainer.new()
+	row.name = "RoundTests"
+	row.add_theme_constant_override("separation", 4)
+	var kicker := Label.new()
+	kicker.name = "Kicker"
+	kicker.text = tr("PROBAR RONDA")
+	kicker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	kicker.add_theme_font_size_override("font_size", 10)
+	kicker.add_theme_color_override("font_color", Color(UITheme.CREAM, 0.45))
+	kicker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(kicker)
+	for i in GameSession.total_rounds():
+		var button := Button.new()
+		button.name = "Round%d" % (i + 1)
+		button.text = str(i + 1)
+		button.tooltip_text = "%s\n%s" % [
+			tr("Ronda %d/%d: %s")
+			% [i + 1, GameSession.total_rounds(), GameSession.level_name(i)],
+			tr("Entra directo a esta ronda del torneo"),
+		]
+		button.custom_minimum_size = Vector2(24.0, 26.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.focus_mode = Control.FOCUS_ALL
+		button.theme_type_variation = &"InfoButton"
+		button.add_theme_font_size_override("font_size", 11)
+		button.pressed.connect(_on_round_test_pressed.bind(i + 1))
+		row.add_child(button)
+		round_test_buttons.append(button)
+	season_box.add_child(row)
+
+
+## Entra a la ronda elegida del torneo: la parrilla, las plazas y el circuito
+## son los de esa ronda, sin tener que jugar las anteriores.
+func _on_round_test_pressed(round_number: int) -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	GameSession.start_tournament_at(round_number)
+	TransitionManager.change_scene(GameSession.level_path)
 
 
 ## Marca el nodo elegido, pinta la medalla de cada circuito y actualiza el

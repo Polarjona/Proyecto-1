@@ -1,24 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5ih1wgsllhvc"]
 
-[ext_resource type="Script" path="res://scripts/levels/level_builder.gd" id="1_p4gp7"]
-[ext_resource type="Shader" path="res://shaders/sky_clouds.gdshader" id="2_7t4pe"]
+[ext_resource type="Script" uid="uid://b3c8etivt3hgc" path="res://scripts/levels/level_builder.gd" id="1_p4gp7"]
+[ext_resource type="Shader" uid="uid://bb6cbb224ree0" path="res://shaders/sky_clouds.gdshader" id="2_7t4pe"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lava_vortex_act1.tscn" id="3_lm76b"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lava_vortex_act2.tscn" id="4_s63u5"]
 [ext_resource type="PackedScene" path="res://scenes/levels/lava_vortex_act3.tscn" id="5_tf8bc"]
-[ext_resource type="Script" path="res://scripts/level_info.gd" id="6_70ayr"]
-[ext_resource type="Script" path="res://scripts/race_manager.gd" id="7_jahcg"]
-[ext_resource type="Script" path="res://scripts/lava_rise.gd" id="8_m45c6"]
-[ext_resource type="Script" path="res://scripts/meteor_rain.gd" id="9_6qhio"]
+[ext_resource type="Script" uid="uid://tp7peuciitkj" path="res://scripts/level_info.gd" id="6_70ayr"]
+[ext_resource type="Script" uid="uid://bwr6qldar7jt8" path="res://scripts/race_manager.gd" id="7_jahcg"]
+[ext_resource type="Script" uid="uid://cioulb8d20yw8" path="res://scripts/lava_rise.gd" id="8_m45c6"]
+[ext_resource type="Script" uid="uid://pgn8q67ga7em" path="res://scripts/meteor_rain.gd" id="9_6qhio"]
 [ext_resource type="PackedScene" path="res://scenes/race/hud.tscn" id="10_ctjr1"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="11_6h7pk"]
 [ext_resource type="PackedScene" path="res://scenes/race/kill_plane.tscn" id="12_knlob"]
-[ext_resource type="Script" path="res://scripts/kill_plane.gd" id="13_lsait"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="14_2gmkt"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="15_ystix"]
-[ext_resource type="Script" path="res://scripts/race_director.gd" id="16_12ko7"]
+[ext_resource type="Script" uid="uid://suj6vb0s2y30" path="res://scripts/race_director.gd" id="16_12ko7"]
 [ext_resource type="PackedScene" path="res://scenes/race/bot_racer.tscn" id="17_01qcr"]
-[ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="18_5poao"]
-[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="19_nbwfw"]
+[ext_resource type="PackedScene" uid="uid://dak2m3n4p5q" path="res://scenes/menu/pause_menu.tscn" id="18_5poao"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ery2d"]
 sky_top_color = Color(0.05, 0.025, 0.025, 1)
@@ -1721,11 +1717,11 @@ mesh = SubResource("SphereMesh_w2ovs")
 
 [node name="Course" type="Node3D" parent="." unique_id=246369175]
 
-[node name="Act1" type="Node3D" parent="Course" unique_id=1049624387 instance=ExtResource("3_lm76b")]
+[node name="Act1" parent="Course" unique_id=1049624387 instance=ExtResource("3_lm76b")]
 
-[node name="Act2" type="Node3D" parent="Course" unique_id=905480043 instance=ExtResource("4_s63u5")]
+[node name="Act2" parent="Course" unique_id=905480043 instance=ExtResource("4_s63u5")]
 
-[node name="Act3" type="Node3D" parent="Course" unique_id=1961753517 instance=ExtResource("5_tf8bc")]
+[node name="Act3" parent="Course" unique_id=1961753517 instance=ExtResource("5_tf8bc")]
 
 [node name="Decor" type="Node3D" parent="." unique_id=1662218543]
 
@@ -3614,26 +3610,14 @@ interval = 3.2
 warn_time = 1.35
 spread = 4.5
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1207074309 instance=ExtResource("10_ctjr1")]
-layer = 3
-script = ExtResource("11_6h7pk")
+[node name="HUD" parent="." unique_id=1207074309 instance=ExtResource("10_ctjr1")]
 
-[node name="KillPlane" type="Area3D" parent="." unique_id=698724698 instance=ExtResource("12_knlob")]
+[node name="KillPlane" parent="." unique_id=698724698 instance=ExtResource("12_knlob")]
 transform = Transform3D(1.7, 0, 0, 0, 1, 0, 0, 0, 2.2, 0, -34, -90)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_lsait")
 fail_run = true
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1453838554 instance=ExtResource("14_2gmkt")]
+[node name="Player" parent="." unique_id=1453838554 instance=ExtResource("14_2gmkt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.7, -64)
-collision_layer = 2
-collision_mask = 5
-floor_stop_on_slope = false
-floor_max_angle = 0.9
-floor_snap_length = 0.35
-script = ExtResource("15_ystix")
 max_speed = 7.0200000000000005
 
 [node name="RaceDirector" type="Node" parent="." unique_id=1006045571]
@@ -3643,6 +3627,4 @@ finish_z = -108.43739
 start_z = -66.0
 course_length = 509.5636739730835
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=466160409 instance=ExtResource("18_5poao")]
-layer = 10
-script = ExtResource("19_nbwfw")
+[node name="PauseMenu" parent="." unique_id=466160409 instance=ExtResource("18_5poao")]

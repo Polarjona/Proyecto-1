@@ -2,7 +2,9 @@ extends SceneTree
 
 ## Verifica los cuatro circuitos del torneo: escena cargable, LevelInfo, meta,
 ## checkpoints, ruta de bots, decoración y obstáculos propios de cada ronda.
-## Abyss Run (el quinto) también debe estar registrado para la carrera clásica.
+## Se cargan uno a uno Pivot Push, Spin Go Round, Glacier Gallop y Lava Vortex;
+## aparte se comprueba el orden del catálogo: la final del torneo es Abyss Run
+## y Lava Vortex queda como quinto circuito de la carrera clásica.
 
 var _failures := 0
 
@@ -85,20 +87,32 @@ func _run() -> void:
 	var ids := ["pivot_push", "spin_go_round", "glacier_gallop", "lava_vortex"]
 	var names := ["Pivot Push", "Spin Go Round", "Glacier Gallop", "Lava Vortex"]
 	var round_counts := [11, 12, 9, 0]
+	# Orden del catálogo: es el que decide las rondas del torneo.
+	var catalog := [
+		LevelPaths.PIVOT_PUSH,
+		"res://scenes/levels/spin_go_round.tscn",
+		"res://scenes/levels/glacier_gallop.tscn",
+		"res://scenes/levels/abyss_run.tscn",
+		"res://scenes/levels/lava_vortex.tscn",
+	]
 
 	var session: Node = root.get_node("GameSession")
 	_check(int(session.call("level_count")) == 5, "GameSession registra cinco circuitos")
 	_check(int(session.call("level_count")) == 5, "El menú ofrece cinco circuitos")
 	_check(
-		String(session.call("level_path_at", 4)) == "res://scenes/levels/abyss_run.tscn",
-		"El quinto circuito es Abyss Run"
+		String(session.call("level_path_at", 3)) == "res://scenes/levels/abyss_run.tscn",
+		"El cuarto circuito (final del torneo) es Abyss Run"
 	)
-	for i in paths.size():
+	_check(
+		String(session.call("level_path_at", 4)) == LevelPaths.LAVA_VORTEX,
+		"El quinto circuito es Lava Vortex"
+	)
+	for i in catalog.size():
 		_check(
-			String(session.call("level_path_at", i)) == paths[i],
-			"Ronda %d apunta a %s" % [i + 1, paths[i]]
+			String(session.call("level_path_at", i)) == catalog[i],
+			"Ronda %d apunta a %s" % [i + 1, catalog[i]]
 		)
-		_check(ResourceLoader.exists(paths[i]), "Existe %s" % paths[i])
+		_check(ResourceLoader.exists(catalog[i]), "Existe %s" % catalog[i])
 
 	for i in paths.size():
 		print("--- ", names[i], " ---")
@@ -408,10 +422,10 @@ func _run() -> void:
 		level.free()
 		await process_frame
 
-	# Flujo de cuatro rondas del torneo.
+	# Flujo de cinco rondas del torneo.
 	session.call("start_bots", true)
 	_check(String(session.get("level_path")) == paths[0], "El torneo empieza en Pivot Push")
-	for round_number in [2, 3, 4]:
+	for round_number in [2, 3, 4, 5]:
 		session.call("advance_round")
 		_check(
 			int(session.get("round")) == round_number,
@@ -422,8 +436,8 @@ func _run() -> void:
 			"La ronda %d carga %s" % [round_number, names[round_number - 1]]
 		)
 	session.call("advance_round")
-	_check(int(session.get("round")) == 4, "El torneo se detiene en la final")
-	_check(int(session.call("total_rounds")) == 4, "El torneo anuncia cuatro rondas")
+	_check(int(session.get("round")) == 5, "El torneo se detiene en la final")
+	_check(int(session.call("total_rounds")) == 5, "El torneo anuncia cinco rondas")
 	session.call("reset")
 
 	print("RESULT: %s (%d fallos)" % ["TODO OK" if _failures == 0 else "HAY FALLOS", _failures])

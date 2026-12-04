@@ -152,6 +152,9 @@ const DISTANT_COLOR := Color(0.52, 0.64, 0.92)
 
 @export var build_light_towers: bool = true
 
+## Secciones (por nombre) sin el panel de luz amarillo de debajo.
+@export var skip_under_glow: PackedStringArray = PackedStringArray()
+
 var _rng := RandomNumberGenerator.new()
 
 var _toy_cache: Dictionary = {}
@@ -403,12 +406,13 @@ func _build_platform_edges() -> void:
 		)
 
 		# Soft glow on the underside, visible while falling.
-		_box(
-			Vector3(minf(size.x * 0.7, 4.0), 0.08, rail_length * 0.85),
-			Vector3(center.x, top_y - 0.58, center.z),
-			_glow_material(color, 0.7),
-			"UnderGlow_%s" % section_name
-		)
+		if not skip_under_glow.has(section_name):
+			_box(
+				Vector3(minf(size.x * 0.7, 4.0), 0.08, rail_length * 0.85),
+				Vector3(center.x, top_y - 0.58, center.z),
+				_glow_material(color, 0.7),
+				"UnderGlow_%s" % section_name
+			)
 
 		# Hanging supports.
 		var pylon_count := 2

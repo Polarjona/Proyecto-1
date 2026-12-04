@@ -13,24 +13,9 @@ const BOT_SCENE := "res://scenes/race/bot_racer.tscn"
 ## matan (lava, géiser, vacío) o bloquean (hielo) no están aquí a propósito:
 ## su castigo es el respawn o la pared, no la lentitud.
 const TOUCH_HAZARDS := [
-<<<<<<< HEAD
 	"piston.gd", "spike_trap.gd", "boulder.gd", "rotor_gate.gd", "ball.gd",
 	"pendulum.gd", "sweeper.gd", "meteor.gd", "ash_vortex.gd",
 	"magma_curtain.gd", "ocean/ocean_hazard.gd", "wind_tunnel.gd",
-=======
-	"piston.gd",
-	"spike_trap.gd",
-	"boulder.gd",
-	"rotor_gate.gd",
-	"ball.gd",
-	"pendulum.gd",
-	"sweeper.gd",
-	"meteor.gd",
-	"ash_vortex.gd",
-	"magma_curtain.gd",
-	"ocean_hazards.gd",
-	"wind_tunnel.gd",
->>>>>>> origin/dev
 ]
 
 var _failures := 0

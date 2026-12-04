@@ -131,9 +131,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if _cooldown > 0.0:
-		return
+	# Los bots también se hunden: la lava acaba con ellos como con el jugador.
 	if not body.is_in_group("player"):
+		if body.has_method("die_in_lava"):
+			body.call("die_in_lava")
+		return
+	if _cooldown > 0.0:
 		return
 	_cooldown = 1.5
 	AudioManager.play_sfx("fall")

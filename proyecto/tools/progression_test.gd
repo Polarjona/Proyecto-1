@@ -57,17 +57,47 @@ func _run() -> void:
 	var session: Node = root.get_node("GameSession")
 	session.call("start_bots", true)
 	_check(
-		int(session.get("round")) == 1 and int(session.get("qualifiers")) == 3,
-		"El torneo empieza en la ronda 1 con 3 plazas"
+		int(session.get("round")) == 1
+		and int(session.get("qualifiers")) == 20
+		and int(session.get("bot_count")) == 23,
+		"El torneo empieza con 24 corredores y 20 plazas"
 	)
-	for _i in [2, 3, 4]:
+	_check(bool(session.call("is_tournament")), "El modo es torneo")
+	_check(
+		not bool(session.call("is_spectator_round")),
+		"Con el jugador dentro no es una ronda de espectador"
+	)
+	# Parrilla y plazas de cada ronda: 24→20, 20→16, 16→10, 10→6 y 6→1.
+	var fields := [24, 20, 16, 10, 6]
+	var spots := [20, 16, 10, 6, 1]
+	for ronda in 5:
+		_check(
+			int(session.call("field_for_round", ronda + 1)) == fields[ronda]
+			and int(session.call("qualifiers_for_round", ronda + 1)) == spots[ronda],
+			"La ronda %d admite %d corredores y clasifica %d"
+			% [ronda + 1, fields[ronda], spots[ronda]]
+		)
+	for _i in [2, 3, 4, 5]:
 		session.call("advance_round")
-	_check(int(session.get("round")) == 4, "El torneo llega a la ronda 4")
-	_check(int(session.get("qualifiers")) == 1, "La final clasifica a uno")
-	_check(bool(session.call("is_final_round")), "La ronda 4 es la final")
-	_check(int(session.get("bot_count")) <= 11, "Los bots no pasan de 11")
+	_check(int(session.get("round")) == 5, "El torneo llega a la ronda 5")
+	_check(int(session.get("qualifiers")) == 1, "La final corona a uno")
+	_check(bool(session.call("is_final_round")), "La ronda 5 es la final")
+	_check(
+		int(session.get("bot_count")) == 5,
+		"La final se corre con cinco bots y el jugador"
+	)
 	session.call("advance_round")
-	_check(int(session.get("round")) == 4, "El torneo no pasa de la final")
+	_check(int(session.get("round")) == 5, "El torneo no pasa de la final")
+	# Eliminado: las rondas se corren enteras con bots y solo se mira.
+	session.call("reset")
+	session.call("start_bots", true)
+	session.call("set_player_active", false)
+	session.call("advance_round")
+	_check(
+		int(session.get("bot_count")) == 20
+		and bool(session.call("is_spectator_round")),
+		"Sin el jugador la segunda ronda lleva 20 bots y es de espectador"
+	)
 	session.call("reset")
 
 	# --- Tutorial y cuenta atras -------------------------------------------

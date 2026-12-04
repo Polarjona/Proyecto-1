@@ -6,8 +6,8 @@ extends Node3D
 ## actores. La geometría y los materiales compartidos viven en `level_kit.gd`:
 ##
 ##   level_kind = "glacier"  ->  Glacier Gallop (ronda 3)
-##   level_kind = "volcano"  ->  Lava Vortex    (ronda 4)
-##   level_kind = "ocean"    ->  Abyss Run      (carrera clásica)
+##   level_kind = "volcano"  ->  Lava Vortex    (ronda 5)
+##   level_kind = "ocean"    ->  Abyss Run      (ronda 4)
 ##
 ## El script es `@tool`: al abrir la escena en el editor se genera el circuito
 ## completo marcando cada nodo generado con `owner`. Al guardar la escena

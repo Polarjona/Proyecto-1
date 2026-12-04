@@ -28,6 +28,10 @@ signal results_ready(data: Dictionary)
 ## La carrera termina en derrota (lava o vacío en la final sin checkpoints).
 signal failed(reason: String)
 
+## El jugador ha caído (lava, vacío o plazas): el director lo usa para saber
+## cuántos corredores quedan con vida en la fase de lava.
+signal eliminated(reason: String)
+
 @export var time_penalty: float = 2.5
 
 var elapsed_time: float = 0.0
@@ -66,6 +70,12 @@ var silver_time: float = 95.0
 var bronze_time: float = 130.0
 
 var _headless: bool = false
+
+## Resultados que esperan a que la ronda del torneo llene sus plazas: mientras
+## tanto los bots siguen corriendo y el jugador mira.
+var _pending_results: Dictionary = {}
+
+var _awaiting_field: bool = false
 
 
 func _ready() -> void:
@@ -126,7 +136,10 @@ func _run_intro() -> void:
 			return
 	elapsed_time = 0.0
 	is_running = true
-	_set_player_locked(false)
+	# En una ronda de espectador el jugador no vuelve a coger el mando: sigue
+	# mirando a los bots que acaban de arrancar con la cuenta atrás.
+	if not GameSession.is_spectator_round():
+		_set_player_locked(false)
 	time_updated.emit(elapsed_time)
 	countdown_tick.emit(0)
 	race_started.emit()
@@ -191,12 +204,74 @@ func fail_race(reason: String = "lava") -> void:
 	is_running = false
 	fall_count += 1
 	SaveManager.register_fall()
+	time_updated.emit(elapsed_time)
+	eliminated.emit(reason)
+	if GameSession.is_tournament():
+		# Eliminado en plena ronda: se sigue mirando a los bots hasta que se
+		# llenen las plazas y el panel llega con `publish_pending`.
+		_pending_results = _failure_data(reason)
+		_awaiting_field = true
+		_set_player_locked(true)
+		_hand_to_director()
+		return
 	_freeze_field()
 	if not _headless:
 		# La pantalla de derrota tiene botones: el cursor vuelve a verse.
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	time_updated.emit(elapsed_time)
 	failed.emit(reason)
+
+
+## Derrota sin meta (lava, vacío o plazas agotadas): mismo formato que los
+## resultados para que el HUD pinte un solo panel.
+func _failure_data(reason: String) -> Dictionary:
+	return {
+		"time": elapsed_time,
+		"best": best_time,
+		"new_best": false,
+		"medal": "none",
+		"medal_label": "",
+		"coins": 0,
+		"coins_breakdown": {},
+		"coins_total": SaveManager.coins(),
+		"position": 0,
+		"splits": splits.duplicate(),
+		"falls": fall_count,
+		"checkpoints": checkpoints_completed,
+		"total_checkpoints": checkpoints_total,
+		"mode": GameSession.mode,
+		"round": GameSession.round,
+		"total_rounds": GameSession.total_rounds(),
+		"final_round": GameSession.is_final_round(),
+		"level_id": level_id,
+		"level_name": level_name,
+		"gold_time": gold_time,
+		"silver_time": silver_time,
+		"bronze_time": bronze_time,
+		"defeated": true,
+		"reason": reason,
+	}
+
+
+## La cámara pasa a los bots: la ronda se sigue mirando desde fuera.
+func _hand_to_director() -> void:
+	var director := get_tree().get_first_node_in_group("race_director")
+	if director != null and director.has_method("begin_spectating"):
+		director.call("begin_spectating")
+
+
+## El director ya tiene la clasificación de la ronda: ahora sí se congela el
+## campo y se publica el panel (meta o eliminación). Una ronda mirada entera
+## desde fuera no tiene resultado propio y se cierra igualmente.
+func publish_pending() -> void:
+	if not _awaiting_field:
+		_pending_results = _failure_data("spectator")
+	_awaiting_field = false
+	var data := _pending_results
+	_pending_results = {}
+	_freeze_field()
+	if not _headless:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	results_ready.emit(data)
 
 
 ## Puesto del jugador en la carrera con bots (1 = primero). 0 en clásico.
@@ -261,6 +336,16 @@ func finish_race() -> void:
 		"silver_time": silver_time,
 		"bronze_time": bronze_time,
 	}
+	data["defeated"] = false
+	data["reason"] = ""
+	if GameSession.is_tournament():
+		# La ronda no está decidida: los bots siguen peleando por las plazas y
+		# el panel sale cuando el director llama a `publish_pending`.
+		_pending_results = data
+		_awaiting_field = true
+		_set_player_locked(true)
+		_hand_to_director()
+		return
 	_freeze_field()
 	results_ready.emit(data)
 

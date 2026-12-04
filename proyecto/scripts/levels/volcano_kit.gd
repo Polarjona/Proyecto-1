@@ -1,6 +1,6 @@
 extends "res://scripts/levels/level_kit.gd"
 
-## Lava Vortex (ronda 4): espiral alrededor de una montaña, lava que sube,
+## Lava Vortex (ronda 5): espiral alrededor de una montaña, lava que sube,
 ## géiseres y lluvia de meteoros. También controla la cámara del circuito.
 
 ## Volcán: círculo, vueltas y subida por segmento.
@@ -441,7 +441,15 @@ func _build_volcano() -> void:
 	var summit := end_position + end_tangent * 7.0
 	_path_add(end_position, summit + end_tangent * 3.0, 3.4)
 
-	_slab_top(course, "SummitPlatform", summit.x, summit.z, 18.0, 18.0, end_top, _basalt_hot)
+	# La plataforma era un cuadrado de 18x18 centrado 7 m más allá del final de la
+	# rampa: su esquina cortaba la subida en diagonal con un escalón de casi un
+	# metro y había que saltar para entrar (los bots se caían). Ahora va alineada
+	# con la pista y empieza justo donde acaba la rampa: se entra corriendo.
+	var summit_center := end_position + end_tangent * 9.0 + Vector3(0.0, -0.25, 0.0)
+	var summit_platform := _slab(
+		course, "SummitPlatform", summit_center, Vector3(16.0, 0.5, 18.0), _basalt_hot
+	)
+	summit_platform.rotation = Vector3(0.0, -end_angle, 0.0)
 	_build_spiral_deck(course)
 
 	# Marcas de peligro en los tres saltos.
@@ -1030,7 +1038,7 @@ func _build_volcano() -> void:
 		curtain.set("spacing", 1.15)
 		curtain.set("height", 4.6)
 		curtain.set("cycle_speed", 2.0 + float(i % 3) * 0.25)
-		curtain.set("push_up", 10.0)
+		curtain.set("lift_height", 2.2)
 		curtain.set("phase_offset", float(i) * 0.17)
 		curtain.position = curtain_position + Vector3.UP * 0.05
 		curtain.rotation = Vector3(-_ramp_slope, -curtain_angle, 0.0)

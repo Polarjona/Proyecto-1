@@ -24,6 +24,9 @@ var _results_shown: bool = false
 
 var _qualified: bool = true
 
+## El jugador ha terminado (o ha caído) y la cámara sigue a los bots.
+var _spectating: bool = false
+
 var _headless: bool = false
 
 ## Último idioma pintado: los valores con `tr()` se regeneran al cambiarlo.
@@ -236,6 +239,13 @@ func _connect_director() -> void:
 		_director.rank_updated.connect(_on_rank_updated)
 	if _director.has_signal("qualification_result"):
 		_director.qualification_result.connect(_on_qualification_result)
+	if _director.has_signal("spectating_changed"):
+		_director.spectating_changed.connect(_on_spectating_changed)
+	if _director.has_signal("spectate_status"):
+		_director.spectate_status.connect(_on_spectate_status)
+	# La ronda puede empezar ya en modo espectador: se sincroniza el chip.
+	if _director.has_method("is_spectating") and bool(_director.call("is_spectating")):
+		_on_spectating_changed(true)
 
 
 func _on_time_updated(elapsed: float) -> void:
@@ -335,7 +345,8 @@ func _on_countdown_tick(value: int) -> void:
 
 func _on_rank_updated(rank: int, total: int) -> void:
 	# El puesto solo se retransmite en torneo; en clásico el cronómetro manda.
-	if _results_shown or not GameSession.is_tournament():
+	# Mientras se mira a los bots el chip lo lleva el modo espectador.
+	if _results_shown or _spectating or not GameSession.is_tournament():
 		rank_chip.visible = false
 		return
 	rank_label.text = (
@@ -343,6 +354,40 @@ func _on_rank_updated(rank: int, total: int) -> void:
 		% [GameSession.round, GameSession.total_rounds(), rank, total]
 	)
 	rank_chip.visible = true
+
+
+## Cuando la cámara pasa a los bots el chip de puesto se queda de espectador.
+func _on_spectating_changed(active: bool) -> void:
+	_spectating = active
+	if active:
+		rank_label.text = tr("Ronda %d/%d · ESPECTADOR") % [
+			GameSession.round, GameSession.total_rounds()
+		]
+		rank_chip.visible = true
+
+
+## A quién sigue la cámara y cuántas plazas van llenas, con el aviso de cómo
+## pasar de un bot al siguiente.
+func _on_spectate_status(text: String) -> void:
+	if _results_shown:
+		return
+	message_label.text = "%s\n%s" % [
+		text, tr("Tab / Espacio: siguiente · Q: anterior · Ratón: girar · Rueda: zoom")
+	]
+	message_label.modulate = UITheme.CYAN
+
+
+## Texto del panel cuando no hubo meta: cada derrota tiene su motivo.
+func _defeat_reason(reason: String) -> String:
+	match reason:
+		"lava":
+			return tr("La lava te alcanzó")
+		"void":
+			return tr("Caíste al vacío")
+		"spots":
+			return tr("Se llenaron las plazas antes de que llegaras")
+		_:
+			return tr("Sigues fuera del torneo: esta ronda solo se mira")
 
 
 func _on_qualification_result(qualified: bool, rank: int, qualifiers: int) -> void:
@@ -412,30 +457,58 @@ func _on_results_ready(data: Dictionary) -> void:
 	results_rank.remove_theme_font_size_override("font_size")
 	results_rank.modulate = Color(1, 1, 1, 1)
 	var final_round := bool(data.get("final_round", false))
+	var defeated := bool(data.get("defeated", false))
 	if is_tournament:
 		var rank := 0
 		var total := 0
 		if _director:
 			rank = int(_director.get("player_rank"))
 			total = int(_director.get("total_racers"))
+		var state := tr("CLASIFICADO") if _qualified else tr("ELIMINADO")
 		if final_round and _qualified:
 			results_title.text = tr("¡CAMPEÓN!")
 			results_title.modulate = Color(1, 0.9, 0.3)
+			state = tr("CAMPEÓN")
 		elif _qualified:
 			results_title.text = tr("¡META!")
 			results_title.modulate = Color(1, 1, 1, 1)
 		else:
 			results_title.text = tr("¡ELIMINADO!")
 			results_title.modulate = Color(1, 0.45, 0.45)
-		var state := tr("CLASIFICADO") if _qualified else tr("ELIMINADO")
-		if final_round and _qualified:
-			state = tr("CAMPEÓN")
+		if defeated:
+			# Sin meta no hay medalla ni monedas: queda el motivo y el puesto.
+			time_caption.hide()
+			results_time.hide()
+			results_best.text = (
+				tr("Tiempo: %s") % _format_time(float(data.get("time", 0.0)))
+			)
+			results_best.modulate = Color(1, 1, 1, 0.78)
+			results_best.show()
+			results_medal_chip.hide()
+			results_coins.hide()
+			results_coin_breakdown.hide()
+			results_reason.text = _defeat_reason(String(data.get("reason", "")))
+			results_reason.show()
+		if final_round and not _qualified and _director != null:
+			# La final siempre corona a alguien: si no fuiste tú, se dice quién.
+			if _director.has_method("winner_name"):
+				var winner := String(_director.call("winner_name"))
+				if not winner.is_empty():
+					var line := tr("Ganó %s") % winner
+					results_reason.text = (
+						line if results_reason.text.is_empty() else "%s\n%s" % [results_reason.text, line]
+					)
+					results_reason.show()
 		if rank > 0 and total > 0:
 			results_rank.text = tr("%d.º de %d · %s") % [rank, total, state]
 			results_rank.show()
 		else:
 			results_rank.hide()
-		next_round_button.visible = _qualified and not final_round
+		# Eliminado también puede seguir el torneo: entra como espectador.
+		next_round_button.visible = not final_round
+		next_round_button.text = (
+			tr("SIGUIENTE RONDA") if _qualified else tr("SIGUIENTE (ESPECTADOR)")
+		)
 	else:
 		results_title.text = tr("¡META!")
 		results_title.modulate = Color(1, 1, 1, 1)
@@ -444,10 +517,15 @@ func _on_results_ready(data: Dictionary) -> void:
 		next_round_button.visible = false
 
 	menu_button.text = tr("MENÚ")
-	retry_button.visible = true
+	# Reintentar solo tiene sentido si el jugador seguía compitiendo: fuera del
+	# torneo la ronda se vuelve a mirar igual y no hay nada que repetir.
+	retry_button.visible = not (is_tournament and (defeated or not _qualified))
 	# La carrera termina: suena la fanfarria de meta mientras se lee el
 	# resultado. Cambiar de escena o reintentar la corta.
-	AudioManager.play_victory()
+	if defeated:
+		AudioManager.play_sfx("fall")
+	else:
+		AudioManager.play_victory()
 	scrim.show()
 	results_panel.show()
 	results_panel.modulate = Color(1, 1, 1, 0)

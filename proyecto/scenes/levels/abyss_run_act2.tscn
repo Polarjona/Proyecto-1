@@ -1,8 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bxea0nxq6xyl7"]
 
-[ext_resource type="Script" path="res://scripts/water_zone.gd" id="1_vwqjq"]
+[ext_resource type="Script" uid="uid://bhux08sgb2ynl" path="res://scripts/water_zone.gd" id="1_vwqjq"]
 [ext_resource type="PackedScene" path="res://scenes/race/checkpoint.tscn" id="2_kw3fc"]
-[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="3_yj87q"]
+[ext_resource type="Script" uid="uid://c3imwjrkow2v8" path="res://scripts/ocean/starfish_spinner.gd" id="80_starfish_spinner"]
+[ext_resource type="Script" uid="uid://c4vekvsah8spb" path="res://scripts/ocean/angler_lure.gd" id="81_angler_lure"]
+[ext_resource type="Script" uid="uid://igv68mjgguil" path="res://scripts/ocean/jellyfish.gd" id="82_jellyfish"]
+[ext_resource type="Script" uid="uid://550hjjo6upo4" path="res://scripts/ocean/urchin.gd" id="83_urchin"]
+[ext_resource type="Script" uid="uid://dv4h121dj4pgr" path="res://scripts/ocean/whirlpool.gd" id="84_whirlpool"]
+[ext_resource type="Script" uid="uid://c3joxg1wo6v42" path="res://scripts/ocean/boost_ring.gd" id="85_boost_ring"]
+[ext_resource type="Script" uid="uid://c7up2aerbfx3i" path="res://scripts/ocean/kelp_whip.gd" id="86_kelp_whip"]
+[ext_resource type="Script" uid="uid://cq1yx7kvxlw4q" path="res://scripts/ocean/clam_snap.gd" id="87_clam_snap"]
+[ext_resource type="Script" uid="uid://bjab6edi37c8r" path="res://scripts/ocean/bubble_mine.gd" id="88_bubble_mine"]
+[ext_resource type="Script" uid="uid://gtaicyrdk0f1" path="res://scripts/ocean/mine_chain.gd" id="89_mine_chain"]
+[ext_resource type="Script" uid="uid://coj1j3ow188s" path="res://scripts/ocean/coral_fan.gd" id="90_coral_fan"]
+[ext_resource type="Script" uid="uid://dr14i80f6fnb7" path="res://scripts/ocean/pufferfish.gd" id="91_pufferfish"]
+[ext_resource type="Script" uid="uid://b2rt2l4fpggcs" path="res://scripts/ocean/ink_cloud.gd" id="92_ink_cloud"]
+[ext_resource type="Script" uid="uid://br76c4mmun8oq" path="res://scripts/ocean/updraft.gd" id="93_updraft"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0t6sf"]
 albedo_color = Color(1, 0.42, 0.48, 1)
@@ -2603,6 +2616,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -9.5, -137.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("80_starfish_spinner")
 
 [node name="WallCoralFan3" type="MeshInstance3D" parent="." unique_id=939007585]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 11.7, -7, -138)
@@ -2615,6 +2629,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, -5, -140)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("81_angler_lure")
 
 [node name="Coral11" type="Node3D" parent="." unique_id=2053119140]
 transform = Transform3D(-0.81109315, 0, 0.584917, 0, 1, 0, -0.584917, 0, -0.81109315, 11.2, -23.9, -140.5)
@@ -2684,6 +2699,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -10, -146)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("80_starfish_spinner")
 
 [node name="@MeshInstance3D@2217" type="MeshInstance3D" parent="." unique_id=525162168]
 transform = Transform3D(1, 2.5126761e-17, -5.393074e-18, -2.5126761e-17, 0.9119215, -0.41036466, -5.393074e-18, 0.41036466, 0.9119215, 10.2, -23.248133, -147.72916)
@@ -2836,10 +2852,11 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_extol")
 
 [node name="GateJelly4" type="Area3D" parent="." unique_id=905941655]
-transform = Transform3D(0.9984929, 0, 0.05488111, 0, 1, 0, -0.05488111, 0, 0.9984929, 1.1, -10.937412, -151.3)
+transform = Transform3D(0.5819565, 0, 0.8132199, 0, 1, 0, -0.8132199, 0, 0.5819565, 1.1, -10.584559, -151.3)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("82_jellyfish")
 
 [node name="Coral12" type="Node3D" parent="." unique_id=1663623058]
 transform = Transform3D(-0.9846878, 0, -0.17432715, 0, 1, 0, 0.17432715, 0, -0.9846878, -9.6, -23.9, -152)
@@ -2905,16 +2922,18 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_e2pjl")
 
 [node name="GateUrchin4" type="Area3D" parent="." unique_id=226136590]
-transform = Transform3D(0.98771924, 0, 0.15623927, 0, 1, 0, -0.15623927, 0, 0.98771924, -3.1, -11, -152)
+transform = Transform3D(-0.3668281, 0, 0.93028873, 0, 1, 0, -0.93028873, 0, -0.3668281, -3.1, -11, -152)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="Whirlpool1" type="Area3D" parent="." unique_id=1636964534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -11, -152)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("84_whirlpool")
 
 [node name="ReefGate4GlowT" type="MeshInstance3D" parent="." unique_id=1994787933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -6, -152)
@@ -3077,6 +3096,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -11, -157.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("85_boost_ring")
 
 [node name="WallShelfR3" type="MeshInstance3D" parent="." unique_id=1987053958]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 12, -6, -158)
@@ -3095,6 +3115,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -13, -160)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("86_kelp_whip")
 
 [node name="Coral13" type="Node3D" parent="." unique_id=977031709]
 transform = Transform3D(-0.56098455, 0, -0.82782626, 0, 1, 0, 0.82782626, 0, -0.56098455, 10.4, -23.9, -163.5)
@@ -3212,6 +3233,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20.6, -166)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("87_clam_snap")
 
 [node name="FloorRock10" type="MeshInstance3D" parent="." unique_id=1528577349]
 transform = Transform3D(1, 0, 0, 0, 0.62, 0, 0, 0, 1, -7.6159835, -23.8, -166)
@@ -3220,10 +3242,11 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_j6and")
 
 [node name="WeaveHazard8" type="Area3D" parent="." unique_id=1825988482]
-transform = Transform3D(0.99692506, 0, 0.07836059, 0, 1, 0, -0.07836059, 0, 0.99692506, -4.8, -9.277211, -166)
+transform = Transform3D(0.906056, 0, -0.42315778, 0, 1, 0, 0.42315778, 0, 0.906056, -4.8, -8.36112, -166)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("88_bubble_mine")
 
 [node name="@MeshInstance3D@2233" type="MeshInstance3D" parent="." unique_id=733006850]
 transform = Transform3D(0.9339411, -0.35538623, -0.038139105, 0.35538623, 0.9119215, 0.20518233, -0.038139105, -0.20518233, 0.9779804, -11.05637, -23.448755, -166.09029)
@@ -3298,10 +3321,11 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_7vhlt")
 
 [node name="GateJelly5" type="Area3D" parent="." unique_id=1055926337]
-transform = Transform3D(0.9984929, 0, 0.05488111, 0, 1, 0, -0.05488111, 0, 0.9984929, 4.1, -10.937412, -171.3)
+transform = Transform3D(0.5819565, 0, 0.8132199, 0, 1, 0, -0.8132199, 0, 0.5819565, 4.1, -10.584559, -171.3)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("82_jellyfish")
 
 [node name="FloorPebble9" type="MeshInstance3D" parent="." unique_id=782495867]
 transform = Transform3D(1, 0, 0, 0, 0.62, 0, 0, 0, 1, 6.4, -23.9, -172)
@@ -3310,16 +3334,18 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_lqyhj")
 
 [node name="GateUrchin5" type="Area3D" parent="." unique_id=1541802493]
-transform = Transform3D(0.98233163, 0, 0.18714836, 0, 1, 0, -0.18714836, 0, 0.98233163, -0.1, -11, -172)
+transform = Transform3D(-0.39583138, 0, 0.91832316, 0, 1, 0, -0.91832316, 0, -0.39583138, -0.1, -11, -172)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="BubbleMine3" type="Area3D" parent="." unique_id=855604242]
-transform = Transform3D(0.99692506, 0, 0.07836059, 0, 1, 0, -0.07836059, 0, 0.99692506, 5, -11.71645, -172)
+transform = Transform3D(0.906056, 0, -0.42315778, 0, 1, 0, 0.42315778, 0, 0.906056, 5, -10.800359, -172)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("88_bubble_mine")
 
 [node name="ReefGate5L" type="StaticBody3D" parent="." unique_id=280199379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, -11.4, -172)
@@ -3463,10 +3489,11 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_dgmxo")
 
 [node name="WeaveHazard9" type="Area3D" parent="." unique_id=1668253724]
-transform = Transform3D(0.9900487, 0, 0.14072514, 0, 1, 0, -0.14072514, 0, 0.9900487, 4.8, -9.5, -175.5)
+transform = Transform3D(-0.35218745, 0, 0.9359295, 0, 1, 0, -0.9359295, 0, -0.35218745, 4.8, -9.5, -175.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="Spire6" type="MeshInstance3D" parent="." unique_id=34909384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, -4, -176)
@@ -3479,12 +3506,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -11, -177.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("85_boost_ring")
 
 [node name="Starfish2" type="Area3D" parent="." unique_id=1040022367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -178)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("80_starfish_spinner")
 
 [node name="WallBarnacle6" type="MeshInstance3D" parent="." unique_id=715112577]
 transform = Transform3D(0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 0, 0, 1, -11.88, -8.8, -178)
@@ -3567,6 +3596,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7, -184)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("89_mine_chain")
 
 [node name="WhaleTail" type="MeshInstance3D" parent="." unique_id=1676125025]
 transform = Transform3D(1, 0, 0, 0, 0.95105654, -0.309017, 0, 0.309017, 0.95105654, 42, 18, -184)
@@ -3609,6 +3639,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, -186)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("90_coral_fan")
 
 [node name="Ray15" type="MeshInstance3D" parent="." unique_id=365275938]
 transform = Transform3D(0.9612617, -0.27563736, 0, 0.27563736, 0.9612617, 0, 0, 0, 1, -6, -8, -186.5)
@@ -3763,12 +3794,8 @@ material_override = SubResource("StandardMaterial3D_au0jq")
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_w4e56")
 
-[node name="CP3" type="Area3D" parent="." unique_id=525432500 instance=ExtResource("2_kw3fc")]
+[node name="CP3" parent="." unique_id=525432500 instance=ExtResource("2_kw3fc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -194)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("3_yj87q")
 checkpoint_name = "Checkpoint 3"
 
 [node name="@MeshInstance3D@1952" type="MeshInstance3D" parent="." unique_id=903762194]
@@ -3877,10 +3904,11 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_u13p0")
 
 [node name="BubbleMine4" type="Area3D" parent="." unique_id=1867947593]
-transform = Transform3D(0.99692506, 0, 0.07836059, 0, 1, 0, -0.07836059, 0, 0.99692506, -6, -4.5544214, -198)
+transform = Transform3D(0.906056, 0, -0.42315778, 0, 1, 0, 0.42315778, 0, 0.906056, -6, -3.638331, -198)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("88_bubble_mine")
 
 [node name="Plankton" type="CPUParticles3D" parent="." unique_id=988515407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, -200)
@@ -3989,6 +4017,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, -9.5, -204)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("80_starfish_spinner")
 
 [node name="WallShelfR4" type="MeshInstance3D" parent="." unique_id=1352077535]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 12, -10, -204)
@@ -4009,10 +4038,11 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_e4dlq")
 
 [node name="GateJelly6" type="Area3D" parent="." unique_id=1975820504]
-transform = Transform3D(0.9984929, 0, 0.05488111, 0, 1, 0, -0.05488111, 0, 0.9984929, 3.1, -18.937412, -205.3)
+transform = Transform3D(0.5819565, 0, 0.8132199, 0, 1, 0, -0.8132199, 0, 0.5819565, 3.1, -18.584558, -205.3)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("82_jellyfish")
 
 [node name="ReefGate6L" type="StaticBody3D" parent="." unique_id=1299060986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.35, -11.4, -206)
@@ -4069,10 +4099,11 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_rajwh")
 
 [node name="GateUrchin6" type="Area3D" parent="." unique_id=1297957160]
-transform = Transform3D(0.9921345, 0, 0.12517637, 0, 1, 0, -0.12517637, 0, 0.9921345, -1.1, -19, -206)
+transform = Transform3D(-0.33746013, 0, 0.94133985, 0, 1, 0, -0.94133985, 0, -0.33746013, -1.1, -19, -206)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="TrenchWallR" type="StaticBody3D" parent="." unique_id=1932877915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, -9.5, -206)
@@ -4091,6 +4122,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -20.6, -206)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("87_clam_snap")
 
 [node name="TrenchWallL" type="StaticBody3D" parent="." unique_id=537843591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.9, -9.5, -206)
@@ -4214,18 +4246,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -19, -211.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("85_boost_ring")
 
 [node name="WeaveHazard11" type="Area3D" parent="." unique_id=1804671084]
-transform = Transform3D(0.99692506, 0, 0.07836059, 0, 1, 0, -0.07836059, 0, 0.99692506, 4.8, -9.277211, -213.5)
+transform = Transform3D(0.906056, 0, -0.42315778, 0, 1, 0, 0.42315778, 0, 0.906056, 4.8, -8.36112, -213.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("88_bubble_mine")
 
 [node name="Jellyfish3" type="Area3D" parent="." unique_id=1637181486]
-transform = Transform3D(0.9984929, 0, 0.05488111, 0, 1, 0, -0.05488111, 0, 0.9984929, -7, -6.699577, -214)
+transform = Transform3D(0.5819565, 0, 0.8132199, 0, 1, 0, -0.8132199, 0, 0.5819565, -7, -6.3467236, -214)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("82_jellyfish")
 
 [node name="FloorRock13" type="MeshInstance3D" parent="." unique_id=2079289962]
 transform = Transform3D(1, 0, 0, 0, 0.62, 0, 0, 0, 1, -8.986455, -23.8, -214)
@@ -4270,10 +4305,11 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_he7og")
 
 [node name="Pufferfish3" type="Area3D" parent="." unique_id=87259461]
-transform = Transform3D(0.9980317, 0, 0.06271162, 0, 1, 0, -0.06271162, 0, 0.9980317, 0, -10, -218)
+transform = Transform3D(-0.03652071, 0, -0.9993329, 0, 1, 0, 0.9993329, 0, -0.03652071, 0, -10, -218)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("91_pufferfish")
 
 [node name="@MeshInstance3D@2265" type="MeshInstance3D" parent="." unique_id=1741290789]
 transform = Transform3D(1, 2.5126761e-17, -5.393074e-18, -2.5126761e-17, 0.9119215, -0.41036466, -5.393074e-18, 0.41036466, 0.9119215, 10.2, -23.448755, -219.81944)
@@ -4417,16 +4453,18 @@ cast_shadow = 0
 mesh = SubResource("SphereMesh_ew2cc")
 
 [node name="GateJelly7" type="Area3D" parent="." unique_id=605341212]
-transform = Transform3D(0.9984929, 0, 0.05488111, 0, 1, 0, -0.05488111, 0, 0.9984929, 0.1, -8.937412, -221.3)
+transform = Transform3D(0.5819565, 0, 0.8132199, 0, 1, 0, -0.8132199, 0, 0.5819565, 0.1, -8.584559, -221.3)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("82_jellyfish")
 
 [node name="GateUrchin7" type="Area3D" parent="." unique_id=550724274]
-transform = Transform3D(0.98771924, 0, 0.15623927, 0, 1, 0, -0.15623927, 0, 0.98771924, -4.1, -9, -222)
+transform = Transform3D(-0.3668281, 0, 0.93028873, 0, 1, 0, -0.93028873, 0, -0.3668281, -4.1, -9, -222)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="ReefGate7GlowT" type="MeshInstance3D" parent="." unique_id=1465093130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -4.5, -222)
@@ -4469,6 +4507,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -9, -222)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("92_ink_cloud")
 
 [node name="ReefGate7B" type="StaticBody3D" parent="." unique_id=1160947731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -18.75, -222)
@@ -4595,12 +4634,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -9, -227.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("85_boost_ring")
 
 [node name="Urchin7" type="Area3D" parent="." unique_id=1792880691]
-transform = Transform3D(0.9939761, 0, 0.1095968, 0, 1, 0, -0.1095968, 0, 0.9939761, 0, -20, -228)
+transform = Transform3D(-0.32265332, 0, 0.9465172, 0, 1, 0, -0.9465172, 0, -0.32265332, 0, -20, -228)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("83_urchin")
 
 [node name="FloorRock14" type="MeshInstance3D" parent="." unique_id=654954744]
 transform = Transform3D(1, 0, 0, 0, 0.62, 0, 0, 0, 1, 6.355525, -23.8, -230)
@@ -4619,6 +4660,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6, -232)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("89_mine_chain")
 
 [node name="WallBarnacle8" type="MeshInstance3D" parent="." unique_id=1661354439]
 transform = Transform3D(0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 0, 0, 1, -11.88, -4, -232)
@@ -4694,6 +4736,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -11.5, -236)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("93_updraft")
 
 [node name="@MeshInstance3D@2277" type="MeshInstance3D" parent="." unique_id=387305547]
 transform = Transform3D(1, 2.5126761e-17, -5.393074e-18, -2.5126761e-17, 0.9119215, -0.41036466, -5.393074e-18, 0.41036466, 0.9119215, -10.9, -23.348444, -237.77429)
@@ -4977,12 +5020,8 @@ material_override = SubResource("StandardMaterial3D_r12s3")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_awke0")
 
-[node name="CP4" type="Area3D" parent="." unique_id=585764329 instance=ExtResource("2_kw3fc")]
+[node name="CP4" parent="." unique_id=585764329 instance=ExtResource("2_kw3fc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -247)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("3_yj87q")
 checkpoint_name = "Checkpoint 4"
 
 [node name="IslandSand1" type="StaticBody3D" parent="." unique_id=239140960]
@@ -4992,7 +5031,7 @@ collision_mask = 0
 [node name="@CollisionShape3D@28" type="CollisionShape3D" parent="IslandSand1" unique_id=764738007]
 shape = SubResource("BoxShape3D_s8eu3")
 
-[node name="@MeshInstance3D@29" type="MeshInstance3D" parent="IslandSand1" unique_id=1142877350]
+[node name="_MeshInstance3D_29" type="MeshInstance3D" parent="IslandSand1" unique_id=1142877350]
 material_override = SubResource("StandardMaterial3D_miuu0")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_2y3al")
@@ -5302,3 +5341,4 @@ transform = Transform3D(0.99026805, -0.1391731, 0, 0.1391731, 0.99026805, 0, 0, 
 material_override = SubResource("StandardMaterial3D_miuu0")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_axa6p")
+

@@ -17,7 +17,10 @@ extends Node3D
 
 @export var cycle_speed: float = 2.2
 
-@export var push_up: float = 6.0
+## Altura máxima (m) a la que el chorro levanta al corredor, medida desde la
+## base del chorro. El impulso se recalcula con lo que falta, así que por muchas
+## veces que te pille no se acumula: nunca subes más de esto.
+@export var lift_height: float = 2.2
 
 @export var phase_offset: float = 0.0
 
@@ -83,6 +86,18 @@ func _ready() -> void:
 	add_child(_light)
 
 
+## True si el chorro más cercano a `local_x` está saliendo ahora mismo. Los
+## bots lo usan para esperar el hueco de su carril y cruzar de una vez.
+func jet_active_at(local_x: float) -> bool:
+	if _flames.is_empty():
+		return false
+	var spacing_safe := maxf(spacing, 0.001)
+	var slot := roundi(local_x / spacing_safe + float(jets - 1) * 0.5)
+	var index := clampi(slot, 0, _flames.size() - 1)
+	var wave := sin((_time + phase_offset) * cycle_speed - float(index) * 0.9)
+	return wave > 0.15
+
+
 func _on_body_entered(body: Node3D, index: int) -> void:
 	if not body.is_in_group("player"):
 		return
@@ -107,13 +122,34 @@ func _physics_process(delta: float) -> void:
 		for body in _bodies[i]:
 			if not is_instance_valid(body):
 				continue
-			if body.has_method("add_belt_velocity"):
-				body.add_belt_velocity(Vector3.UP * push_up)
-			elif body.has_method("apply_push"):
-				body.apply_push(Vector3.UP * push_up)
+			_lift(body)
 			# Bajo el chorro el corredor pierde velocidad mientras lo cruza.
 			if body.has_method("slow"):
 				body.slow(0.25, 0.6)
 	var pulse := 0.85 + 0.35 * sin(_time * 7.0)
 	if _light != null:
 		_light.light_energy = 1.6 * pulse
+
+
+## Empujón del chorro con techo: solo se aplica lo que falta para llegar a
+## `lift_height`, así que quedarse dentro del chorro no suma altura. La
+## velocidad se fija (no se acumula) y en cuanto queda menos de medio metro el
+## chorro deja de empujar.
+func _lift(body: Node3D) -> void:
+	var rise := body.global_position.y - global_position.y
+	var left := lift_height - maxf(rise, 0.0)
+	if left < 0.5:
+		return
+	var speed := lift_speed(left)
+	if body.has_method("bounce"):
+		body.bounce(speed)
+	elif body is CharacterBody3D:
+		var runner := body as CharacterBody3D
+		runner.velocity.y = maxf(runner.velocity.y, speed)
+
+
+## Velocidad necesaria para subir `height` metros con la gravedad del proyecto
+## (escala incluida).
+func lift_speed(height: float) -> float:
+	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+	return sqrt(2.0 * gravity * RunnerTuning.GRAVITY_SCALE * height)

@@ -23,6 +23,11 @@ const COLORS := [
 	Color(1.0, 0.85, 0.6),
 ]
 
+## Estilos de bot: cada corredor pasa los obstáculos a su manera. El estilo
+## cambia la velocidad, el carril, la paciencia antes de cruzar y las ganas de
+## saltar, así que dos bots nunca resuelven el mismo tramo igual.
+const STYLES := ["sprinter", "cauto", "acrobata", "linea"]
+
 ## Centre line of the course, matching `scenes/levels/pivot_push.tscn` section by section.
 const WAYPOINTS: Array[Vector3] = [
 	Vector3(0.0, 0.2, 1.0),
@@ -136,11 +141,17 @@ const HAZARD_SCAN_INTERVAL := 0.25
 
 @export var jump_velocity: float = 6.2
 
-@export var look_ahead: float = 1.8
+## Sonda de borde. Bajó de 1,8 a 1,15: saltando demasiado pronto no se llega
+## al otro lado de los huecos de la espiral del volcán.
+@export var look_ahead: float = 1.15
 
 ## En circuitos que giran sobre sí mismos hay que corregir el rumbo contra la
 ## propia ruta, no contra el eje X, porque la pista ya no está centrada en x=0.
 @export var path_corridor: bool = false
+
+## Velocidad de nado en Abyss Run. En el agua no hay gravedad: el bot nada
+## hacia el waypoint en tres dimensiones.
+@export var swim_speed: float = 7.4
 
 ## Personaje aleatorio asignado al bot (expuesto para tests).
 var character_id: String = ""
@@ -214,6 +225,21 @@ var _stride_target: float = 1.0
 ## Capa procedural de animación (inclinación al correr, salto recogido).
 var _rig: CharacterRig
 
+## Modelo visible del bot: en el agua se tumba y bracea como el jugador.
+var _model: Node3D
+
+var _model_scale: Vector3 = Vector3.ONE
+
+var _model_base_y: float = 0.0
+
+var _swim_time: float = 0.0
+
+## Zonas de agua del circuito (se refrescan con la caché de hazards).
+var _water_zones: Array[Node] = []
+
+## Ángulo con el que el cuerpo se tumba al nadar, igual que el jugador.
+const SWIM_PITCH_DEGREES := 64.0
+
 ## Copia local de la ruta del nivel para no convertir PackedArray cada frame.
 var _path: Array[Vector3] = []
 
@@ -240,6 +266,56 @@ var _hazard_launchers: Array[Node] = []
 
 var _hazard_geysers: Array[Node] = []
 
+## Cortinas de magma del volcán: erupcionan en oleada y se esperan igual
+## que un géiser.
+var _hazard_curtains: Array[Node] = []
+
+## Natación (Abyss Run). Mientras `_swimming` no hay gravedad y el rumbo va
+## en tres dimensiones.
+var _swimming: bool = false
+
+var _swim_depth: float = 0.0
+
+var _has_swim_depth: bool = false
+
+var _swim_band_min: float = -1.0e9
+
+var _swim_band_max: float = 1.0e9
+
+var _has_swim_band: bool = false
+
+## Cada cuánto se revisa por posición si sigue dentro del agua (un rescate
+## teletransporta al bot y el `body_exited` no siempre llega).
+var _water_check_timer: float = 0.0
+
+## Perfil del bot: 0.45 torpe … 0.98 hábil.
+var _skill: float = 0.6
+
+var _style: String = "linea"
+
+## Segundos que aguanta parado ante un obstáculo antes de cruzarlo a lo loco.
+var _hold_limit: float = 2.2
+
+## Cuánto se le abre el carril respecto al centro de la ruta.
+var _lane_scale: float = 1.0
+
+## Cortinas de magma cuyo pulso ya se ha leído.
+var _curtain_commits: Dictionary = {}
+
+## Carrerilla antes de un hueco ancho (los tres saltos del volcán): dura
+## `_boost_time` segundos y sube la velocidad un 18 %.
+var _boost_time: float = 0.0
+
+## Hueco ancho a la vista: el salto sale con más impulso para llegar al otro
+## lado (los tres saltos de la espiral del volcán).
+var _wide_gap_timer: float = 0.0
+
+## Dirección en la que se busca el hueco de una compuerta al nadar: -1 baja,
+## +1 sube. Se alterna cada pocos segundos si no aparece.
+var _swim_scan: float = 1.0
+
+var _swim_scan_timer: float = 0.0
+
 @onready var body: MeshInstance3D = $Body
 
 
@@ -248,10 +324,31 @@ func _ready() -> void:
 	add_to_group("bots")
 	_rng.seed = randi()
 	_start_ms = Time.get_ticks_msec()
-	_speed = _rng.randf_range(speed_min, speed_max) * speed_scale
+	# Perfil propio: estilo, habilidad y velocidad. Cada bot corre y pasa los
+	# obstáculos a su manera; no son siete copias del mismo corredor.
+	_style = String(STYLES[_rng.randi_range(0, STYLES.size() - 1)])
+	_skill = _rng.randf_range(0.45, 0.98)
+	match _style:
+		"sprinter":
+			_hold_limit = 1.4
+			_lane_scale = 0.55
+		"cauto":
+			_hold_limit = 2.6
+			_lane_scale = 0.85
+		"acrobata":
+			_hold_limit = 1.9
+			_lane_scale = 0.7
+		_:
+			_hold_limit = 2.2
+			_lane_scale = 1.0
+	_speed = (
+		_rng.randf_range(speed_min, speed_max) * speed_scale * lerpf(0.93, 1.08, _skill)
+	)
 	# Keep bots off the exact centre line: that is where the sweeper bars and
 	# pendulum heads are most dangerous. The sign gives each bot a side.
-	_lane = _rng.randf_range(0.55, 1.0) * (-1.0 if _rng.randf() < 0.5 else 1.0)
+	_lane = (
+		_rng.randf_range(0.55, 1.0) * _lane_scale * (-1.0 if _rng.randf() < 0.5 else 1.0)
+	)
 	_stumble_cooldown = _rng.randf_range(6.0, 12.0)
 	# Escaneo escalonado: que los once bots no refresquen en el mismo frame.
 	_hazard_scan_timer = _rng.randf_range(0.0, HAZARD_SCAN_INTERVAL)
@@ -278,6 +375,9 @@ func _setup_model() -> void:
 		return
 	model.scale *= _rng.randf_range(0.95, 1.05)
 	body.add_child(model)
+	_model = model
+	_model_scale = model.scale
+	_model_base_y = model.position.y
 	_anim = model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	_rig = CharacterCatalog.rig_of(model)
 	if _anim:
@@ -347,13 +447,20 @@ func _physics_process(delta: float) -> void:
 	_tick_stumble(delta)
 	_tick_slow(delta)
 	_tick_hazard_cache(delta)
+	_tick_water_state(delta)
 
 	var target := _target_position()
 	var to_target := target - global_position
 	var flat := Vector3(to_target.x, 0.0, to_target.z)
 	# El radio de llegada era menor que el ancho útil de las cornisas: el bot
-	# orbitaba el waypoint sin pisarlo (Glacier wp96).
-	if flat.length() < 2.0:
+	# orbitaba el waypoint sin pisarlo (Glacier wp96). Bajo el agua la llegada
+	# se mide en tres dimensiones: el waypoint puede estar seis metros abajo.
+	var arrived := false
+	if _swimming:
+		arrived = to_target.length() < 2.6
+	else:
+		arrived = flat.length() < 2.0
+	if arrived:
 		_advance_waypoint()
 		if _finished:
 			return
@@ -361,26 +468,73 @@ func _physics_process(delta: float) -> void:
 		to_target = target - global_position
 		flat = Vector3(to_target.x, 0.0, to_target.z)
 
+	if _swimming:
+		_swim_step(delta, target)
+		return
+	# Fuera del agua el cuerpo vuelve a ir de pie.
+	_reset_swim_visual(delta)
+
 	var direction := flat.normalized() if flat.length_squared() > 0.001 else Vector3(0.0, 0.0, -1.0)
-	direction = (direction + _avoidance() * 0.7).limit_length(1.0)
+	# El reflejo de borde va aparte del desvío por hazards: en la espiral del
+	# volcán un empujón podía dejar al bot mirando la lava sin corregir.
+	direction = (
+		(
+			direction
+			+ _avoidance() * 0.7
+			+ _edge_guard() * 0.9
+			+ _wall_avoid(direction) * 0.9
+		)
+		. limit_length(1.0)
+	)
+
+	_wide_gap_timer = maxf(0.0, _wide_gap_timer - delta)
+	if is_on_floor() and _gap_further(direction):
+		_wide_gap_timer = 0.9
 
 	var holding := _should_hold()
 	if holding:
 		# Un hazard mal sincronizado (o parado) no puede dejar al bot
 		# esperando para siempre: tras 2,5 s cruza aunque venga el golpe.
 		_hold_time += delta
-		if _hold_time > 2.5:
+		if _hold_time > _hold_limit:
 			holding = false
 	if holding:
 		_play_anim("Idle")
 
-	# Real ledges get a jump even if the waypoint table missed one.
-	if not holding and is_on_floor() and _jump_cooldown <= 0.0 and _jump_request <= 0.0:
+	# Real ledges get a jump even if the waypoint table missed one. En el abismo
+	# no: la salida del muelle da al agua y se entra nadando, como el jugador.
+	if (
+		not holding
+		and is_on_floor()
+		and _jump_cooldown <= 0.0
+		and _jump_request <= 0.0
+		and not _water_ahead(direction)
+	):
 		# Do not jump into the cannon: the driver must run through its trigger.
-		if not _near_cannon() and not _ground_ahead(direction):
-			_jump_request = 0.3
+		if not _near_cannon():
+			if not _ground_ahead(direction):
+				_jump_request = 0.3
+			elif _gap_further(direction):
+				# Hueco ancho delante (los tres saltos de la espiral): se coge
+				# carrerilla en los últimos metros para llegar al otro lado.
+				_boost_time = 0.7
 
-	var walk_speed := 0.0 if holding or _stumble_time > 0.0 else _speed * _slow_scale()
+	# Los acróbatas saltan también las bolas que les llegan de frente: es su
+	# forma de pasar el tramo, no un tropiezo.
+	if (
+		_style == "acrobata"
+		and not holding
+		and is_on_floor()
+		and _jump_cooldown <= 0.0
+		and _jump_request <= 0.0
+		and _ball_ahead()
+	):
+		_jump_request = 0.35
+
+	_boost_time = maxf(0.0, _boost_time - delta)
+	var walk_speed := 0.0
+	if not holding and _stumble_time <= 0.0:
+		walk_speed = _speed * _slow_scale() * (1.18 if _boost_time > 0.0 else 1.0)
 	velocity.x = direction.x * walk_speed + _knockback.x + _external.x
 	velocity.z = direction.z * walk_speed + _knockback.z + _external.z
 	velocity.y += _external.y
@@ -391,7 +545,9 @@ func _physics_process(delta: float) -> void:
 		var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 		velocity.y -= gravity * RunnerTuning.GRAVITY_SCALE * delta
 	elif _jump_request > 0.0 and _jump_cooldown <= 0.0:
-		velocity.y = jump_velocity
+		# Con un hueco ancho delante el salto sale reforzado: con el impulso
+		# normal los bots se quedaban cortos en los tres saltos de la espiral.
+		velocity.y = jump_velocity * (1.22 if _wide_gap_timer > 0.0 else 1.0)
 		_jump_request = 0.0
 		_jump_cooldown = 0.45
 		_play_air_pose(0.08)
@@ -447,6 +603,8 @@ func _refresh_hazard_cache() -> void:
 	_hazard_pendulums = tree.get_nodes_in_group("pendulums")
 	_hazard_launchers = tree.get_nodes_in_group("launchers")
 	_hazard_geysers = tree.get_nodes_in_group("lava_geysers")
+	_hazard_curtains = tree.get_nodes_in_group("magma_curtains")
+	_water_zones = tree.get_nodes_in_group("water_zones")
 
 
 func _near_cannon() -> bool:
@@ -492,7 +650,9 @@ func _target_position() -> Vector3:
 	var centered := (
 		_near_moving_platform() or _near_cannon() or get_platform_velocity().length_squared() > 0.01
 	)
-	var width := 0.0 if centered else _path_lane_width(index)
+	# Las rutas antiguas del abismo guardaban 20 m de carril y metían a los
+	# bots dentro de la pared: el carril nunca se abre más de 3 m.
+	var width := 0.0 if centered else minf(_path_lane_width(index), 3.0)
 	return (points[index] as Vector3) + Vector3(_lane * width, 0.0, 0.0)
 
 
@@ -529,10 +689,10 @@ func _tick_stumble(delta: float) -> void:
 	_stumble_cooldown -= delta
 	if _stumble_cooldown > 0.0:
 		return
-	_stumble_cooldown = _rng.randf_range(8.0, 16.0)
+	_stumble_cooldown = _rng.randf_range(8.0 + _skill * 5.0, 15.0 + _skill * 7.0)
 	# Bots are allowed the occasional stumble, but no longer stop every few
-	# seconds for no reason.
-	if _rng.randf() < 0.35:
+	# seconds for no reason. Cuanta más habilidad, menos tropiezos.
+	if _rng.randf() < 0.35 * (1.0 - _skill * 0.7):
 		_stumble_time = _rng.randf_range(0.15, 0.35)
 
 
@@ -717,6 +877,33 @@ func _should_hold() -> bool:
 		if bool((geyser as Node3D).call("is_erupting")):
 			return true
 
+	# Cortinas de magma: son una fila de chorros que erupciona en oleada. El bot
+	# espera a que se apague el chorro de su carril y cruza de una vez; una vez
+	# debajo no se para, porque quedarse en mitad es peor.
+	for curtain in _hazard_curtains:
+		if not is_instance_valid(curtain) or not (curtain is Node3D):
+			continue
+		var curtain_node := curtain as Node3D
+		var local := curtain_node.global_transform.affine_inverse() * global_position
+		var curtain_id := curtain_node.get_instance_id()
+		if (
+			absf(local.x) > 5.6
+			or local.z > 2.6
+			or local.z < -4.6
+			or absf(local.y) > 3.0
+		):
+			_curtain_commits.erase(curtain_id)
+			continue
+		if local.z > -0.7:
+			_curtain_commits[curtain_id] = true
+			continue
+		if bool(_curtain_commits.get(curtain_id, false)):
+			continue
+		if curtain_node.has_method("jet_active_at"):
+			if bool(curtain_node.call("jet_active_at", local.x)):
+				return true
+		_curtain_commits[curtain_id] = true
+
 	for pendulum in _hazard_pendulums:
 		if not is_instance_valid(pendulum) or not (pendulum is Node3D):
 			continue
@@ -814,6 +1001,12 @@ func _rescue(from_fall: bool) -> void:
 	var target: Vector3 = _path_points()[point]
 	global_position = target + Vector3(0.0, 0.7, 0.0)
 	velocity = Vector3.ZERO
+	# Al teletransportar el cuerpo, el `body_exited` del agua no siempre llega:
+	# se fuerza una revisión para nadar o correr según dónde haya caído.
+	_water_check_timer = 0.0
+	_swimming = false
+	clear_swim_depth()
+	clear_swim_band()
 	_knockback = Vector3.ZERO
 	_external = Vector3.ZERO
 	_jump_request = 0.0
@@ -822,6 +1015,14 @@ func _rescue(from_fall: bool) -> void:
 	_hold_time = 0.0
 	_sweeper_commits.clear()
 	_pendulum_commits.clear()
+
+
+## Último corredor en pie en la fase de lava: gana ahí mismo, sin llegar a la
+## meta. Se cierra la carrera como si hubiera cruzado.
+func win_now() -> void:
+	if _dead or _finished:
+		return
+	_finish()
 
 
 func _finish() -> void:
@@ -923,3 +1124,480 @@ func get_fall_count() -> int:
 ## Veces que ha habido que empujarlo hacia delante (último recurso).
 func get_shortcut_count() -> int:
 	return _shortcut_count
+
+## Estilo del bot, para la cámara del espectador y los tests.
+func get_style() -> String:
+	return _style
+
+
+## La lava se lo ha llevado: el bot queda fuera de la carrera.
+signal died(bot: Node3D)
+
+var _dead: bool = false
+
+
+func is_swimming() -> bool:
+	return _swimming
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+## La lava acaba con el bot igual que con el jugador: se queda inmóvil, deja
+## de competir y no vuelve a la pista ni con rescates. Se hunde y desaparece.
+func die_in_lava() -> void:
+	if _dead or _finished:
+		return
+	_dead = true
+	_swimming = false
+	velocity = Vector3.ZERO
+	_knockback = Vector3.ZERO
+	_external = Vector3.ZERO
+	_jump_request = 0.0
+	clear_swim_depth()
+	clear_swim_band()
+	# Ni gravedad, ni rescates, ni meta: a partir de aqui el bot no hace nada.
+	set_physics_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	_play_anim("Jump_Land", 0.2)
+	if _rig:
+		_rig.set_state("idle")
+	died.emit(self)
+	await get_tree().create_timer(0.9).timeout
+	if is_instance_valid(self):
+		visible = false
+
+
+## Entra o sale del agua. Lo llaman las zonas de agua del circuito abisal,
+## igual que al jugador.
+func set_swimming(value: bool) -> void:
+	if _swimming == value:
+		return
+	_swimming = value
+	if _swimming:
+		velocity.y = minf(velocity.y, 1.5)
+		_jump_request = 0.0
+		# En el agua no se tropieza: nadar ya cuesta lo suyo.
+		_stumble_time = 0.0
+	else:
+		clear_swim_depth()
+		clear_swim_band()
+		if velocity.y > 0.0:
+			velocity.y = minf(velocity.y, 2.0)
+
+
+func set_swim_depth(target_y: float) -> void:
+	_swim_depth = target_y
+	_has_swim_depth = true
+
+
+func clear_swim_depth() -> void:
+	_has_swim_depth = false
+
+
+func set_swim_band(min_y: float, max_y: float) -> void:
+	_swim_band_min = min_y
+	_swim_band_max = maxf(min_y, max_y)
+	_has_swim_band = true
+
+
+func clear_swim_band() -> void:
+	_has_swim_band = false
+	_swim_band_min = -1.0e9
+	_swim_band_max = 1.0e9
+
+
+## La franja del tramo evita que el bot se cuele por encima o por debajo del
+## pasillo de obstáculos.
+func _clamp_swim_band() -> void:
+	if not _has_swim_band:
+		return
+	var y := global_position.y
+	if y > _swim_band_max:
+		global_position.y = _swim_band_max
+		velocity.y = minf(velocity.y, 0.0)
+	elif y < _swim_band_min:
+		global_position.y = _swim_band_min
+		velocity.y = maxf(velocity.y, 0.0)
+
+
+## Revisa por posición si el bot sigue dentro de una zona de agua. Un rescate
+## lo teletransporta y el `body_exited` del `Area3D` no siempre se emite.
+func _tick_water_state(delta: float) -> void:
+	_water_check_timer -= delta
+	if _water_check_timer > 0.0:
+		return
+	_water_check_timer = 0.5
+	var tree := get_tree()
+	if tree == null:
+		return
+	var inside := false
+	for zone in tree.get_nodes_in_group("water_zones"):
+		if not is_instance_valid(zone) or not (zone is Node3D):
+			continue
+		if not zone.has_method("contains_point"):
+			continue
+		if not bool(zone.call("contains_point", global_position)):
+			continue
+		inside = true
+		if zone.has_method("apply_to"):
+			zone.call("apply_to", self)
+		break
+	if not inside and _swimming:
+		set_swimming(false)
+
+
+## Rayo de verdad en tres dimensiones: el de correr aplana la Y y no vale
+## dentro del agua, donde la salida casi siempre está hacia arriba.
+func _wall_blocking_3d(direction: Vector3, distance: float) -> bool:
+	if direction.length_squared() < 0.0001:
+		return false
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return false
+	var origin := global_position + Vector3.UP * 0.5
+	var query := PhysicsRayQueryParameters3D.create(
+		origin, origin + direction.normalized() * distance, 1
+	)
+	query.exclude = [get_rid()]
+	return not space.intersect_ray(query).is_empty()
+
+
+## Atasco nadando: se prueban direcciones hasta encontrar una libre. Subir
+## pegado a la pared va primero, que es como se sube de un tramo a la isla.
+func _swim_detour(dir: Vector3) -> Vector3:
+	var forward := Vector3(dir.x, 0.0, dir.z)
+	if forward.length_squared() < 0.0001:
+		forward = Vector3(0.0, 0.0, -1.0)
+	forward = forward.normalized()
+	var up := (forward * 0.25 + Vector3.UP).normalized()
+	var down := (forward * 0.25 + Vector3.DOWN).normalized()
+	var candidates: Array[Vector3] = [
+		up,
+		(forward + Vector3.UP * 0.9).normalized(),
+		down,
+		(forward + Vector3.DOWN * 0.9).normalized(),
+		(forward + Vector3(1.0, 0.0, 0.0) * 0.9).normalized(),
+		(forward + Vector3(-1.0, 0.0, 0.0) * 0.9).normalized(),
+	]
+	for candidate in candidates:
+		if not _wall_blocking_3d(candidate, 2.4):
+			return candidate
+	return up
+
+
+## El bot nada como el jugador: el cuerpo se tumba hacia delante y bracea, en
+## vez de ir corriendo erguido por el agua.
+func _animate_swim_visual(delta: float) -> void:
+	if _model == null or not is_instance_valid(_model):
+		return
+	_swim_time += delta
+	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(SWIM_PITCH_DEGREES), 5.0 * delta)
+	var stroke := 1.0 + sin(_swim_time * 6.4) * 0.02
+	_model.scale = Vector3(
+		_model_scale.x / stroke, _model_scale.y * stroke, _model_scale.z / stroke
+	)
+	_model.position.y = _model_base_y + sin(_swim_time * 3.2) * 0.035
+
+
+## Fuera del agua el modelo vuelve a su sitio, de pie y sin bracear.
+func _reset_swim_visual(delta: float) -> void:
+	if _model == null or not is_instance_valid(_model):
+		return
+	if absf(_model.rotation.x) < 0.01 and _model.scale.is_equal_approx(_model_scale):
+		return
+	_model.rotation.x = lerpf(_model.rotation.x, 0.0, 10.0 * delta)
+	_model.scale = _model.scale.lerp(_model_scale, clampf(10.0 * delta, 0.0, 1.0))
+	_model.position.y = lerpf(_model.position.y, _model_base_y, 10.0 * delta)
+
+
+## ¿El punto al que corre el bot es agua? En el abismo el muelle termina en el
+## agua: ahí no se salta, se entra nadando.
+func _water_ahead(direction: Vector3) -> bool:
+	if _water_zones.is_empty():
+		return false
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	if flat.length_squared() < 0.0001:
+		return false
+	var probe := global_position + flat.normalized() * 2.6
+	for zone in _water_zones:
+		if not is_instance_valid(zone) or not (zone is Node3D):
+			continue
+		if not zone.has_method("contains_point"):
+			continue
+		var level := Vector3(probe.x, (zone as Node3D).global_position.y, probe.z)
+		if bool(zone.call("contains_point", level)):
+			return true
+	return false
+
+
+## Compuertas de arrecife del abismo. Cada compuerta tiene cuatro marcas
+## luminosas (`ReefGateNGlow*`) que dibujan el rectángulo del paso: de ellas
+## sale el centro exacto del agujero, sin depender de datos horneados a mano.
+var _gates: Array[Dictionary] = []
+
+var _gates_scanned: bool = false
+
+
+func _scan_gates() -> void:
+	if _gates_scanned:
+		return
+	_gates_scanned = true
+	var tree := get_tree()
+	if tree == null:
+		return
+	var marks: Dictionary = {}
+	for node in tree.root.find_children("ReefGate*", "", true, false):
+		if not (node is Node3D):
+			continue
+		var label := String(node.name)
+		if not label.contains("Glow"):
+			continue
+		var rest := label.trim_prefix("ReefGate")
+		var digits := ""
+		for ch in rest:
+			if ch >= "0" and ch <= "9":
+				digits += ch
+			else:
+				break
+		if digits.is_empty():
+			continue
+		var side := rest.trim_prefix(digits).trim_prefix("Glow")
+		var point: Vector3 = (node as Node3D).global_position
+		var entry: Dictionary = marks.get(digits, {})
+		if side == "L":
+			entry["left"] = point.x
+			entry["z"] = point.z
+		elif side == "R":
+			entry["right"] = point.x
+		elif side == "B":
+			entry["bottom"] = point.y
+		elif side == "T":
+			entry["top"] = point.y
+		else:
+			continue
+		marks[digits] = entry
+	for key in marks.keys():
+		var mark: Dictionary = marks[key]
+		if not (
+			mark.has("left") and mark.has("right") and mark.has("bottom") and mark.has("top")
+		):
+			continue
+		_gates.append(
+			{
+				"z": float(mark.get("z", 0.0)),
+				"x": (float(mark["left"]) + float(mark["right"])) * 0.5,
+				"y": (float(mark["bottom"]) + float(mark["top"])) * 0.5,
+			}
+		)
+	_gates.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool: return float(a["z"]) > float(b["z"])
+	)
+
+
+## Punto al que nadar cuando hay una compuerta por delante: primero se alinea
+## delante del hueco y, en los últimos metros, apunta justo al agujero.
+func _gate_guide(target: Vector3) -> Vector3:
+	_scan_gates()
+	if _gates.is_empty():
+		return target
+	var chosen: Dictionary = {}
+	var closest := 1.0e9
+	for gate in _gates:
+		var gate_z := float(gate["z"])
+		var dz := global_position.z - gate_z
+		# Compuertas por delante y cerca; ya pasadas se ignoran.
+		if dz < -0.8 or dz > 20.0:
+			continue
+		if dz < closest:
+			closest = dz
+			chosen = gate
+	if chosen.is_empty():
+		return target
+	var hole := Vector3(float(chosen["x"]), float(chosen["y"]), float(chosen["z"]))
+	if closest > 7.0:
+		hole.z += 6.0
+	else:
+		hole.z -= 2.5
+	return hole
+
+
+## Si la compuerta ya quedó atrás y el waypoint perseguido está antes de ella,
+## se avanza: volver a por él metía al bot otra vez por el agujero al revés.
+func _pass_gates_behind() -> void:
+	_scan_gates()
+	if _gates.is_empty():
+		return
+	var points := _path_points()
+	if points.is_empty():
+		return
+	var target: Vector3 = points[mini(_index, points.size() - 1)]
+	for gate in _gates:
+		var gate_z := float(gate["z"])
+		if global_position.z > gate_z - 0.6:
+			continue
+		if target.z <= gate_z - 0.6:
+			continue
+		_advance_waypoint()
+		return
+
+
+## Natación: sin gravedad y rumbo en tres dimensiones. Si entre el bot y su
+## waypoint hay una compuerta de arrecife, primero se centra en su hueco y lo
+## cruza por el agujero. El hazard marino sigue empujando igual.
+func _swim_step(delta: float, target: Vector3) -> void:
+	_pass_gates_behind()
+	var seek := _gate_guide(target)
+	var to_seek := seek - global_position
+	var dir := (
+		to_seek.normalized()
+		if to_seek.length_squared() > 0.0001
+		else Vector3(0.0, 0.0, -1.0)
+	)
+	dir = (dir + _avoidance() * 0.5).limit_length(1.0)
+	# Si el waypoint está por encima se empieza a subir ya: llegar a la pared de
+	# la isla a la cota de crucero era quedarse pegado a ella.
+	if to_seek.y > 1.5:
+		dir = (dir + Vector3.UP * 0.9).limit_length(1.0)
+	# Con una compuerta guiada manda su hueco y se cruza de frente. La búsqueda
+	# a ciegas (bajar y subir pegado a la pared) queda para paredes sin
+	# compuerta: es la que dejaba a los bots dando vueltas contra el panel.
+	var guided := seek != target
+	var blocked := false
+	if not guided:
+		# Sondeo en 3D y, si hay pared, se prueban direcciones de verdad: subir
+		# pegado a ella es la primera (así se sale del agua a la isla).
+		blocked = _wall_blocking_3d(dir, 2.8)
+	if blocked:
+		dir = _swim_detour(dir)
+	var holding := _should_hold()
+	if holding:
+		_hold_time += delta
+		if _hold_time > _hold_limit:
+			holding = false
+	if blocked:
+		# Buscar el hueco de la compuerta no cuenta como estar atascado.
+		_hold_time = 0.0
+	var speed := 0.0 if holding or _stumble_time > 0.0 else swim_speed * lerpf(0.9, 1.05, _skill)
+	speed *= _slow_scale()
+	velocity = dir * speed + _knockback + _external
+	_external = Vector3.ZERO
+	_knockback = _knockback.move_toward(Vector3.ZERO, 10.0 * delta)
+	# Nadar no acumula caída: la vertical va limitada para no atravesar el
+	# techo del túnel ni salir disparado al salir del agua.
+	velocity.y = clampf(velocity.y, -swim_speed, swim_speed)
+	move_and_slide()
+	_clamp_swim_band()
+	_face(Vector3(dir.x, 0.0, dir.z), delta)
+	# Nadar se ve como nada el jugador: el cuerpo se tumba y bracea.
+	_play_anim("Walking_A")
+	_stride_target = RUN_CLIP_SPEED
+	_apply_stride(delta)
+	_animate_swim_visual(delta)
+	if _rig:
+		_rig.set_state("run")
+	_tick_progress(delta, to_seek.length(), holding or blocked)
+
+
+## Reflejo de borde: si a un lado del bot ya no hay suelo, se cierra hacia el
+## centro. Es lo que evita que la espiral del volcán se lo coma tras un
+## empujón del pistón o del barrido.
+func _edge_guard() -> Vector3:
+	if not is_on_floor():
+		return Vector3.ZERO
+	var corridor := _path_lane_width(mini(_index, _path_points().size() - 1))
+	if corridor < 1.6:
+		return Vector3.ZERO
+	var ahead := _target_position() - global_position
+	var dir := Vector3(ahead.x, 0.0, ahead.z)
+	if dir.length_squared() < 0.01:
+		return Vector3.ZERO
+	dir = dir.normalized()
+	var side := Vector3(-dir.z, 0.0, dir.x)
+	var guard := Vector3.ZERO
+	for s: float in [1.0, -1.0]:
+		var probe := global_position + side * s * 1.6
+		if not _ground_at(probe):
+			guard -= side * s * 1.6
+	return guard
+
+
+## ¿Hay un muro en esa dirección a menos de `distance`? Los muros del abismo
+## son compuertas con un hueco: saber que hay pared es el primer paso para
+## encontrar el paso.
+func _wall_blocking(direction: Vector3, distance: float) -> bool:
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return false
+	var forward := Vector3(direction.x, 0.0, direction.z)
+	if forward.length_squared() < 0.0001:
+		return false
+	forward = forward.normalized()
+	var origin := global_position + Vector3.UP * 0.6
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * distance, 1)
+	query.exclude = [get_rid()]
+	return not space.intersect_ray(query).is_empty()
+
+
+## Esquiva lateral de muros al correr: si hay pared de frente, se prueba a
+## pasarla por un lado. En el agua manda la búsqueda vertical.
+func _wall_avoid(direction: Vector3) -> Vector3:
+	var forward := Vector3(direction.x, 0.0, direction.z)
+	if forward.length_squared() < 0.0001:
+		return Vector3.ZERO
+	forward = forward.normalized()
+	if not _wall_blocking(forward, 3.2):
+		return Vector3.ZERO
+	var side := Vector3(-forward.z, 0.0, forward.x)
+	for bias: float in [0.45, -0.45, 0.9, -0.9]:
+		var candidate := (forward + side * bias).normalized()
+		if not _wall_blocking(candidate, 3.2):
+			return side * bias * 1.5
+	return Vector3.ZERO
+
+
+## ¿Hueco ancho delante? Hay suelo donde se salta pero no tres metros y pico
+## más allá: toca coger carrerilla.
+func _gap_further(direction: Vector3) -> bool:
+	var forward := Vector3(direction.x, 0.0, direction.z)
+	if forward.length_squared() < 0.0001:
+		return false
+	forward = forward.normalized()
+	if _ground_at(global_position + forward * 3.4):
+		return false
+	return _ground_ahead(direction)
+
+
+## ¿Hay suelo en ese punto? Lo usa el reflejo de borde.
+func _ground_at(point: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return true
+	# Ventana generosa hacia arriba: en una rampa el suelo de tres metros más
+	# allá está más alto que los pies y una sonda baja no lo vería.
+	var query := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 1.4, point + Vector3.DOWN * 3.6, 1
+	)
+	query.exclude = [get_rid()]
+	return not space.intersect_ray(query).is_empty()
+
+
+## Bola de frente, para el salto del acróbata.
+func _ball_ahead() -> bool:
+	for ball in _hazard_balls:
+		if not is_instance_valid(ball) or not (ball is Node3D):
+			continue
+		if ball.is_in_group("lava_geysers"):
+			continue
+		var delta: Vector3 = (ball as Node3D).global_position - global_position
+		if (
+			delta.z < 0.5
+			and delta.z > -3.2
+			and absf(delta.x) < 1.4
+			and delta.y > 0.4
+			and delta.y < 3.5
+		):
+			return true
+	return false

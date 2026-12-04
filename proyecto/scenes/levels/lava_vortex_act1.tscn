@@ -308,7 +308,7 @@ phase_offset = 23.25
 transform = Transform3D(-0.3302795, 0.16117446, -0.9300206, 0, 0.98531324, 0.17075679, 0.9438832, 0.056397468, -0.32542875, -5.945023, 16.849998, -73.0101)
 script = ExtResource("9_1xnl7")
 cycle_speed = 2.25
-push_up = 10.0
+lift_height = 2.2
 phase_offset = 3.74
 
 [node name="Geyser106" type="Node3D" parent="." unique_id=731201250]

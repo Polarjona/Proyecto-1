@@ -294,14 +294,14 @@ func play_sfx_at(
 		if not player.playing:
 			player.global_position = position
 			player.stream = _sfx_streams[key]
-			player.pitch_scale = 1.0 + _rng.randf_range(-pitch_variance, pitch_variance)
+			player.pitch_scale = maxf(0.05, 1.0 + _rng.randf_range(-pitch_variance, pitch_variance))
 			player.volume_db = volume_db
 			player.play()
 			return
 	var fallback := _sfx_3d_pool[0]
 	fallback.global_position = position
 	fallback.stream = _sfx_streams[key]
-	fallback.pitch_scale = 1.0 + _rng.randf_range(-pitch_variance, pitch_variance)
+	fallback.pitch_scale = maxf(0.05, 1.0 + _rng.randf_range(-pitch_variance, pitch_variance))
 	fallback.volume_db = volume_db
 	fallback.play()
 
@@ -315,7 +315,8 @@ func _play_on(
 	player: AudioStreamPlayer, key: String, pitch_variance: float, volume_db: float
 ) -> void:
 	player.stream = _sfx_streams[key]
-	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_variance, pitch_variance)
+	# Godot rechaza pitch_scale <= 0: con varianza > 1 el sorteo podía dar negativo.
+	player.pitch_scale = maxf(0.05, 1.0 + _rng.randf_range(-pitch_variance, pitch_variance))
 	player.volume_db = volume_db
 	player.play()
 

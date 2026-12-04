@@ -1,6 +1,6 @@
 extends "res://scripts/levels/level_kit.gd"
 
-## Abyss Run (carrera clásica): túnel inundado de 430 m con nado, islas secas y
+## Abyss Run (ronda 4): túnel inundado de 430 m con nado, islas secas y
 ## quince peligros marinos.
 
 ## Circuito abisal: una fosa inundada de 430 m con tres tramos de agua y dos
@@ -189,7 +189,7 @@ func _build_ocean_start(course: Node3D) -> void:
 	# seco de 0,6 m a cada lado).
 	_slab(course, "StartDock", Vector3(0.0, 1.35, 6.0), Vector3(25.4, 1.3, 20.0), _ocean_sand)
 	_slab(
-		course, "StartDockLip", Vector3(0.0, 1.9, -4.6), Vector3(25.4, 0.4, 1.6), _ocean_rock_dark
+		course, "StartDockLip", Vector3(0.0, 1.8, -4.6), Vector3(25.4, 0.4, 1.6), _ocean_rock_dark
 	)
 	_arch(
 		course,
@@ -306,13 +306,21 @@ func _build_ocean_water(course: Node3D) -> void:
 ## Ruta de los bots y del `LevelInfo`. Va por el centro del túnel, sube a las
 ## islas y vuelve a bajar al agua en cada tramo.
 func _build_ocean_path() -> void:
-	_path_add(Vector3(0.0, 2.2, 12.0), Vector3(0.0, 2.2, -2.0), 20.0, 2.0)
-	_path_add(Vector3(0.0, -6.0, -8.0), Vector3(0.0, -6.0, -106.0), 20.0, 4.0)
-	_path_add(Vector3(0.0, 1.0, -112.0), Vector3(0.0, 1.0, -122.0), 18.0, 3.0)
-	_path_add(Vector3(0.0, -6.0, -128.0), Vector3(0.0, -6.0, -236.0), 20.0, 4.0)
-	_path_add(Vector3(0.0, 1.0, -242.0), Vector3(0.0, 1.0, -252.0), 18.0, 3.0)
-	_path_add(Vector3(0.0, -6.0, -258.0), Vector3(0.0, -6.0, -388.0), 20.0, 4.0)
-	_path_add(Vector3(0.0, 1.2, -394.0), Vector3(0.0, 1.2, -410.0), 18.0, 3.0)
+	# Los anchos son de carril (2-3 m). Valían 18-20: el bot se abría 20 m a
+	# un lado y acababa dentro de la pared del túnel.
+	_path_add(Vector3(0.0, 2.2, 12.0), Vector3(0.0, 2.2, -1.0), 2.6, 2.0)
+	_path_add(Vector3(0.0, -2.0, -4.5), Vector3(0.0, -6.0, -8.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, -6.0, -8.0), Vector3(0.0, -6.0, -106.0), 2.4, 4.0)
+	_path_add(Vector3(0.0, -3.0, -108.0), Vector3(0.0, 1.1, -112.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, 1.1, -112.0), Vector3(0.0, 1.1, -122.0), 2.8, 3.0)
+	_path_add(Vector3(0.0, -2.0, -125.0), Vector3(0.0, -6.0, -128.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, -6.0, -128.0), Vector3(0.0, -6.0, -236.0), 2.4, 4.0)
+	_path_add(Vector3(0.0, -3.0, -238.0), Vector3(0.0, 1.1, -242.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, 1.1, -242.0), Vector3(0.0, 1.1, -252.0), 2.8, 3.0)
+	_path_add(Vector3(0.0, -2.0, -255.0), Vector3(0.0, -6.0, -258.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, -6.0, -258.0), Vector3(0.0, -6.0, -388.0), 2.4, 4.0)
+	_path_add(Vector3(0.0, -3.0, -390.0), Vector3(0.0, 1.2, -394.0), 2.4, 2.0)
+	_path_add(Vector3(0.0, 1.2, -394.0), Vector3(0.0, 1.2, -410.0), 2.8, 3.0)
 
 
 ## Compuerta de arrecife: cierra el túnel entero salvo un hueco al lado del

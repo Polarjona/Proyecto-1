@@ -1,60 +1,41 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bojg6ghyphn2g"]
 
-[ext_resource type="Shader" path="res://shaders/sky_clouds.gdshader" id="1_dm1gj"]
-[ext_resource type="Script" path="res://scripts/level_info.gd" id="2_ilw4a"]
-[ext_resource type="Script" path="res://scripts/race_manager.gd" id="3_huyy5"]
+[ext_resource type="Shader" uid="uid://bb6cbb224ree0" path="res://shaders/sky_clouds.gdshader" id="1_dm1gj"]
+[ext_resource type="Script" uid="uid://tp7peuciitkj" path="res://scripts/level_info.gd" id="2_ilw4a"]
+[ext_resource type="Script" uid="uid://bwr6qldar7jt8" path="res://scripts/race_manager.gd" id="3_huyy5"]
 [ext_resource type="PackedScene" path="res://scenes/race/hud.tscn" id="4_xoaan"]
-[ext_resource type="Script" path="res://scripts/hud.gd" id="5_xxufs"]
 [ext_resource type="PackedScene" path="res://scenes/race/kill_plane.tscn" id="6_rj5k8"]
-[ext_resource type="Script" path="res://scripts/kill_plane.gd" id="7_qqofe"]
 [ext_resource type="Material" path="res://materials/spin_floor.tres" id="8_765k6"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/sweeper.tscn" id="9_um532"]
-[ext_resource type="Script" path="res://scripts/sweeper.gd" id="10_ef2yd"]
 [ext_resource type="Material" path="res://materials/spin_wall.tres" id="11_3y5yg"]
 [ext_resource type="PackedScene" path="res://scenes/race/checkpoint.tscn" id="12_oowb5"]
-[ext_resource type="Script" path="res://scripts/checkpoint.gd" id="13_ekay8"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/moving_platform.tscn" id="14_cc7aa"]
-[ext_resource type="Script" path="res://scripts/moving_platform.gd" id="15_tux5h"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/spinning_platform.tscn" id="16_nvgjg"]
-[ext_resource type="Script" path="res://scripts/spinning_platform.gd" id="17_l0awu"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ball_dropper.tscn" id="18_rfmy4"]
-[ext_resource type="Script" path="res://scripts/ball_dropper.gd" id="19_oxvph"]
-[ext_resource type="PackedScene" path="res://scenes/obstacles/ball.tscn" id="20_86oxn"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/piston.tscn" id="21_ncx75"]
-[ext_resource type="Script" path="res://scripts/piston.gd" id="22_3dwdh"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/crumble_tile.tscn" id="23_26pga"]
-[ext_resource type="Script" path="res://scripts/crumble_tile.gd" id="24_3dmgo"]
 [ext_resource type="Material" path="res://materials/spin_orange.tres" id="25_xronp"]
 [ext_resource type="Material" path="res://materials/spin_blue.tres" id="26_x2588"]
 [ext_resource type="Material" path="res://materials/spin_magenta.tres" id="27_02tuk"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/boulder.tscn" id="28_s6b5q"]
-[ext_resource type="Script" path="res://scripts/boulder.gd" id="29_hl540"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/spike_trap.tscn" id="30_palj3"]
-[ext_resource type="Script" path="res://scripts/spike_trap.gd" id="31_x1vm6"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/rotor_gate.tscn" id="32_yq4xi"]
-[ext_resource type="Script" path="res://scripts/rotor_gate.gd" id="33_dsv61"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/conveyor.tscn" id="34_uwq6q"]
-[ext_resource type="Script" path="res://scripts/conveyor.gd" id="35_p7if0"]
-[ext_resource type="Material" path="res://materials/yellow.tres" id="36_kfg67"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/pendulum.tscn" id="37_715mj"]
-[ext_resource type="Script" path="res://scripts/pendulum.gd" id="38_hs0xt"]
 [ext_resource type="PackedScene" path="res://scenes/race/finish_line.tscn" id="39_pourm"]
-[ext_resource type="Script" path="res://scripts/finish_line.gd" id="40_5vukl"]
 [ext_resource type="Material" path="res://materials/spin_gold.tres" id="41_wvinv"]
 [ext_resource type="Material" path="res://materials/spin_hazard.tres" id="42_dk61s"]
-[ext_resource type="Script" path="res://scripts/hazard_pad.gd" id="43_wi16t"]
+[ext_resource type="Script" uid="uid://3531lnnkk78f" path="res://scripts/hazard_pad.gd" id="43_wi16t"]
 [ext_resource type="Material" path="res://materials/spin_lime.tres" id="44_tsdx6"]
-[ext_resource type="PackedScene" path="res://assets/props/beach_ball.glb" id="45_2j78i"]
-[ext_resource type="Script" path="res://scripts/arena_decor.gd" id="46_oqpwx"]
-[ext_resource type="Script" path="res://scripts/crowd.gd" id="47_1g00u"]
-[ext_resource type="Script" path="res://scripts/post_process.gd" id="48_k10p3"]
-[ext_resource type="Shader" path="res://shaders/post_process.gdshader" id="49_pkxh1"]
-[ext_resource type="Script" path="res://scripts/race_director.gd" id="50_ypr0k"]
+[ext_resource type="PackedScene" uid="uid://cv8eacul8eixi" path="res://assets/props/beach_ball.glb" id="45_2j78i"]
+[ext_resource type="Script" uid="uid://dr0k0l4sm0sxw" path="res://scripts/arena_decor.gd" id="46_oqpwx"]
+[ext_resource type="Script" uid="uid://jva0dcgxdfl2" path="res://scripts/crowd.gd" id="47_1g00u"]
+[ext_resource type="Script" uid="uid://ctmm5mvgcr802" path="res://scripts/post_process.gd" id="48_k10p3"]
+[ext_resource type="Shader" uid="uid://dqef6rnww4juf" path="res://shaders/post_process.gdshader" id="49_pkxh1"]
+[ext_resource type="Script" uid="uid://suj6vb0s2y30" path="res://scripts/race_director.gd" id="50_ypr0k"]
 [ext_resource type="PackedScene" path="res://scenes/race/bot_racer.tscn" id="51_p3ngi"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="52_y28v0"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="53_aic7d"]
-[ext_resource type="PackedScene" path="res://scenes/menu/pause_menu.tscn" id="54_sleei"]
-[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="55_hduiv"]
+[ext_resource type="PackedScene" uid="uid://dak2m3n4p5q" path="res://scenes/menu/pause_menu.tscn" id="54_sleei"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_eex22"]
 sky_top_color = Color(0.02, 0.3, 0.9, 1)
@@ -158,10 +139,10 @@ size = Vector3(8, 0.5, 4.2)
 size = Vector3(8, 0.5, 4.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_j3duy"]
-size = Vector3(16, 0.5, 14)
+size = Vector3(10, 0.5, 14)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_iklhg"]
-size = Vector3(16, 0.5, 14)
+size = Vector3(10, 0.5, 14)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rplr5"]
 size = Vector3(10.2, 0.5, 7.0007143)
@@ -230,10 +211,10 @@ size = Vector3(10.2, 0.5, 7.467262)
 size = Vector3(10.2, 0.5, 7.467262)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7im6t"]
-size = Vector3(12, 0.5, 12)
+size = Vector3(10.203552, 0.5, 12)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_nf87r"]
-size = Vector3(12, 0.5, 12)
+size = Vector3(10.203552, 0.5, 12)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3h30p"]
 size = Vector3(10.2, 0.5, 6.708204)
@@ -242,10 +223,10 @@ size = Vector3(10.2, 0.5, 6.708204)
 size = Vector3(10.2, 0.5, 6.708204)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3u6d8"]
-size = Vector3(14, 0.5, 14)
+size = Vector3(10.23259, 0.5, 14)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o3uuq"]
-size = Vector3(14, 0.5, 14)
+size = Vector3(10.23259, 0.5, 14)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3ge4d"]
 size = Vector3(10.2, 0.5, 6.6490602)
@@ -278,10 +259,10 @@ size = Vector3(4.6, 0.5, 22)
 size = Vector3(4.6, 0.5, 22)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3j4u6"]
-size = Vector3(9, 0.5, 10)
+size = Vector3(6.668457, 0.5, 10)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tgtxy"]
-size = Vector3(9, 0.5, 10)
+size = Vector3(6.668457, 0.5, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_064yw"]
 size = Vector3(10.2, 0.5, 24.6)
@@ -730,16 +711,10 @@ lane_widths = PackedFloat32Array(3.5, 3, 2.4, 2.6, 2.6, 2.2, 1.8, 2, 1.4, 1.2, 1
 [node name="RaceManager" type="Node" parent="." unique_id=1777684202]
 script = ExtResource("3_huyy5")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1811406747 instance=ExtResource("4_xoaan")]
-layer = 3
-script = ExtResource("5_xxufs")
+[node name="HUD" parent="." unique_id=1811406747 instance=ExtResource("4_xoaan")]
 
-[node name="KillPlane" type="Area3D" parent="." unique_id=2120821028 instance=ExtResource("6_rj5k8")]
+[node name="KillPlane" parent="." unique_id=2120821028 instance=ExtResource("6_rj5k8")]
 transform = Transform3D(1.6, 0, 0, 0, 1, 0, 0, 0, 3.2, 0, -10, -42)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("7_qqofe")
 
 [node name="Course" type="Node3D" parent="." unique_id=653563704]
 
@@ -817,15 +792,16 @@ shape = SubResource("BoxShape3D_dal20")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -80)
 
 [node name="Mesh" type="MeshInstance3D" parent="Course/FinishPlaza" unique_id=1094431287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06869507, 0, 0)
 material_override = ExtResource("8_765k6")
 mesh = SubResource("BoxMesh_j3duy")
 
 [node name="Shape" type="CollisionShape3D" parent="Course/FinishPlaza" unique_id=1618629634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.06869507, 0, 0)
 shape = SubResource("BoxShape3D_iklhg")
 
-[node name="SweeperPlaza" type="Node3D" parent="Course" unique_id=1400000001 instance=ExtResource("9_um532")]
+[node name="SweeperPlaza" parent="Course" unique_id=1400000001 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -80)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.2
 push_force = 6.2
 
@@ -943,15 +919,16 @@ shape = SubResource("BoxShape3D_iffy3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -139)
 
 [node name="Mesh" type="MeshInstance3D" parent="Course/LowRun" unique_id=2144990177]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018218994, 0, 0)
 material_override = ExtResource("8_765k6")
 mesh = SubResource("BoxMesh_7im6t")
 
 [node name="Shape" type="CollisionShape3D" parent="Course/LowRun" unique_id=296764973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018218994, 0, 0)
 shape = SubResource("BoxShape3D_nf87r")
 
-[node name="SweeperLow" type="Node3D" parent="Course" unique_id=1400000002 instance=ExtResource("9_um532")]
+[node name="SweeperLow" parent="Course" unique_id=1400000002 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -139)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.6
 push_force = 6.6
 spin_direction = -1.0
@@ -970,10 +947,12 @@ shape = SubResource("BoxShape3D_gc460")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -158)
 
 [node name="Mesh" type="MeshInstance3D" parent="Course/FinishPlatform" unique_id=1325146973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022573948, -9.536743e-07, 0.00894165)
 material_override = ExtResource("8_765k6")
 mesh = SubResource("BoxMesh_3u6d8")
 
 [node name="Shape" type="CollisionShape3D" parent="Course/FinishPlatform" unique_id=1079230629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.022573948, -9.536743e-07, 0.00894165)
 shape = SubResource("BoxShape3D_o3uuq")
 
 [node name="BoulderDropRamp" type="StaticBody3D" parent="Course" unique_id=423798959]
@@ -1030,10 +1009,12 @@ shape = SubResource("BoxShape3D_l24sx")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -243)
 
 [node name="Mesh" type="MeshInstance3D" parent="Course/GateLanding" unique_id=322772157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05883789, 0, 0)
 material_override = ExtResource("8_765k6")
 mesh = SubResource("BoxMesh_3j4u6")
 
 [node name="Shape" type="CollisionShape3D" parent="Course/GateLanding" unique_id=1321231228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05883789, 0, 0)
 shape = SubResource("BoxShape3D_tgtxy")
 
 [node name="SummitClimb" type="StaticBody3D" parent="Course" unique_id=471002511]
@@ -1206,417 +1187,292 @@ mesh = SubResource("BoxMesh_dcatr")
 [node name="Shape" type="CollisionShape3D" parent="Course/SpinRowBarrierRight" unique_id=1821734201]
 shape = SubResource("BoxShape3D_ng4br")
 
-[node name="SweeperA" type="Node3D" parent="Course" unique_id=825329695 instance=ExtResource("9_um532")]
+[node name="SweeperA" parent="Course" unique_id=825329695 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -11)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.0
 push_force = 6.0
 
-[node name="SweeperB" type="Node3D" parent="Course" unique_id=1974133955 instance=ExtResource("9_um532")]
+[node name="SweeperB" parent="Course" unique_id=1974133955 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -21)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.5
 push_force = 6.4
 spin_direction = -1.0
 
-[node name="Checkpoint1" type="Area3D" parent="Course" unique_id=2113525419 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint1" parent="Course" unique_id=2113525419 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -28)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 1"
 
-[node name="MovingPlatform" type="AnimatableBody3D" parent="Course" unique_id=391180605 instance=ExtResource("14_cc7aa")]
+[node name="MovingPlatform" parent="Course" unique_id=391180605 instance=ExtResource("14_cc7aa")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -38)
-collision_mask = 0
-script = ExtResource("15_tux5h")
+travel = Vector3(0, 0, -5)
 speed = 2.2
 pause_time = 0.4
 
-[node name="Checkpoint2" type="Area3D" parent="Course" unique_id=1927129814 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint2" parent="Course" unique_id=1927129814 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -49)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 2"
 
-[node name="SweeperC" type="Node3D" parent="Course" unique_id=1149686197 instance=ExtResource("9_um532")]
+[node name="SweeperC" parent="Course" unique_id=1149686197 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -57)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.8
 push_force = 6.8
 
-[node name="Centrifuge" type="AnimatableBody3D" parent="Course" unique_id=2089231528 instance=ExtResource("16_nvgjg")]
+[node name="Centrifuge" parent="Course" unique_id=2089231528 instance=ExtResource("16_nvgjg")]
 transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, -0.155, -63)
-collision_mask = 0
-script = ExtResource("17_l0awu")
 spin_speed = 1.8
 
-[node name="BallRain" type="Node3D" parent="Course" unique_id=715890171 instance=ExtResource("18_rfmy4")]
+[node name="BallRain" parent="Course" unique_id=715890171 instance=ExtResource("18_rfmy4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.5, -61)
-script = ExtResource("19_oxvph")
-ball_scene = ExtResource("20_86oxn")
 interval = 2.3
 drop_radius = 3.6
 max_balls = 10
 start_delay = 2.0
 column_spread = 1.8
 
-[node name="Checkpoint3" type="Area3D" parent="Course" unique_id=1117673208 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint3" parent="Course" unique_id=1117673208 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -72)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 3"
 
-[node name="Checkpoint4" type="Area3D" parent="Course" unique_id=1880873157 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint4" parent="Course" unique_id=1880873157 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -95.5)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 4"
 
-[node name="PistonLeft" type="Node3D" parent="Course" unique_id=1445815373 instance=ExtResource("21_ncx75")]
+[node name="PistonLeft" parent="Course" unique_id=1445815373 instance=ExtResource("21_ncx75")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.6, -99)
-script = ExtResource("22_3dwdh")
 
-[node name="PistonRight" type="Node3D" parent="Course" unique_id=359866621 instance=ExtResource("21_ncx75")]
+[node name="PistonRight" parent="Course" unique_id=359866621 instance=ExtResource("21_ncx75")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.6, -104)
-script = ExtResource("22_3dwdh")
 travel = Vector3(-4.6, 0, 0)
 phase_offset = 2.4
 
-[node name="CrumbleTile0_0" type="Node3D" parent="Course" unique_id=332852192 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile0_0" parent="Course" unique_id=332852192 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.6, -109)
-script = ExtResource("24_3dmgo")
-tile_material = ExtResource("25_xronp")
 
-[node name="CrumbleTile0_1" type="Node3D" parent="Course" unique_id=883397053 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile0_1" parent="Course" unique_id=883397053 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -109)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("26_x2588")
 
-[node name="CrumbleTile0_2" type="Node3D" parent="Course" unique_id=137639787 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile0_2" parent="Course" unique_id=137639787 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.6, -109)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("27_02tuk")
 
-[node name="CrumbleTile1_0" type="Node3D" parent="Course" unique_id=523828474 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile1_0" parent="Course" unique_id=523828474 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.6, -112)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("26_x2588")
 
-[node name="CrumbleTile1_1" type="Node3D" parent="Course" unique_id=1360770062 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile1_1" parent="Course" unique_id=1360770062 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -112)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("27_02tuk")
 
-[node name="CrumbleTile1_2" type="Node3D" parent="Course" unique_id=1485944662 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile1_2" parent="Course" unique_id=1485944662 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.6, -112)
-script = ExtResource("24_3dmgo")
-tile_material = ExtResource("25_xronp")
 
-[node name="CrumbleTile2_0" type="Node3D" parent="Course" unique_id=2107823032 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile2_0" parent="Course" unique_id=2107823032 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.6, -115)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("27_02tuk")
 
-[node name="CrumbleTile2_1" type="Node3D" parent="Course" unique_id=228145547 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile2_1" parent="Course" unique_id=228145547 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -115)
-script = ExtResource("24_3dmgo")
-tile_material = ExtResource("25_xronp")
 
-[node name="CrumbleTile2_2" type="Node3D" parent="Course" unique_id=2037316375 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile2_2" parent="Course" unique_id=2037316375 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.6, -115)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("26_x2588")
 
-[node name="CrumbleTile3_0" type="Node3D" parent="Course" unique_id=1127918215 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile3_0" parent="Course" unique_id=1127918215 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 2.6, -118)
-script = ExtResource("24_3dmgo")
-tile_material = ExtResource("25_xronp")
 
-[node name="CrumbleTile3_1" type="Node3D" parent="Course" unique_id=371209597 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile3_1" parent="Course" unique_id=371209597 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -118)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("26_x2588")
 
-[node name="CrumbleTile3_2" type="Node3D" parent="Course" unique_id=1659382528 instance=ExtResource("23_26pga")]
+[node name="CrumbleTile3_2" parent="Course" unique_id=1659382528 instance=ExtResource("23_26pga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.6, -118)
-script = ExtResource("24_3dmgo")
 tile_material = ExtResource("27_02tuk")
 
-[node name="Checkpoint5" type="Area3D" parent="Course" unique_id=1057521746 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint5" parent="Course" unique_id=1057521746 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -121.5)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 5"
 
-[node name="Checkpoint6" type="Area3D" parent="Course" unique_id=196031888 instance=ExtResource("12_oowb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -136)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
-checkpoint_name = "Checkpoint 6"
-
-[node name="Checkpoint7" type="Area3D" parent="Course" unique_id=212139011 instance=ExtResource("12_oowb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -161)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
-checkpoint_name = "Checkpoint 7"
-
-[node name="BoulderA" type="Node3D" parent="Course" unique_id=1197781768 instance=ExtResource("28_s6b5q")]
+[node name="BoulderA" parent="Course" unique_id=1197781768 instance=ExtResource("28_s6b5q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.00865, 2.6, -189)
-script = ExtResource("29_hl540")
 speed = 6.0
 
-[node name="BoulderB" type="Node3D" parent="Course" unique_id=1557761894 instance=ExtResource("28_s6b5q")]
+[node name="BoulderB" parent="Course" unique_id=1557761894 instance=ExtResource("28_s6b5q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2984076, 2.6, -189)
-script = ExtResource("29_hl540")
 speed = 7.0
 phase_offset = 2.0
 
-[node name="BoulderC" type="Node3D" parent="Course" unique_id=201282941 instance=ExtResource("28_s6b5q")]
+[node name="BoulderC" parent="Course" unique_id=201282941 instance=ExtResource("28_s6b5q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9537423, 2.6, -189)
-script = ExtResource("29_hl540")
 speed = 7.0
 phase_offset = 4.0
 
-[node name="BoulderC" type="Node3D" parent="Course/BoulderC" unique_id=1046668504 instance=ExtResource("28_s6b5q")]
+[node name="BoulderC" parent="Course/BoulderC" unique_id=1046668504 instance=ExtResource("28_s6b5q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.547, 0, 0)
-script = ExtResource("29_hl540")
 speed = 6.0
 phase_offset = 8.0
 
-[node name="Checkpoint8" type="Area3D" parent="Course" unique_id=1192356502 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint8" parent="Course" unique_id=1192356502 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -173.5)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 8"
 
-[node name="Spike0_0" type="Node3D" parent="Course" unique_id=1852434585 instance=ExtResource("30_palj3")]
+[node name="Spike0_0" parent="Course" unique_id=1852434585 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.6, -202.5)
-script = ExtResource("31_x1vm6")
 
-[node name="Spike0_1" type="Node3D" parent="Course" unique_id=745154374 instance=ExtResource("30_palj3")]
+[node name="Spike0_1" parent="Course" unique_id=745154374 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 3.6, -202.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 0.55
 
-[node name="Spike0_2" type="Node3D" parent="Course" unique_id=378823964 instance=ExtResource("30_palj3")]
+[node name="Spike0_2" parent="Course" unique_id=378823964 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.6, -202.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 1.1
 
-[node name="Spike0_3" type="Node3D" parent="Course" unique_id=1332979681 instance=ExtResource("30_palj3")]
+[node name="Spike0_3" parent="Course" unique_id=1332979681 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 3.6, -202.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 1.65
 
-[node name="Spike1_0" type="Node3D" parent="Course" unique_id=2050920309 instance=ExtResource("30_palj3")]
+[node name="Spike1_0" parent="Course" unique_id=2050920309 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.6, -206.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 1.7
 
-[node name="Spike1_1" type="Node3D" parent="Course" unique_id=454667076 instance=ExtResource("30_palj3")]
+[node name="Spike1_1" parent="Course" unique_id=454667076 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 3.6, -206.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 2.25
 
-[node name="Spike1_2" type="Node3D" parent="Course" unique_id=275791545 instance=ExtResource("30_palj3")]
+[node name="Spike1_2" parent="Course" unique_id=275791545 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.6, -206.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 2.8
 
-[node name="Spike1_3" type="Node3D" parent="Course" unique_id=603626494 instance=ExtResource("30_palj3")]
+[node name="Spike1_3" parent="Course" unique_id=603626494 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 3.6, -206.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 3.35
 
-[node name="Spike2_0" type="Node3D" parent="Course" unique_id=174797303 instance=ExtResource("30_palj3")]
+[node name="Spike2_0" parent="Course" unique_id=174797303 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.6, -210.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 3.4
 
-[node name="Spike2_1" type="Node3D" parent="Course" unique_id=965834570 instance=ExtResource("30_palj3")]
+[node name="Spike2_1" parent="Course" unique_id=965834570 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 3.6, -210.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 3.95
 
-[node name="Spike2_2" type="Node3D" parent="Course" unique_id=551822993 instance=ExtResource("30_palj3")]
+[node name="Spike2_2" parent="Course" unique_id=551822993 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.6, -210.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 4.5
 
-[node name="Spike2_3" type="Node3D" parent="Course" unique_id=1886999649 instance=ExtResource("30_palj3")]
+[node name="Spike2_3" parent="Course" unique_id=1886999649 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 3.6, -210.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 5.05
 
-[node name="Spike3_0" type="Node3D" parent="Course" unique_id=969845663 instance=ExtResource("30_palj3")]
+[node name="Spike3_0" parent="Course" unique_id=969845663 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 3.6, -214.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 5.1
 
-[node name="Spike3_1" type="Node3D" parent="Course" unique_id=370549889 instance=ExtResource("30_palj3")]
+[node name="Spike3_1" parent="Course" unique_id=370549889 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 3.6, -214.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 5.6499999999999995
 
-[node name="Spike3_2" type="Node3D" parent="Course" unique_id=1344838878 instance=ExtResource("30_palj3")]
+[node name="Spike3_2" parent="Course" unique_id=1344838878 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.6, -214.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 6.199999999999999
 
-[node name="Spike3_3" type="Node3D" parent="Course" unique_id=1162282299 instance=ExtResource("30_palj3")]
+[node name="Spike3_3" parent="Course" unique_id=1162282299 instance=ExtResource("30_palj3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.55, 3.6, -214.5)
-script = ExtResource("31_x1vm6")
 phase_offset = 6.75
 
-[node name="Checkpoint9" type="Area3D" parent="Course" unique_id=917773275 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint9" parent="Course" unique_id=917773275 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -200)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 9"
 
-[node name="RotorA" type="Node3D" parent="Course" unique_id=1007523407 instance=ExtResource("32_yq4xi")]
+[node name="RotorA" parent="Course" unique_id=1007523407 instance=ExtResource("32_yq4xi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -220)
-script = ExtResource("33_dsv61")
 spin_speed = 0.95
 
-[node name="RotorB" type="Node3D" parent="Course" unique_id=1847301645 instance=ExtResource("32_yq4xi")]
+[node name="RotorB" parent="Course" unique_id=1847301645 instance=ExtResource("32_yq4xi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -227)
-script = ExtResource("33_dsv61")
 spin_speed = 1.05
 spin_direction = -1.0
 phase_offset = 2.1
 
-[node name="RotorC" type="Node3D" parent="Course" unique_id=1520914463 instance=ExtResource("32_yq4xi")]
+[node name="RotorC" parent="Course" unique_id=1520914463 instance=ExtResource("32_yq4xi")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -234)
-script = ExtResource("33_dsv61")
 spin_speed = 1.15
 phase_offset = 0.7
 
-[node name="GateBelt" type="Area3D" parent="Course" unique_id=769791858 instance=ExtResource("34_uwq6q")]
+[node name="GateBelt" parent="Course" unique_id=769791858 instance=ExtResource("34_uwq6q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.475, -243)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("35_p7if0")
 direction = Vector3(0, 0, 1)
 force = 3.2
-arrow_material = ExtResource("36_kfg67")
 arrow_span = 2.0
 
-[node name="Checkpoint10" type="Area3D" parent="Course" unique_id=3151126 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint10" parent="Course" unique_id=3151126 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -239.5)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 10"
 
-[node name="SummitDropper" type="Node3D" parent="Course" unique_id=1335335060 instance=ExtResource("18_rfmy4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.5, -260)
-script = ExtResource("19_oxvph")
-ball_scene = ExtResource("20_86oxn")
+[node name="SummitDropper" parent="Course" unique_id=1335335060 instance=ExtResource("18_rfmy4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.638767, -260)
 interval = 2.6
 drop_radius = 2.8
 max_balls = 4
 start_delay = 1.5
 column_spread = 3.0
 
-[node name="Checkpoint11" type="Area3D" parent="Course" unique_id=1694976928 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint11" parent="Course" unique_id=1694976928 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -274)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 11"
 
-[node name="SweeperSummit" type="Node3D" parent="Course" unique_id=1972533075 instance=ExtResource("9_um532")]
+[node name="SweeperSummit" parent="Course" unique_id=1972533075 instance=ExtResource("9_um532")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.35, -277)
-script = ExtResource("10_ef2yd")
 spin_speed = 2.4
 push_force = 6.6
 
-[node name="PendulumSummitA" type="Node3D" parent="Course" unique_id=151435275 instance=ExtResource("37_715mj")]
+[node name="PendulumSummitA" parent="Course" unique_id=151435275 instance=ExtResource("37_715mj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -280)
-script = ExtResource("38_hs0xt")
 max_angle = 1.0
 swing_speed = 0.0023
 push_force = 12.0
 phase_offset = 0.2
 
-[node name="PendulumSummitB" type="Node3D" parent="Course" unique_id=2058256320 instance=ExtResource("37_715mj")]
+[node name="PendulumSummitB" parent="Course" unique_id=2058256320 instance=ExtResource("37_715mj")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2, -284.5)
-script = ExtResource("38_hs0xt")
 max_angle = 1.05
 swing_speed = 0.0026
 push_force = 12.0
 phase_offset = 1.8
 
-[node name="DropDropper" type="Node3D" parent="Course" unique_id=1428399369 instance=ExtResource("18_rfmy4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.5, -294)
-script = ExtResource("19_oxvph")
-ball_scene = ExtResource("20_86oxn")
+[node name="DropDropper" parent="Course" unique_id=1428399369 instance=ExtResource("18_rfmy4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.69128, -294)
 interval = 2.9
 drop_radius = 3.2
 max_balls = 4
 start_delay = 2.0
 column_spread = 3.4
 
-[node name="Checkpoint12" type="Area3D" parent="Course" unique_id=1013713493 instance=ExtResource("12_oowb5")]
+[node name="Checkpoint12" parent="Course" unique_id=1013713493 instance=ExtResource("12_oowb5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -309.5)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("13_ekay8")
 checkpoint_name = "Checkpoint 12"
 
-[node name="SweeperFinalA" type="Node3D" parent="Course" unique_id=2052802939 instance=ExtResource("9_um532")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 3.35, -313)
-script = ExtResource("10_ef2yd")
+[node name="SweeperFinalA" parent="Course" unique_id=2052802939 instance=ExtResource("9_um532")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 3.35, -313)
 spin_speed = 2.6
 push_force = 7.0
 
-[node name="SweeperFinalB" type="Node3D" parent="Course" unique_id=783308291 instance=ExtResource("9_um532")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 3.35, -321)
-script = ExtResource("10_ef2yd")
+[node name="SweeperFinalB" parent="Course" unique_id=783308291 instance=ExtResource("9_um532")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 3.35, -321)
 spin_speed = 2.9
 push_force = 7.2
 spin_direction = -1.0
 
-[node name="FinalBelt" type="Area3D" parent="Course" unique_id=1703639216 instance=ExtResource("34_uwq6q")]
+[node name="FinalBelt" parent="Course" unique_id=1703639216 instance=ExtResource("34_uwq6q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.875, -317)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("35_p7if0")
 direction = Vector3(0, 0, 1)
 force = 3.6
-arrow_material = ExtResource("36_kfg67")
-arrow_span = 2.2
+arrow_count = 8
+arrow_span = 6.0
+belt_length = 14.0
+belt_width = 18.0
 
-[node name="FinishLine" type="Area3D" parent="Course" unique_id=1264605493 instance=ExtResource("39_pourm")]
+[node name="FinishLine" parent="Course" unique_id=1264605493 instance=ExtResource("39_pourm")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -334)
-collision_layer = 0
-collision_mask = 2
-monitorable = false
-script = ExtResource("40_5vukl")
 
 [node name="Decor" type="Node3D" parent="." unique_id=814032920]
 
@@ -1756,13 +1612,13 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_410xx")
 
 [node name="FinishRailLeft" type="MeshInstance3D" parent="Decor" unique_id=234127317]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.1, 0.55, -80)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.55, -80)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_nvg58")
 
 [node name="FinishRailRight" type="MeshInstance3D" parent="Decor" unique_id=337816437]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.55, -80)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.55, -80)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_4sqe1")
@@ -1792,25 +1648,25 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_h6l8p")
 
 [node name="LowRailLeft" type="MeshInstance3D" parent="Decor" unique_id=792762473]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 0.55, -139)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, -0.3620817, -140.1238)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_kx7uk")
 
 [node name="LowRailRight" type="MeshInstance3D" parent="Decor" unique_id=1046774085]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0.55, -139)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5922046, 0.55, -139)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_0q1o6")
 
 [node name="FinalRailLeft" type="MeshInstance3D" parent="Decor" unique_id=601907057]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 3.55, -158)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.378195, 3.55, -158)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_lwwnj")
 
 [node name="FinalRailRight" type="MeshInstance3D" parent="Decor" unique_id=199040055]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 3.55, -158)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2040153, 3.55, -158)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_mugu0")
@@ -1852,13 +1708,13 @@ cast_shadow = 0
 mesh = SubResource("BoxMesh_yy8xe")
 
 [node name="GateLandingRailLeft" type="MeshInstance3D" parent="Decor" unique_id=474566412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 4.15, -243)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.33, 4.15, -243)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_87mej")
 
 [node name="GateLandingRailRight" type="MeshInstance3D" parent="Decor" unique_id=827550056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 4.15, -243)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.33, 4.15, -243)
 material_override = ExtResource("41_wvinv")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_v084i")
@@ -2122,16 +1978,16 @@ material_override = ExtResource("26_x2588")
 cast_shadow = 0
 mesh = SubResource("SphereMesh_l1y03")
 
-[node name="BeachBallA" type="Node3D" parent="Decor" unique_id=332969512 instance=ExtResource("45_2j78i")]
+[node name="BeachBallA" parent="Decor" unique_id=332969512 instance=ExtResource("45_2j78i")]
 transform = Transform3D(1.9021131, 0, 0.618034, 0, 2, 0, -0.618034, 0, 1.9021131, -9.2, 1, -9)
 
-[node name="BeachBallB" type="Node3D" parent="Decor" unique_id=1516820445 instance=ExtResource("45_2j78i")]
+[node name="BeachBallB" parent="Decor" unique_id=1516820445 instance=ExtResource("45_2j78i")]
 transform = Transform3D(1.228728, 0, -0.8603647, 0, 1.5, 0, 0.8603647, 0, 1.228728, 9.4, 1, -23)
 
-[node name="BeachBallC" type="Node3D" parent="Decor" unique_id=696457581 instance=ExtResource("45_2j78i")]
+[node name="BeachBallC" parent="Decor" unique_id=696457581 instance=ExtResource("45_2j78i")]
 transform = Transform3D(0.91772234, 0, 1.3106433, 0, 1.6, 0, -1.3106433, 0, 0.91772234, 8.8, 1, -78)
 
-[node name="BeachBallD" type="Node3D" parent="Decor" unique_id=1849952358 instance=ExtResource("45_2j78i")]
+[node name="BeachBallD" parent="Decor" unique_id=1849952358 instance=ExtResource("45_2j78i")]
 transform = Transform3D(3.939231, 0, 0.6945927, 0, 4, 0, -0.6945927, 0, 3.939231, -20, -5, -45)
 
 [node name="CourseLight1" type="OmniLight3D" parent="Decor" unique_id=1936631564]
@@ -2245,7 +2101,7 @@ omni_range = 20.0
 [node name="ArenaDecor" type="Node3D" parent="." unique_id=2122816027]
 script = ExtResource("46_oqpwx")
 section_centers = PackedVector3Array(0, 0, 1.5, 0, 0, -16, 0, 0, -31, 0, 0, -49, 0, 0, -61, 0, 0, -72, 0, 0, -80, 0, 2.6, -100.5, 0, 2.6, -113.5, 0, 2.6, -122.75, 0, 0, -139, 0, 3, -158, 0, 1.6, -182.5, 0, 3.6, -207.5, 0, 3.6, -227, 0, 3.6, -243, 0, 9, -278, 0, 3, -317, 0, 3, -334)
-section_sizes = PackedVector2Array(19, 13, 24, 22, 8, 8, 10, 8, 12, 14, 10, 6, 16, 14, 12, 14, 10.2, 12, 10.2, 6.5, 12, 12, 14, 14, 11, 22, 12.4, 17, 4.6, 22, 9, 10, 13, 12, 14, 18, 16, 16)
+section_sizes = PackedVector2Array(19, 13, 24, 22, 8, 8, 10, 8, 12, 14, 10, 6, 10, 14, 12, 14, 10.2, 12, 10.2, 6.5, 12, 12, 14, 14, 11, 22, 12.4, 17, 4.6, 22, 9, 10, 13, 12, 14, 18, 16, 16)
 section_colors = PackedColorArray(1, 0.8, 0.2, 1, 0.2, 0.9, 1, 1, 1, 0.6, 0.2, 1, 0.2, 0.9, 1, 1, 1, 0.45, 0.8, 1, 1, 0.8, 0.2, 1, 1, 0.86, 0.3, 1, 1, 0.6, 0.2, 1, 0.2, 0.9, 1, 1, 1, 0.45, 0.8, 1, 0.2, 0.9, 1, 1, 1, 0.86, 0.3, 1, 1, 0.6, 0.2, 1, 0.2, 0.9, 1, 1, 1, 0.45, 0.8, 1, 1, 0.8, 0.2, 1, 0.55, 1, 0.4, 1, 1, 0.6, 0.2, 1, 1, 0.86, 0.3, 1)
 sea_deep = Color(0.02, 0.14, 0.4, 1)
 sea_mid = Color(0.1, 0.5, 0.8, 1)
@@ -2282,15 +2138,7 @@ bot_scene = ExtResource("51_p3ngi")
 finish_z = -334.0
 course_length = 339.0
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1746203506 instance=ExtResource("52_y28v0")]
+[node name="Player" parent="." unique_id=1746203506 instance=ExtResource("52_y28v0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 4)
-collision_layer = 2
-collision_mask = 5
-floor_stop_on_slope = false
-floor_max_angle = 0.9
-floor_snap_length = 0.35
-script = ExtResource("53_aic7d")
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=695074894 instance=ExtResource("54_sleei")]
-layer = 10
-script = ExtResource("55_hduiv")
+[node name="PauseMenu" parent="." unique_id=695074894 instance=ExtResource("54_sleei")]
