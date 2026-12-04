@@ -6,15 +6,19 @@ extends Node
 ## Los archivos ausentes se ignoran para que el juego nunca se rompa.
 
 const MUSIC_PATH := "res://audio/music/menu_theme.wav"
+
 ## Tema que suena al cruzar la meta, encima de la pantalla de resultados.
 const VICTORY_PATH := "res://audio/music/victory.mp3"
+
 ## La fanfarria tiene su propio bus: se oye siempre, aunque la música del
 ## menú esté baja, pero el volumen maestro la sigue controlando.
 ## El archivo viene masterizado a tope (-7.8 LUFS, picos a 0 dBFS), así que el
 ## reproductor lo baja 9 dB: queda ~12 dB por encima del menú y con aire de
 ## sobra para que el Master no recorte.
 const VICTORY_BUS := "Victory"
+
 const VICTORY_VOLUME_DB := -9.0
+
 const SFX_PATHS := {
 	"jump": "res://audio/sfx/jump.wav",
 	"step": "res://audio/sfx/step.wav",
@@ -37,26 +41,44 @@ const SFX_PATHS := {
 const LOOPING_SFX := ["wind"]
 
 const SFX_POOL_SIZE := 10
+
 const SFX_3D_POOL_SIZE := 14
+
 const MUSIC_VOLUME_DB := -6.0
+
 const MUSIC_SILENT_DB := -40.0
 
 var _music_player: AudioStreamPlayer
+
 var _sfx_pool: Array[AudioStreamPlayer] = []
+
 var _sfx_3d_pool: Array[AudioStreamPlayer3D] = []
+
 var _sfx_streams: Dictionary = {}
+
 var _music_stream: AudioStream
+
 var _music_tween: Tween
+
 var _victory_player: AudioStreamPlayer
+
 var _victory_stream: AudioStream
+
 ## RNG propio: el pitch aleatorio de los SFX no debe alterar la secuencia
 ## aleatoria del gameplay (carriles y velocidades de los bots).
 var _rng := RandomNumberGenerator.new()
+
+## Sin salida de audio (headless) no se reproducen efectos: el driver de mentira
+## no suelta los playbacks hasta después del recuento de fugas del motor, así
+## que cada SFX dejaba basura al cerrar los tests. La música y la fanfarria se
+## siguen reproduciendo porque los tests comprueban que suenan.
+var _silent: bool = false
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.randomize()
+	_silent = DisplayServer.get_name() == "headless"
 	_ensure_bus("Music")
 	_ensure_bus("SFX")
 	_ensure_bus(VICTORY_BUS)
@@ -164,6 +186,7 @@ func _enable_loop(stream: AudioStream) -> void:
 
 # --- Música ---------------------------------------------------------------
 
+
 ## Arranca el tema del menú. La carrera llama a `stop_music()`.
 func play_music(fade_in: bool = true) -> void:
 	if _music_player == null or not _load_music_stream():
@@ -178,8 +201,12 @@ func play_music(fade_in: bool = true) -> void:
 		_music_tween.kill()
 	if fade_in:
 		_music_tween = create_tween()
-		_music_tween.tween_property(_music_player, "volume_db", MUSIC_VOLUME_DB, 1.4) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		(
+			_music_tween
+			. tween_property(_music_player, "volume_db", MUSIC_VOLUME_DB, 1.4)
+			. set_trans(Tween.TRANS_SINE)
+			. set_ease(Tween.EASE_OUT)
+		)
 
 
 ## Para la música con un fundido corto (o en seco, para los tests).
@@ -193,13 +220,31 @@ func stop_music(fade_out: bool = true) -> void:
 		_music_player.stop()
 		return
 	_music_tween = create_tween()
-	_music_tween.tween_property(_music_player, "volume_db", MUSIC_SILENT_DB, 0.7) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	(
+		_music_tween
+		. tween_property(_music_player, "volume_db", MUSIC_SILENT_DB, 0.7)
+		. set_trans(Tween.TRANS_SINE)
+		. set_ease(Tween.EASE_IN)
+	)
 	_music_tween.tween_callback(_music_player.stop)
 
 
 func is_music_playing() -> bool:
 	return _music_player != null and _music_player.playing
+
+
+## Para tests headless: apaga la reproducción en lugar de dejar playbacks
+## pendientes al cerrar el motor. Devuelve si el audio está silenciado.
+func is_silent() -> bool:
+	return _silent
+
+
+func set_silent(value: bool) -> void:
+	_silent = value
+	if value:
+		stop_music(false)
+		stop_victory()
+		stop_all_sfx()
 
 
 ## Fanfarria de meta. Suena una sola vez. Tiene bus propio para oírse aunque
@@ -227,9 +272,10 @@ func is_victory_playing() -> bool:
 
 # --- Efectos ---------------------------------------------------------------
 
+
 ## Reproduce un SFX por clave. `pitch_variance` evita el efecto "metralleta".
 func play_sfx(key: String, pitch_variance: float = 0.05, volume_db: float = 0.0) -> void:
-	if not _sfx_streams.has(key):
+	if _silent or not _sfx_streams.has(key):
 		return
 	for player in _sfx_pool:
 		if not player.playing:
@@ -239,8 +285,10 @@ func play_sfx(key: String, pitch_variance: float = 0.05, volume_db: float = 0.0)
 
 
 ## SFX posicional: útil para bots y obstáculos, con atenuación por distancia.
-func play_sfx_at(key: String, position: Vector3, pitch_variance: float = 0.1, volume_db: float = 0.0) -> void:
-	if not _sfx_streams.has(key):
+func play_sfx_at(
+	key: String, position: Vector3, pitch_variance: float = 0.1, volume_db: float = 0.0
+) -> void:
+	if _silent or not _sfx_streams.has(key):
 		return
 	for player in _sfx_3d_pool:
 		if not player.playing:
@@ -263,7 +311,9 @@ func get_sfx_stream(key: String) -> AudioStream:
 	return _sfx_streams.get(key) as AudioStream
 
 
-func _play_on(player: AudioStreamPlayer, key: String, pitch_variance: float, volume_db: float) -> void:
+func _play_on(
+	player: AudioStreamPlayer, key: String, pitch_variance: float, volume_db: float
+) -> void:
 	player.stream = _sfx_streams[key]
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_variance, pitch_variance)
 	player.volume_db = volume_db
@@ -284,3 +334,36 @@ func set_sfx_volume(linear: float) -> void:
 		return
 	AudioServer.set_bus_volume_db(index, linear_to_db(clampf(linear, 0.0001, 1.0)))
 	AudioServer.set_bus_mute(index, linear <= 0.001)
+
+
+## Corta todo lo que esté sonando. Un reproductor vivo al cerrar el juego deja
+## el playback como instancia filtrada, así que el cierre pasa por aquí.
+func stop_all_sfx() -> void:
+	for player in _sfx_pool:
+		if player != null:
+			player.stop()
+	for player in _sfx_3d_pool:
+		if player != null:
+			player.stop()
+
+
+## Al cerrar el juego se para todo y se sueltan los streams: un reproductor
+## parado sigue reteniendo su playback, y con ellos el WAV, hasta que el motor
+## cierra el audio (demasiado tarde para el recuento de fugas).
+func _exit_tree() -> void:
+	stop_music(false)
+	stop_victory()
+	stop_all_sfx()
+	for player in _sfx_pool:
+		if player != null:
+			player.stream = null
+	for player in _sfx_3d_pool:
+		if player != null:
+			player.stream = null
+	if _music_player != null:
+		_music_player.stream = null
+	if _victory_player != null:
+		_victory_player.stream = null
+	_sfx_streams.clear()
+	_music_stream = null
+	_victory_stream = null
