@@ -13,7 +13,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.024, 0.094, 0.231, 0.8)
+color = Color(0.1, 0.03, 0.19, 0.8)
 
 [node name="Panel" type="PanelContainer" parent="."]
 anchors_preset = 8
@@ -133,16 +133,6 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="FullscreenCheck" type="CheckButton" parent="Panel/VBox/Scroll/Content/VideoGroup"]
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-toggle_mode = true
-flat = true
-alignment = 0
-theme_override_font_sizes/font_size = 15
-text = "PANTALLA COMPLETA"
-tooltip_text = "Activar o desactivar pantalla completa"
-
 [node name="ControlsLabel" type="Label" parent="Panel/VBox/Scroll/Content"]
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
@@ -213,18 +203,6 @@ theme_override_font_sizes/font_size = 15
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
-
-[node name="AccessibilityLabel" type="Label" parent="Panel/VBox/Scroll/Content"]
-custom_minimum_size = Vector2(0, 26)
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.7)
-theme_override_font_sizes/font_size = 14
-text = "Accesibilidad"
-vertical_alignment = 1
-
-[node name="AccessibilityGroup" type="VBoxContainer" parent="Panel/VBox/Scroll/Content"]
-layout_mode = 2
-theme_override_constants/separation = 8
 
 [node name="SystemLabel" type="Label" parent="Panel/VBox/Scroll/Content"]
 custom_minimum_size = Vector2(0, 26)

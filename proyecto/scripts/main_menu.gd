@@ -9,6 +9,15 @@ extends Control
 ## permite que los diez personajes entren sin scroll.
 const ROSTER_ROW_HEIGHT := 62.0
 
+## El escaparate enseña al corredor más grande que en carrera, siempre sobre su
+## peana. Es el máximo que deja la cabeza y la base dentro del encuadre; la
+## vista previa y las carreras conservan su escala.
+const LOBBY_MODEL_SCALE := 1.64
+
+## Sombra de contacto falsa del escaparate: el modelo no proyecta sombra para
+## no sombrear su propia cara, así que una mancha suave lo asienta en la peana.
+const CONTACT_SHADOW_SHADER := preload("res://shaders/contact_shadow.gdshader")
+
 ## Botones, avatares y etiquetas del roster, en el mismo orden que el catálogo.
 var character_buttons: Array[Button] = []
 
@@ -58,8 +67,6 @@ var _route_group: ButtonGroup
 @onready var season_card: PanelContainer = $SeasonCard
 
 @onready var player_badge: PanelContainer = $PlayerBadge
-
-@onready var stage_hint: Label = $StageHint
 
 @onready var lobby_stage_button: Button = $LobbyStageButton
 
@@ -126,10 +133,12 @@ func _ready() -> void:
 	# Las cámaras apuntan al centro del cuerpo, no a la altura de la cabeza: el
 	# escaparate del lobby y la vista previa tienen que enseñar al personaje
 	# entero.
-	# El encuadre incluye la peana entera: apuntando a 0.5 la base se sale por
-	# abajo (medido: 114..515 de 480 px).
-	lobby_camera.look_at(Vector3(0.0, 0.03, 0.0), Vector3.UP)
+	# El escaparate se ha alargado hacia arriba para que el Chef a 1.64× quepa
+	# entero; el objetivo 0.45 devuelve la peana a su sitio (base al borde).
+	lobby_camera.look_at(Vector3(0.0, 0.45, 0.0), Vector3.UP)
 	preview_camera.look_at(Vector3(0.0, 0.12, 0.0), Vector3.UP)
+	_add_contact_shadow(lobby_stage, 1.05, 0.66)
+	_add_contact_shadow(preview_stage, 0.82, 0.52)
 	_build_roster()
 	_build_route()
 	_connect_buttons()
@@ -185,9 +194,27 @@ func _connect_buttons() -> void:
 	credits_panel.get_node("VBoxContainer/BackButton").pressed.connect(_close_panels)
 
 
+## Sombra de contacto suave bajo los pies. Se usa solo en el escaparate y la
+## vista previa, donde el modelo tiene la sombra proyectada desactivada.
+func _add_contact_shadow(stage: Node3D, width: float, depth: float) -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(width, depth)
+	plane.orientation = PlaneMesh.FACE_Y
+	var shadow := MeshInstance3D.new()
+	shadow.name = "ContactShadow"
+	shadow.mesh = plane
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := ShaderMaterial.new()
+	material.shader = CONTACT_SHADOW_SHADER
+	shadow.material_override = material
+	shadow.position = Vector3(0.0, 0.006, 0.0)
+	stage.add_child(shadow)
+
+
 ## La cuadrícula de personajes se genera desde el catálogo: añadir un personaje
 ## es una entrada en `CharacterCatalog.CHARACTERS`, sin tocar la escena. Cada
-## tarjeta lleva un avatar de color, el nombre y el estado.
+## tarjeta lleva un retrato headshot (o la inicial si falta el render), el
+## nombre y el estado.
 func _build_roster() -> void:
 	for child in roster.get_children():
 		roster.remove_child(child)
@@ -221,8 +248,9 @@ func _build_roster() -> void:
 
 		var avatar := PanelContainer.new()
 		avatar.name = stem + "Avatar"
-		avatar.custom_minimum_size = Vector2(42.0, 42.0)
+		avatar.custom_minimum_size = Vector2(52.0, 52.0)
 		avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		avatar.clip_contents = true
 		avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var avatar_style := StyleBoxFlat.new()
 		avatar_style.bg_color = entry["color"]
@@ -231,20 +259,23 @@ func _build_roster() -> void:
 		avatar_style.border_width_right = 3
 		avatar_style.border_width_bottom = 3
 		avatar_style.border_color = UITheme.CREAM
-		avatar_style.corner_radius_top_left = 21
-		avatar_style.corner_radius_top_right = 21
-		avatar_style.corner_radius_bottom_right = 21
-		avatar_style.corner_radius_bottom_left = 21
+		avatar_style.corner_radius_top_left = 26
+		avatar_style.corner_radius_top_right = 26
+		avatar_style.corner_radius_bottom_right = 26
+		avatar_style.corner_radius_bottom_left = 26
 		avatar.add_theme_stylebox_override("panel", avatar_style)
-		var initial := Label.new()
-		initial.name = stem + "Initial"
-		initial.text = String(entry["name"]).substr(0, 1).to_upper()
-		initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		initial.add_theme_font_size_override("font_size", 20)
-		initial.add_theme_color_override("font_color", _readable_ink(entry["color"] as Color))
-		initial.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		avatar.add_child(initial)
+		var portrait_path := "res://assets/ui/portraits/%s.png" % id
+		var portrait := TextureRect.new()
+		portrait.name = stem + "Portrait"
+		if ResourceLoader.exists(portrait_path):
+			portrait.texture = load(portrait_path) as Texture2D
+		if portrait.texture == null:
+			push_warning("Falta el retrato de %s; ejecuta tools/render_portraits.gd" % id)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		avatar.add_child(portrait)
 
 		var labels := VBoxContainer.new()
 		labels.name = stem + "Labels"
@@ -488,7 +519,6 @@ func _set_lobby_chrome_visible(shown: bool) -> void:
 	quit_button.visible = shown
 	mode_cards.visible = shown
 	lobby_stage_button.visible = shown
-	stage_hint.visible = shown
 
 
 func _close_panels() -> void:
@@ -561,14 +591,11 @@ func _refresh_character_panel() -> void:
 			avatar_style.bg_color = (
 				accent if unlocked else Color.from_hsv(accent.h, accent.s * 0.92, accent.v * 0.68)
 			)
-		var initial := avatar.get_child(0) as Label
-		if initial != null:
-			initial.add_theme_color_override("font_color", _readable_ink(avatar_style.bg_color))
 		status.add_theme_color_override("font_color", UITheme.INK)
 		if id == current:
 			status.text = tr("ELEGIDO")
 		elif unlocked:
-			status.text = tr("LIBRE")
+			status.text = tr("DISPONIBLE")
 		else:
 			status.text = _coins_text(SaveManager.character_price(id))
 
@@ -594,13 +621,6 @@ func _refresh_character_panel() -> void:
 			price_label.text = tr("Bloqueada · te faltan %s") % _coins_text(price - coins)
 			buy_button.text = tr("NECESITAS %d MONEDAS") % price
 			buy_button.disabled = true
-
-
-## Texto legible sobre el color de cada avatar: tinta en los tonos claros y
-## crema en los profundos. Evita que un nombre desaparezca sobre azul o coral.
-func _readable_ink(color: Color) -> Color:
-	var luma := color.r * 0.299 + color.g * 0.587 + color.b * 0.114
-	return UITheme.INK if luma > 0.56 else UITheme.CREAM
 
 
 func _load_preview(id: String) -> void:
@@ -629,7 +649,16 @@ func _swap_model(stage: Node3D, previous: Node3D, id: String, model_name: String
 	var model := CharacterCatalog.build_model(id, model_name)
 	if model == null:
 		return null
+	# El escaparate es un retrato de cara: el bigote del Chef se proyectaba
+	# sombra sobre su propia mejilla. Sin sombra proyectada en el modelo, la
+	# cara queda limpia; la carrera conserva la sombra de los corredores.
+	for mesh in model.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stage.add_child(model)
+	if model_name == "LobbyModel":
+		# Se escala sobre la base para que los pies sigan apoyados en la peana.
+		model.scale *= LOBBY_MODEL_SCALE
+		model.position.y *= LOBBY_MODEL_SCALE
 	var anim := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim == null:
 		return model

@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Ajustes: las filas Reducir movimiento, General, Calidad y Borrar progreso
-## caben dentro del panel y de su columna, no se solapan con las vecinas y sus
+## Ajustes: las filas General, Calidad, FOV, Extras y Borrar progreso caben
+## dentro del panel y de su columna, no se solapan con las vecinas y sus
 ## ajustes persisten. La Calidad se comprueba sobre un WorldEnvironment real y
 ## el borrado devuelve el perfil al personaje por defecto. Todo corre sobre un
 ## perfil aislado: nunca se toca el perfil real del jugador.
@@ -100,9 +100,6 @@ func _run() -> void:
 	var footer: Control = menu.get_node("Panel/VBox/Footer") as Control
 	var music_row: Control = _find(menu, "MusicRow") as Control
 	var sfx_row: Control = _find(menu, "SfxRow") as Control
-	var row: Control = _find(menu, "MotionRow") as Control
-	var label: Label = _find(menu, "MotionLabel") as Label
-	var check: CheckButton = _find(menu, "MotionCheck") as CheckButton
 	var master_row: Control = _find(menu, "MasterRow") as Control
 	var master_label: Label = _find(menu, "MasterLabel") as Label
 	var master_slider: HSlider = _find(menu, "MasterSlider") as HSlider
@@ -120,26 +117,14 @@ func _run() -> void:
 	var language_button: Button = _find(menu, "LanguageButton") as Button
 	var reset_button: Button = _find(menu, "ResetProgressButton") as Button
 	var reset_dialog: ConfirmationDialog = _find(menu, "ResetProgressDialog") as ConfirmationDialog
-	var fullscreen: Control = _find(menu, "FullscreenCheck") as Control
-	var fullscreen_switch := fullscreen as CheckButton
-	var accessibility_label: Control = _find(menu, "AccessibilityLabel") as Control
 	var system_label: Control = _find(menu, "SystemLabel") as Control
 	var back_button: Button = _find(menu, "BackButton") as Button
 
-	_check(
-		row != null and label != null and check != null,
-		"Existe la fila Reducir movimiento con etiqueta y control"
-	)
-	if row == null or label == null or check == null:
-		print("RESULT: %d FALLOS" % _failures)
-		quit(1)
-		return
+	_check(_find(menu, "MotionRow") == null, "Reducir movimiento ya no está en Ajustes")
+	_check(_find(menu, "FullscreenCheck") == null, "Pantalla completa ya no está en Ajustes")
 
 	var rect_panel := panel.get_global_rect()
 	var rect_content := content.get_global_rect()
-	var rect_row := row.get_global_rect()
-	var rect_label := label.get_global_rect()
-	var rect_check := check.get_global_rect()
 	var rect_title := title.get_global_rect()
 	var rect_separator := separator.get_global_rect()
 	var rect_music := music_row.get_global_rect()
@@ -147,48 +132,27 @@ func _run() -> void:
 	var rect_master := master_row.get_global_rect() if master_row != null else Rect2()
 	var rect_quality := quality_row.get_global_rect() if quality_row != null else Rect2()
 	var rect_fov := fov_row.get_global_rect() if fov_row != null else Rect2()
-	var rect_fullscreen := fullscreen.get_global_rect()
 	var rect_extras := extras_row.get_global_rect() if extras_row != null else Rect2()
 	var rect_reset := reset_button.get_global_rect() if reset_button != null else Rect2()
-	var rect_accessibility := accessibility_label.get_global_rect()
 	var rect_system := system_label.get_global_rect()
 	var rect_back := back_button.get_global_rect()
 	print(
 		(
-			"MEDIDAS panel=%s contenido=%s fila=%s etiqueta=%s control=%s rotulo=%s sistema=%s"
+			"MEDIDAS panel=%s contenido=%s sistema=%s"
 			% [
 				_rect_text(rect_panel),
 				_rect_text(rect_content),
-				_rect_text(rect_row),
-				_rect_text(rect_label),
-				_rect_text(rect_check),
-				_rect_text(rect_accessibility),
 				_rect_text(rect_system),
 			]
 		)
 	)
 
-	_check(row.is_visible_in_tree(), "La fila se ve")
 	_check(root.get_visible_rect().encloses(rect_panel), "El panel de ajustes cabe en la ventana")
 	_check(
 		rect_panel.position.y >= 24.0 and rect_panel.end.y <= root.get_visible_rect().end.y - 24.0,
 		"El panel deja aire arriba y abajo"
 	)
-	_check(rect_content.encloses(rect_row), "La fila cae entera dentro de la columna")
-	_check(rect_row.encloses(rect_label), "La etiqueta cae entera dentro de la fila")
-	_check(rect_row.encloses(rect_check), "El control cae entero dentro de la fila")
-	_check(
-		rect_content.encloses(rect_label) and rect_content.encloses(rect_check),
-		"Etiqueta y control caen dentro de la columna"
-	)
-	_check(
-		rect_row.position.y >= rect_accessibility.end.y - 0.5,
-		"La fila empieza despues de su rotulo de grupo"
-	)
-	_check(rect_system.position.y >= rect_row.end.y - 0.5, "El grupo Sistema va despues de la fila")
-	_check(not rect_row.intersects(rect_accessibility), "La fila no se solapa con su rotulo")
-	_check(not rect_row.intersects(rect_system), "La fila no se solapa con el grupo siguiente")
-	_check(label.text == "Reducir movimiento", "La etiqueta dice Reducir movimiento")
+	_check(rect_content.encloses(rect_system), "El grupo Sistema cae dentro de la columna")
 	_check(title.text == "AJUSTES", "El titulo dice AJUSTES")
 	_check(
 		rect_title.end.y <= rect_separator.position.y + 0.5,
@@ -199,39 +163,13 @@ func _run() -> void:
 		rect_back.position.y >= scroll.get_global_rect().end.y - 0.5,
 		"VOLVER vive en el pie, debajo del scroll"
 	)
-	_check(content.size.y > scroll.size.y + 1.0, "El contenido largo usa scroll")
 
 	# --- Persistencia -------------------------------------------------------
-	check.button_pressed = true
-	_check(
-		bool(save.call("get_setting", "reduced_motion", false)),
-		"Marcar la opcion guarda la preferencia"
-	)
 	save.call("save_profile")
 	save.call("load_profile")
-	_check(
-		bool(save.call("get_setting", "reduced_motion", false)), "La preferencia se relee del disco"
-	)
-	_check(check.text == "SÍ", "El control muestra el estado activo")
-
-	# --- Efecto real --------------------------------------------------------
-	var feel: Node = root.get_node("GameFeel")
-	feel.call("shake", 5.0)
-	feel.call("flash", Color(1, 0, 0), 0.5)
-	_check(
-		is_zero_approx(float(feel.get("shake_strength"))), "Con movimiento reducido no hay sacudida"
-	)
-	_check(
-		is_zero_approx(float(feel.get("flash_amount"))), "Con movimiento reducido no hay destello"
-	)
-	var offset: Vector2 = feel.call("camera_offset")
-	_check(offset.is_equal_approx(Vector2.ZERO), "La camara no se desplaza")
-
-	check.button_pressed = false
-	feel.call("shake", 5.0)
-	feel.call("flash", Color(1, 0, 0), 0.5)
-	_check(float(feel.get("shake_strength")) > 0.0, "Sin la opcion la sacudida vuelve")
-	_check(float(feel.get("flash_amount")) > 0.0, "Sin la opcion el destello vuelve")
+	var settings_data: Dictionary = (save.get("data") as Dictionary).get("settings", {})
+	_check(not settings_data.has("reduced_motion"), "El perfil ya no guarda reducir movimiento")
+	_check(not settings_data.has("fullscreen"), "El perfil ya no guarda pantalla completa")
 
 	# --- Fila GENERAL -------------------------------------------------------
 	_check(
@@ -348,16 +286,6 @@ func _run() -> void:
 	else:
 		_check(fov_row.is_visible_in_tree(), "La fila FOV se ve")
 		_check(rect_quality.end.y <= rect_fov.position.y + 0.5, "FOV va debajo de CALIDAD")
-		_check(rect_fov.end.y <= rect_fullscreen.position.y + 0.5, "PANTALLA COMPLETA va debajo de FOV")
-		_check(fullscreen_switch != null, "Existe el switch de pantalla completa")
-		_check(
-			fullscreen_switch != null and fullscreen_switch.text == "PANTALLA COMPLETA",
-			"El switch usa una etiqueta fija, sin el estado pegado al texto"
-		)
-		_check(
-			fullscreen_switch != null and fullscreen_switch.flat,
-			"El switch no se pinta como un botón de acción"
-		)
 		_check(rect_content.encloses(rect_fov), "La fila FOV cae dentro de la columna")
 		_check(rect_fov.encloses(fov_label.get_global_rect()), "La etiqueta de FOV cae en su fila")
 		_check(rect_fov.encloses(fov_slider.get_global_rect()), "El slider de FOV cae en su fila")
@@ -403,7 +331,7 @@ func _run() -> void:
 		_check(false, "No se puede recorrer EXTRAS sin sus nodos")
 	else:
 		_check(extras_row.is_visible_in_tree(), "La fila EXTRAS se ve")
-		_check(rect_row.end.y <= rect_extras.position.y + 0.5, "EXTRAS va debajo de ACCESIBILIDAD")
+		_check(rect_fov.end.y <= rect_extras.position.y + 0.5, "EXTRAS va debajo del bloque de vídeo")
 		_check(rect_extras.end.y <= rect_reset.position.y + 0.5, "BORRAR PROGRESO va debajo de SISTEMA")
 		_check(rect_content.encloses(rect_extras), "La fila EXTRAS cae dentro de la columna")
 		for button: Button in [vsync_button, assisted_button, language_button]:
@@ -509,14 +437,14 @@ func _run() -> void:
 		_check(reset_button.text == "BORRAR PROGRESO", "El boton dice BORRAR PROGRESO")
 		_check(rect_content.encloses(rect_reset), "BORRAR PROGRESO cae dentro de la columna")
 		_check(
-			rect_reset.position.y >= rect_row.end.y - 0.5,
-			"BORRAR PROGRESO va despues de REDUCIR MOVIMIENTO"
+			rect_reset.position.y >= rect_extras.end.y - 0.5,
+			"BORRAR PROGRESO va despues de EXTRAS"
 		)
 		_check(
 			reset_button.get_index() == content.get_child_count() - 1,
 			"BORRAR PROGRESO cierra la lista de ajustes"
 		)
-		_check(not rect_reset.intersects(rect_row), "BORRAR PROGRESO no pisa la fila anterior")
+		_check(not rect_reset.intersects(rect_extras), "BORRAR PROGRESO no pisa EXTRAS")
 		_check(back_button.get_parent() == footer, "VOLVER vive en el pie fijo")
 		scroll.scroll_vertical = 100000
 		await process_frame

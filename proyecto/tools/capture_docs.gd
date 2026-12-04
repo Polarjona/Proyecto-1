@@ -49,6 +49,7 @@ func _run() -> void:
 		return
 
 	await _capture_menu(out_dir)
+	await _capture_character_panel(out_dir)
 	await _capture_mode_panel(out_dir)
 	for level in LEVELS:
 		await _capture_level(out_dir, String(level))
@@ -71,8 +72,34 @@ func _output_dir() -> String:
 func _capture_menu(out_dir: String) -> void:
 	if not await _show_scene(MENU_SCENE):
 		return
+	# El escenario ocupa el centro: si el ratón se queda encima, el tooltip
+	# «Cambiar personaje» sale en la captura. Se aparca en la esquina.
+	Input.warp_mouse(Vector2(2, 2))
 	await _wait(0.8)
 	await _save(out_dir, "menu_principal")
+
+
+func _capture_character_panel(out_dir: String) -> void:
+	var menu := current_scene
+	if menu == null:
+		push_error("No hay menú para la captura del panel Personaje")
+		_failures += 1
+		return
+	var open_button := (
+		menu.get_node_or_null("TopBar/HBox/NavRow/CharacterButton") as Button
+	)
+	var back_button := (
+		menu.get_node_or_null("CharacterPanel/VBox/Header/BackButton") as Button
+	)
+	if open_button == null or back_button == null:
+		push_error("No hay botones para abrir/cerrar el panel Personaje")
+		_failures += 1
+		return
+	open_button.pressed.emit()
+	await _wait(0.6)
+	await _save(out_dir, "personajes")
+	back_button.pressed.emit()
+	await _wait(0.2)
 
 
 func _capture_mode_panel(out_dir: String) -> void:

@@ -212,7 +212,8 @@ func _run() -> void:
 		var bounds := _screen_bounds(lobby_stage, lobby_camera)
 		_check(
 			(
-				int(bounds["in_frustum"]) == 8
+				int(bounds["outside"]) == 0
+				and int(bounds["vertices"]) > 0
 				and float(bounds["top"]) > 6.0
 				and float(bounds["bottom"]) < float(lobby_viewport.size.y) - 6.0
 				and float(bounds["left"]) > 6.0
@@ -221,13 +222,14 @@ func _run() -> void:
 			(
 				(
 					"El lobby encuadra al personaje y su peana enteros "
-					+ "(%.0f..%.0f de %d px, %d esquinas, x %.0f..%.0f)"
+					+ "(%.0f..%.0f de %d px, %d vértices, %d fuera, x %.0f..%.0f)"
 				)
 				% [
 					float(bounds["top"]),
 					float(bounds["bottom"]),
 					lobby_viewport.size.y,
-					int(bounds["in_frustum"]),
+					int(bounds["vertices"]),
+					int(bounds["outside"]),
 					float(bounds["left"]),
 					float(bounds["right"])
 				]
@@ -396,20 +398,22 @@ func _run() -> void:
 		var bounds := _screen_bounds(preview_stage, preview_camera)
 		_check(
 			(
-				int(bounds["in_frustum"]) == 8
+				int(bounds["outside"]) == 0
+				and int(bounds["vertices"]) > 0
 				and float(bounds["top"]) > 6.0
 				and float(bounds["bottom"]) < float(preview_viewport.size.y) - 6.0
 			),
 			(
 				(
 					"La vista previa encuadra al personaje y su peana enteros "
-					+ "(%.0f..%.0f de %d px, %d esquinas, x %.0f..%.0f)"
+					+ "(%.0f..%.0f de %d px, %d vértices, %d fuera, x %.0f..%.0f)"
 				)
 				% [
 					float(bounds["top"]),
 					float(bounds["bottom"]),
 					preview_viewport.size.y,
-					int(bounds["in_frustum"]),
+					int(bounds["vertices"]),
+					int(bounds["outside"]),
 					float(bounds["left"]),
 					float(bounds["right"])
 				]
@@ -723,21 +727,19 @@ func _run() -> void:
 		"El resultado trae monedas y su desglose (%d)" % int(_last_results.get("coins", 0))
 	)
 	var hud := current_scene.get_node_or_null("HUD")
-	var breakdown_label: Label = null
-	if hud != null:
-		breakdown_label = (
-			hud.get_node_or_null("Root/ResultsPanel/VBox/ResultsCoinBreakdown") as Label
-		)
-	_check(
-		breakdown_label != null and not breakdown_label.text.is_empty(),
-		(
-			"El HUD enseña el desglose de monedas (%s)"
-			% (breakdown_label.text if breakdown_label else "sin HUD")
-		)
+	var breakdown_node := (
+		hud.get_node_or_null("Root/ResultsPanel/VBox/ResultsCoinBreakdown") if hud else null
 	)
 	_check(
-		breakdown_label != null and breakdown_label.text.contains("\n"),
-		"El desglose de monedas se lee como un recibo de varias líneas"
+		breakdown_node == null,
+		"El HUD de meta ya no enseña el desglose Base/Tiempo/Medalla"
+	)
+	var results_panel5: PanelContainer = (
+		hud.get_node_or_null("Root/ResultsPanel") as PanelContainer if hud else null
+	)
+	_check(
+		results_panel5 != null and results_panel5.size.y <= 560.0,
+		"El panel de meta usa el layout compacto sin el desglose"
 	)
 	var results_time5: Label = (
 		hud.get_node_or_null("Root/ResultsPanel/VBox/ResultsTime") as Label if hud else null
@@ -865,35 +867,37 @@ func _on_results(data: Dictionary) -> void:
 
 
 ## Caja en pantalla que ocupa el modelo: sirve para comprobar que la cámara lo
-## enseña entero (las 8 esquinas dentro del frustum y con margen arriba/abajo).
+## enseña entero. Se proyectan los vértices reales y no la caja envolvente: las
+## esquinas de la caja de un cilindro caen fuera del propio cilindro y daban
+## falsos recortes.
 func _screen_bounds(model: Node3D, camera: Camera3D) -> Dictionary:
-	var box := AABB()
-	var first := true
-	for mesh in model.find_children("*", "MeshInstance3D", true, false):
-		var instance := mesh as MeshInstance3D
-		if not instance.visible or instance.mesh == null:
-			continue
-		var mesh_box := instance.global_transform * instance.get_aabb()
-		box = mesh_box if first else box.merge(mesh_box)
-		first = false
 	var bounds := {
-		"in_frustum": 0,
+		"vertices": 0,
+		"outside": 0,
 		"top": 9999.0,
 		"bottom": -9999.0,
 		"left": 9999.0,
 		"right": -9999.0,
 	}
-	if first:
-		return bounds
-	for i in 8:
-		var point: Vector3 = box.get_endpoint(i)
-		if camera.is_position_in_frustum(point):
-			bounds["in_frustum"] = int(bounds["in_frustum"]) + 1
-		var pixel := camera.unproject_position(point)
-		bounds["top"] = minf(float(bounds["top"]), pixel.y)
-		bounds["bottom"] = maxf(float(bounds["bottom"]), pixel.y)
-		bounds["left"] = minf(float(bounds["left"]), pixel.x)
-		bounds["right"] = maxf(float(bounds["right"]), pixel.x)
+	for mesh in model.find_children("*", "MeshInstance3D", true, false):
+		var instance := mesh as MeshInstance3D
+		if not instance.visible or instance.mesh == null:
+			continue
+		for surface in instance.mesh.get_surface_count():
+			var arrays := instance.mesh.surface_get_arrays(surface)
+			var vertex_array: Variant = arrays[Mesh.ARRAY_VERTEX]
+			if vertex_array == null:
+				continue
+			for vertex in (vertex_array as PackedVector3Array):
+				var point: Vector3 = instance.global_transform * vertex
+				bounds["vertices"] = int(bounds["vertices"]) + 1
+				if not camera.is_position_in_frustum(point):
+					bounds["outside"] = int(bounds["outside"]) + 1
+				var pixel := camera.unproject_position(point)
+				bounds["top"] = minf(float(bounds["top"]), pixel.y)
+				bounds["bottom"] = maxf(float(bounds["bottom"]), pixel.y)
+				bounds["left"] = minf(float(bounds["left"]), pixel.x)
+				bounds["right"] = maxf(float(bounds["right"]), pixel.x)
 	return bounds
 
 

@@ -55,6 +55,14 @@ func _run() -> void:
 	_check(
 		unique_ids.size() == CharacterCatalog.CHARACTERS.size(), "Los ids de personaje son únicos"
 	)
+	var fixed_ok := true
+	for entry in CharacterCatalog.CHARACTERS:
+		if not entry.has("fixed_variant"):
+			continue
+		var fixed_id := String(entry.get("id", ""))
+		if CharacterCatalog.session_variant(fixed_id) != int(entry["fixed_variant"]):
+			fixed_ok = false
+	_check(fixed_ok, "Los personajes con género fijo usan siempre su cuerpo")
 
 	# --- Audio nuevo -------------------------------------------------------
 	for key in ["step", "wind", "cannon", "creak", "boing", "whoosh"]:

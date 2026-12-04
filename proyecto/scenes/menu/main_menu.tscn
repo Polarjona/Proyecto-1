@@ -14,12 +14,12 @@ height = 0.22
 radial_segments = 48
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cushion"]
-albedo_color = Color(1, 0.357, 0.102, 1)
+albedo_color = Color(1, 0.302, 0.616, 1)
 metallic = 0.05
 roughness = 0.35
 emission_enabled = true
-emission = Color(1, 0.824, 0.247, 1)
-emission_energy_multiplier = 0.55
+emission = Color(1, 0.302, 0.616, 1)
+emission_energy_multiplier = 0.12
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_base"]
 top_radius = 1.1
@@ -28,12 +28,12 @@ height = 0.45
 radial_segments = 48
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_base"]
-albedo_color = Color(0.047, 0.235, 0.518, 1)
+albedo_color = Color(0.29, 0.118, 0.478, 1)
 metallic = 0.05
 roughness = 0.4
 emission_enabled = true
-emission = Color(0.086, 0.851, 0.945, 1)
-emission_energy_multiplier = 0.55
+emission = Color(1, 0.302, 0.616, 1)
+emission_energy_multiplier = 0.16
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -69,18 +69,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.039, 0.165, 0.38, 0.96)
+color = Color(0.29, 0.118, 0.478, 0.96)
 
 [node name="AccentLine" type="ColorRect" parent="TopBar"]
 layout_mode = 1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -2.0
+offset_top = -4.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-color = Color(0.086, 0.851, 0.945, 0.45)
+color = Color(1, 0.784, 0.239, 0.85)
 
 [node name="HBox" type="HBoxContainer" parent="TopBar"]
 layout_mode = 1
@@ -102,7 +102,9 @@ theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="TopBar/HBox/Logo"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.824, 0.247, 1)
+theme_override_colors/font_color = Color(1, 0.969, 0.902, 1)
+theme_override_colors/font_outline_color = Color(1, 0.784, 0.239, 1)
+theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 38
 text = "TUMBLE RUSH"
 vertical_alignment = 1
@@ -202,9 +204,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -260.0
-offset_top = -250.0
+offset_top = -184.0
 offset_right = 260.0
-offset_bottom = 230.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -214,7 +216,7 @@ stretch = true
 own_world_3d = true
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(520, 480)
+size = Vector2i(520, 574)
 render_target_update_mode = 4
 msaa_3d = 2
 
@@ -233,9 +235,9 @@ material_override = SubResource("StandardMaterial3D_cushion")
 cast_shadow = 0
 
 [node name="Camera3D" type="Camera3D" parent="LobbyStage/SubViewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 4.75)
 current = true
-fov = 34.0
+fov = 40.1
 near = 0.05
 far = 20.0
 
@@ -257,25 +259,6 @@ light_color = Color(1, 0.55, 0.16, 1)
 light_energy = 0.85
 omni_range = 7.0
 
-[node name="StageHint" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -120.0
-offset_right = 260.0
-offset_bottom = -96.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.55)
-theme_override_font_sizes/font_size = 13
-text = "Clic en el corredor para cambiar"
-horizontal_alignment = 1
-
 [node name="LobbyStageButton" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = 8
@@ -284,9 +267,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -260.0
-offset_top = -250.0
+offset_top = -184.0
 offset_right = 260.0
-offset_bottom = 230.0
+offset_bottom = 390.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_default_cursor_shape = 2
@@ -321,7 +304,7 @@ offset_bottom = 42.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.024, 0.094, 0.22, 0.72)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 text = "MODO CLÁSICO"
 
 [node name="CardTag" type="Label" parent="ModeCards/ClassicCard"]
@@ -381,7 +364,7 @@ offset_bottom = 186.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.024, 0.094, 0.22, 0.6)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "5 CIRCUITOS · RÉCORDS Y MEDALLAS"
 
 [node name="CardAction" type="Label" parent="ModeCards/ClassicCard"]
@@ -391,15 +374,15 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -58.0
+offset_top = -64.0
 offset_right = -24.0
-offset_bottom = -18.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.024, 0.094, 0.22, 1)
-theme_override_font_sizes/font_size = 24
-text = "JUGAR →"
+theme_override_font_sizes/font_size = 32
+text = "JUGAR"
 vertical_alignment = 1
 
 [node name="TournamentCard" type="Button" parent="ModeCards"]
@@ -419,8 +402,8 @@ offset_right = -24.0
 offset_bottom = 38.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.086, 0.851, 0.945, 0.85)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 0.7)
+theme_override_font_sizes/font_size = 14
 text = "COMPETICIÓN"
 
 [node name="CardTag" type="Label" parent="ModeCards/TournamentCard"]
@@ -434,7 +417,7 @@ offset_right = -24.0
 offset_bottom = 38.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.086, 0.851, 0.945, 1)
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 1)
 theme_override_font_sizes/font_size = 14
 text = "4 RONDAS"
 horizontal_alignment = 2
@@ -449,6 +432,7 @@ offset_right = -24.0
 offset_bottom = 80.0
 grow_horizontal = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 1)
 theme_override_font_sizes/font_size = 24
 text = "MODO TORNEO"
 vertical_alignment = 1
@@ -463,7 +447,7 @@ offset_right = -24.0
 offset_bottom = 124.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 0.75)
 theme_override_font_sizes/font_size = 14
 text = "4 rondas · 4 circuitos · top 3 pasa"
 autowrap_mode = 2
@@ -478,8 +462,8 @@ offset_right = -24.0
 offset_bottom = 158.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.55)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 0.62)
+theme_override_font_sizes/font_size = 15
 text = "CON BOTS · CLASIFICACIÓN EN VIVO"
 
 [node name="CardAction" type="Label" parent="ModeCards/TournamentCard"]
@@ -489,15 +473,15 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -56.0
+offset_top = -62.0
 offset_right = -24.0
-offset_bottom = -16.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.086, 0.851, 0.945, 1)
-theme_override_font_sizes/font_size = 22
-text = "JUGAR →"
+theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 1)
+theme_override_font_sizes/font_size = 28
+text = "JUGAR"
 vertical_alignment = 1
 
 [node name="Scrim" type="ColorRect" parent="."]
@@ -509,7 +493,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.024, 0.094, 0.231, 0.72)
+color = Color(0.1, 0.03, 0.19, 0.72)
 
 [node name="PlayerBadge" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -550,7 +534,7 @@ size_flags_horizontal = 3
 [node name="ChangeLabel" type="Label" parent="PlayerBadge/HBox"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0.086, 0.851, 0.945, 0.9)
+theme_override_colors/font_color = Color(1, 0.784, 0.239, 0.95)
 theme_override_font_sizes/font_size = 13
 text = "CAMBIAR"
 
@@ -673,7 +657,7 @@ cast_shadow = 0
 [node name="Camera3D" type="Camera3D" parent="CharacterPanel/VBox/Body/PreviewBox/CharacterPreview/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 5.15)
 current = true
-fov = 32.0
+fov = 35.0
 near = 0.05
 far = 20.0
 

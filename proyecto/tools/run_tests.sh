@@ -48,6 +48,7 @@ SUITE=(
   iteration3_test
   iteration4_test
   iteration5_test
+  portraits_test
   check_docs
 )
 LONG_SUITE=(
