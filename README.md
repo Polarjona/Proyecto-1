@@ -83,14 +83,14 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 - Carrera cronometrada con **cuenta atrás**, **splits por checkpoint** y comparación con el récord.
 - **Checkpoints** con respawn y penalización (+2,5 s por caída, 1,0 s con dificultad asistida); se marcan con una banda luminosa en el suelo, sin arco. El número de cada circuito está en la [tabla de datos](documentacion/Datos_circuitos.md#circuitos); Lava Vortex no tiene: la lava sube y una caída devuelve a la salida.
 - **Medallas oro/plata/bronce por circuito** (ver [tabla de datos](documentacion/Datos_circuitos.md#circuitos)) y pantalla de **resultados** con tiempo, récord, medalla, splits, monedas y caídas.
-- **Monedas según medalla, tiempo y puesto**, con el desglose visible en el panel de resultados.
+- **Monedas según medalla, tiempo y puesto**, con el total en el panel de resultados.
 - **Perfil persistente** en `user://profile.json`: récord y splits por circuito, medallas, monedas, estadísticas, ajustes, personaje y tutorial. Migra automáticamente el antiguo `user://best_time.save` y el perfil de las carpetas de datos de versiones anteriores.
 - **Tutorial** de primera vez con panel y tramo guiado, y **menú de pausa** con reinicio desde checkpoint, reinicio de carrera (con confirmación) y ajustes.
 
 ### Modos
 
 - **Carrera clásica**: contrarreloj y récord personal en **el circuito que elijas**. El panel de modos lista todos los circuitos con su nombre real; el elegido queda marcado y se guarda en el perfil. Cada circuito conserva su propio récord, sus medallas y sus checkpoints.
-- **Torneo con bots**: rondas encadenadas Pivot Push → Spin Go Round → Glacier Gallop → Lava Vortex. La configuración de bots, plazas y velocidad por ronda está en [Datos de referencia](documentacion/Datos_circuitos.md#configuracion-del-torneo). El torneo termina en la final.
+- **Torneo con bots**: rondas encadenadas Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex. La configuración de bots, plazas y velocidad por ronda está en [Datos de referencia](documentacion/Datos_circuitos.md#configuracion-del-torneo). El torneo termina en la final.
 - **Bots que caen como el jugador**: siguen la ruta de cada circuito, esperan a plataformas, barridos y péndulos, esquivan las bolas y se apartan de los carriles peligrosos. Cuando uno **cae al vacío vuelve a su último checkpoint**, nunca al que perseguía. Solo si el tramo se le atraganta dos veces (o se queda atascado sin caerse) recibe un empujón de seguridad, para que la carrera no se quede colgada. **Los obstáculos les afectan igual**: el túnel de viento los arrastra de lado, el cañón dispara en el momento en que pisan el gatillo y la tabla volcada del balancín los desliza como al jugador.
 
 ### Contenido y obstáculos

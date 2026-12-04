@@ -506,7 +506,6 @@ func _on_results_ready(data: Dictionary) -> void:
 			results_best.show()
 			results_medal_chip.hide()
 			results_coins.hide()
-			results_coin_breakdown.hide()
 			results_reason.text = _defeat_reason(String(data.get("reason", "")))
 			results_reason.show()
 		if final_round and not _qualified and _director != null:

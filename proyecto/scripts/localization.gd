@@ -32,13 +32,13 @@ const CATALAN := {
 	"Tria circuit a la ruta i corre contra el cronòmetre.",
 	"5 CIRCUITOS · RÉCORDS Y MEDALLAS": "5 CIRCUITS · RÈCORDS I MEDALLES",
 	"COMPETICIÓN": "COMPETICIÓ",
-	"4 rondas · 4 circuitos · top 3 pasa": "4 rondes · 4 circuits · top 3 passa",
+	"5 rondas · 5 circuitos · llega a la final": "5 rondes · 5 circuits · arriba a la final",
 	"CON BOTS · CLASIFICACIÓN EN VIVO": "AMB BOTS · CLASSIFICACIÓ EN VIU",
 	"TEMPORADA": "TEMPORADA",
 	"RUTA DE CIRCUITOS": "RUTA DE CIRCUITS",
 	"4 rondas, 4 circuitos. Clasifícate en el top 3 y llega a la final.":
 	"4 rondes, 4 circuits. Classifica't entre els 3 primers i arriba a la final.",
-	"4 RONDAS": "4 RONDES",
+	"5 RONDAS": "5 RONDES",
 	"El torneo recorre cuatro circuitos en orden; el quinto es solo para la carrera clásica.":
 	"El torneig recorre quatre circuits en ordre; el cinquè és només per a la cursa clàssica.",
 	"El torneo usa 4 circuitos · top 3 pasa":
@@ -266,13 +266,13 @@ const ENGLISH := {
 	"Pick a course on the route and race the clock.",
 	"5 CIRCUITOS · RÉCORDS Y MEDALLAS": "5 COURSES · RECORDS & MEDALS",
 	"COMPETICIÓN": "COMPETITION",
-	"4 rondas · 4 circuitos · top 3 pasa": "4 rounds · 4 courses · top 3 advance",
+	"5 rondas · 5 circuitos · llega a la final": "5 rounds · 5 courses · reach the final",
 	"CON BOTS · CLASIFICACIÓN EN VIVO": "WITH BOTS · LIVE STANDINGS",
 	"TEMPORADA": "SEASON",
 	"RUTA DE CIRCUITOS": "CIRCUIT ROUTE",
 	"4 rondas, 4 circuitos. Clasifícate en el top 3 y llega a la final.":
 	"4 rounds, 4 courses. Finish in the top 3 and reach the final.",
-	"4 RONDAS": "4 ROUNDS",
+	"5 RONDAS": "5 ROUNDS",
 	"El torneo recorre cuatro circuitos en orden; el quinto es solo para la carrera clásica.":
 	"The tournament runs four courses in order; the fifth is only for classic race.",
 	"El torneo usa 4 circuitos · top 3 pasa":

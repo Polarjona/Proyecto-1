@@ -1054,7 +1054,7 @@ func _build_volcano() -> void:
 		{
 			"level_id": "lava_vortex",
 			"display_name": "Lava Vortex",
-			"round_index": 4,
+			"round_index": 5,
 			"start_z": -72.0,
 			"finish_z": summit.z,
 			"course_length": length,

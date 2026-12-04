@@ -3,8 +3,8 @@ extends SceneTree
 ## Verifica los cuatro circuitos del torneo: escena cargable, LevelInfo, meta,
 ## checkpoints, ruta de bots, decoración y obstáculos propios de cada ronda.
 ## Se cargan uno a uno Pivot Push, Spin Go Round, Glacier Gallop y Lava Vortex;
-## aparte se comprueba el orden del catálogo: la final del torneo es Abyss Run
-## y Lava Vortex queda como quinto circuito de la carrera clásica.
+## aparte se comprueba el orden del catálogo: Abyss Run es el cuarto circuito
+## y Lava Vortex la final del torneo.
 
 var _failures := 0
 
@@ -95,13 +95,20 @@ func _run() -> void:
 		"res://scenes/levels/abyss_run.tscn",
 		"res://scenes/levels/lava_vortex.tscn",
 	]
+	var catalog_names := [
+		"Pivot Push",
+		"Spin Go Round",
+		"Glacier Gallop",
+		"Abyss Run",
+		"Lava Vortex",
+	]
 
 	var session: Node = root.get_node("GameSession")
 	_check(int(session.call("level_count")) == 5, "GameSession registra cinco circuitos")
 	_check(int(session.call("level_count")) == 5, "El menú ofrece cinco circuitos")
 	_check(
 		String(session.call("level_path_at", 3)) == "res://scenes/levels/abyss_run.tscn",
-		"El cuarto circuito (final del torneo) es Abyss Run"
+		"El cuarto circuito es Abyss Run"
 	)
 	_check(
 		String(session.call("level_path_at", 4)) == LevelPaths.LAVA_VORTEX,
@@ -127,6 +134,7 @@ func _run() -> void:
 		await process_frame
 		await process_frame
 
+		var catalog_index := catalog.find(paths[i])
 		var info := get_first_node_in_group("level_info") as Node
 		_check(info != null, "%s tiene LevelInfo en su grupo" % names[i])
 		if info != null:
@@ -137,10 +145,13 @@ func _run() -> void:
 				String(info.get("display_name")) == names[i],
 				"%s muestra su nombre de ronda" % names[i]
 			)
-			_check(int(info.get("round_index")) == i + 1, "%s es la ronda %d" % [names[i], i + 1])
+			_check(
+				int(info.get("round_index")) == catalog_index + 1,
+				"%s es la ronda %d" % [names[i], catalog_index + 1]
+			)
 			# GameSession y LevelInfo guardan los mismos tiempos: si divergen, el
 			# menu ensena una medalla y la carrera reparte otra.
-			var medals: Dictionary = session.call("level_medals", i)
+			var medals: Dictionary = session.call("level_medals", catalog_index)
 			_check(
 				(
 					is_equal_approx(float(info.get("gold_time")), float(medals["gold"]))
@@ -432,8 +443,8 @@ func _run() -> void:
 			"La ronda %d es la ronda %d" % [round_number, round_number]
 		)
 		_check(
-			String(session.get("level_path")) == paths[round_number - 1],
-			"La ronda %d carga %s" % [round_number, names[round_number - 1]]
+			String(session.get("level_path")) == catalog[round_number - 1],
+			"La ronda %d carga %s" % [round_number, catalog_names[round_number - 1]]
 		)
 	session.call("advance_round")
 	_check(int(session.get("round")) == 5, "El torneo se detiene en la final")

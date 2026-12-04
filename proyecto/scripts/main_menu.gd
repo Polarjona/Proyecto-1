@@ -425,9 +425,11 @@ func _on_level_selected(index: int) -> void:
 	_refresh_profile()
 
 
-## Prueba de una ronda del torneo concreta. Se añade al pie de la tarjeta de
-## temporada, debajo de la ruta, para poder revisar cada mapa por separado.
+## Prueba de una ronda del torneo concreta. Solo se añade al pie de la tarjeta
+## con `-- --round-tests`, para no romper el layout compacto del lobby.
 func _build_round_tests() -> void:
+	if not OS.get_cmdline_user_args().has("--round-tests"):
+		return
 	for button in round_test_buttons:
 		button.queue_free()
 	round_test_buttons.clear()

@@ -96,7 +96,7 @@ func _build_ocean() -> void:
 		{
 			"level_id": "abyss_run",
 			"display_name": "Abyss Run",
-			"round_index": 5,
+			"round_index": 4,
 			"start_z": O_START_Z,
 			"finish_z": O_FINISH_Z,
 			"course_length": O_START_Z - O_FINISH_Z,

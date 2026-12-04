@@ -5,8 +5,8 @@ extends Node
 
 signal mode_changed(mode: String)
 
-## Registro único de circuitos, en orden de ronda. El torneo recorre los cuatro
-## primeros (la final es el abismo); la carrera clásica puede correr cualquiera.
+## Registro único de circuitos, en orden de ronda. El torneo recorre los cinco
+## (la final es Lava Vortex); la carrera clásica puede correr cualquiera.
 ##
 ## Antes había tres listas paralelas (rutas, nombres, ids y medallas) que podían
 ## desincronizarse entre sí. Ahora todo sale de aquí, y `levels_test` comprueba

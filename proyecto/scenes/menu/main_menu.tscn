@@ -419,7 +419,7 @@ grow_horizontal = 0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 1)
 theme_override_font_sizes/font_size = 14
-text = "4 RONDAS"
+text = "5 RONDAS"
 horizontal_alignment = 2
 
 [node name="CardTitle" type="Label" parent="ModeCards/TournamentCard"]
@@ -449,7 +449,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.165, 0.063, 0.275, 0.75)
 theme_override_font_sizes/font_size = 14
-text = "4 rondas · 4 circuitos · top 3 pasa"
+text = "5 rondas · 5 circuitos · llega a la final"
 autowrap_mode = 2
 
 [node name="CardMeta" type="Label" parent="ModeCards/TournamentCard"]

@@ -13,8 +13,8 @@ Este documento es la **fuente única de las cifras compartidas** por el README y
 | 1     | Torneo  | `pivot_push`     | Pivot Push    | `scenes/levels/pivot_push.tscn`     | 368 m    | 11          | 130 / 170 / 215 s    |
 | 2     | Torneo  | `spin_go_round`  | Spin Go Round | `scenes/levels/spin_go_round.tscn`  | 339 m    | 12          | 115 / 145 / 185 s    |
 | 3     | Torneo  | `glacier_gallop` | Glacier Gallop | `scenes/levels/glacier_gallop.tscn` | 367 m    | 9           | 145 / 180 / 225 s    |
-| 4     | Torneo  | `lava_vortex`    | Lava Vortex   | `scenes/levels/lava_vortex.tscn`    | 510 m    | 0           | 84 / 100 / 116 s     |
-| —     | Clásica | `abyss_run`      | Abyss Run     | `scenes/levels/abyss_run.tscn`      | 428 m    | 6           | 112 / 138 / 172 s    |
+| 4     | Torneo  | `abyss_run`      | Abyss Run     | `scenes/levels/abyss_run.tscn`      | 428 m    | 6           | 112 / 138 / 172 s    |
+| 5     | Torneo  | `lava_vortex`    | Lava Vortex   | `scenes/levels/lava_vortex.tscn`    | 510 m    | 0           | 84 / 100 / 116 s     |
 
 Las longitudes se muestran redondeadas al metro entero. `LevelInfo.course_length` de Lava Vortex guarda `509.5636739730835`; por eso el valor documentado es **510 m**, no 509.
 
@@ -23,11 +23,11 @@ Las longitudes se muestran redondeadas al metro entero. `LevelInfo.course_length
 
 | Dato                         | Valor                                      |
 | ---------------------------- | ------------------------------------------ |
-| Rondas                       | 4                                          |
-| Circuitos                    | Pivot Push → Spin Go Round → Glacier Gallop → Lava Vortex |
+| Rondas                       | 5                                          |
+| Circuitos                    | Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex |
 | Bots iniciales               | 7                                          |
 | Bots máximos                 | 11                                         |
-| Plazas que clasifican        | 3 → 3 → 2 → 1                              |
+| Plazas que clasifican        | 20 → 16 → 10 → 6 → 1                        |
 | Velocidad de bots por ronda  | +5 % acumulado                             |
 
 <a id="recuentos-de-contenido"></a>
@@ -36,7 +36,7 @@ Las longitudes se muestran redondeadas al metro entero. `LevelInfo.course_length
 | Elemento                              | Cantidad |
 | ------------------------------------- | -------- |
 | Circuitos                             | 5        |
-| Circuitos del torneo                  | 4        |
+| Circuitos del torneo                  | 5        |
 | Escenas de obstáculo reutilizables    | 17       |
 | Personajes                            | 10       |
 | Cuerpos de personaje                  | 20       |

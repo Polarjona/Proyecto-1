@@ -703,6 +703,9 @@ func _run() -> void:
 	if race_manager != null:
 		race_manager.results_ready.connect(_on_results)
 		race_manager.call("finish_race")
+		# El torneo cierra la ronda cuando el director decide las plazas; el
+		# test fuerza esa publicación para comprobar el panel sin esperar.
+		race_manager.call("publish_pending")
 		await process_frame
 	# Al acabar, el mundo se congela: el corredor suelta el mando y los bots
 	# dejan de correr, así el puesto del panel no cambia después de mostrarse.
