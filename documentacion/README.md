@@ -7,7 +7,7 @@
 | [`Datos_circuitos.md`](Datos_circuitos.md) | Vigente | Fuente única de longitudes, medallas, configuración, recuentos y resultados de la batería. |
 | [`Capturas.md`](Capturas.md) | Vigente | Galería comentada de las capturas propias, con su estado y sus datos sintéticos. |
 | [`Segunda_iteracio.md`](Segunda_iteracio.md) | Vigente | Informe de seguimiento: estado de la entrega, sistemas, arquitectura y verificación. |
-| [`Torneo_cuatro_circuitos.md`](Torneo_cuatro_circuitos.md) | Vigente | Detalle de los cuatro circuitos del torneo y de Abyss Run en la carrera clásica. |
+| [`Torneo_cuatro_circuitos.md`](Torneo_cuatro_circuitos.md) | Vigente | Detalle de los cinco circuitos del torneo, en orden de ronda. |
 | [`Ideas_Mejora.md`](Ideas_Mejora.md) | Banco | Propuestas para futuras iteraciones; lo ya hecho queda marcado. |
 | [`Primera_entrega.md`](Primera_entrega.md) | Histórico | Informe cerrado de la primera entrega; no se reescribe con datos nuevos. |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Proceso | Convención de commits, tests, hooks y documentación que hay que actualizar. |

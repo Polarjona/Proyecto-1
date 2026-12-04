@@ -1,10 +1,10 @@
 extends SceneTree
 
-## Verifica los cuatro circuitos del torneo: escena cargable, LevelInfo, meta,
+## Verifica los circuitos del torneo: escena cargable, LevelInfo, meta,
 ## checkpoints, ruta de bots, decoración y obstáculos propios de cada ronda.
 ## Se cargan uno a uno Pivot Push, Spin Go Round, Glacier Gallop y Lava Vortex;
-## aparte se comprueba el orden del catálogo: Abyss Run es el cuarto circuito
-## y Lava Vortex la final del torneo.
+## aparte se comprueba el catálogo de cinco rondas: Abyss Run es el cuarto
+## circuito y Lava Vortex la final del torneo.
 
 var _failures := 0
 

@@ -1,6 +1,6 @@
 # Torneo de circuitos
 
-**Alcance:** los cuatro circuitos del torneo y **Abyss Run** como carrera clásica; el archivo conserva su nombre original.
+**Alcance:** los cinco circuitos del torneo, en orden de ronda (Pivot Push, Spin Go Round, Glacier Gallop, Abyss Run y Lava Vortex); el archivo conserva su nombre original.
 
 **Proyecto:** Tumble Rush
 **Autores:** Pol Arjona e Yazan Issa
@@ -11,7 +11,7 @@
 
 ## 1. Objetivo
 
-El modo torneo recorre los circuitos del torneo, uno por ronda, unidos por `GameSession`. **Abyss Run** queda para la carrera clásica.
+El modo torneo recorre los cinco circuitos, uno por ronda, unidos por `GameSession`; la carrera clásica permite correr cualquiera de ellos.
 
 La tabla vigente de longitudes, checkpoints y medallas está en [Datos de referencia](Datos_circuitos.md#circuitos). Este informe ya no la copia.
 
@@ -33,8 +33,8 @@ No se descargaron sus mallas: se usaron sus vistas previas para estudiar layout,
 | Pivot Push | azul real, magenta y rosa claro | oro, crema | azul profundo con islas pastel |
 | Spin Go Round | cian y azul | naranja, magenta, lima, oro | turquesa luminoso con mar de nubes |
 | Glacier Gallop | hielo, blanco y cian | azul profundo, oro | cielo gélido con niebla y nieve |
-| Lava Vortex | negro volcánico y rojo | naranja, ámbar, ceniza | cielo rojizo con humo y meteoros |
 | Abyss Run | turquesa y azul profundo | arena, coral, verde | fondo marino con niebla y luz de superficie |
+| Lava Vortex | negro volcánico y rojo | naranja, ámbar, ceniza | cielo rojizo con humo y meteoros |
 
 Materiales nuevos: `pivot_floor`, `pivot_floor_alt`, `pivot_blue`, `pivot_gold`, `pivot_wall`, `pivot_rail`, `pivot_cream`, `spin_floor`, `spin_blue`, `spin_orange`, `spin_magenta`, `spin_lime`, `spin_gold`, `spin_wall` y `spin_hazard` (rayas de peligro con shader propio). El glaciar, el volcán y el abismo generan sus materiales en `level_builder.gd`.
 
@@ -75,7 +75,15 @@ El circuito de hielo. La primera mitad encadena barridos, **arena giratoria**, *
 
 Sus dos rasgos exclusivos son los **muros de témpanos** (tres carriles que emergen y bajan con aviso, siempre queda uno abierto) y un **salto recortado** (impulso 5,02 en vez de 6,0) para que el hielo pese. La escena añade nieve, niebla, una catedral de hielo y decoración propia.
 
-## 6. Lava Vortex (ronda 4)
+## 6. Abyss Run (ronda 4)
+
+Es el **túnel submarino** del torneo: islas secas, tramos de agua y checkpoints; la longitud y el recuento están en [Datos de referencia](Datos_circuitos.md#circuitos). También puede correrse en la carrera clásica.
+
+- **Nado:** flotabilidad, arrastre, inclinación del cuerpo y descenso con `Shift`/`Ctrl` o gatillo derecho.
+- **Hazards marinos:** erizos, medusas, minas de burbujas, estrellas giratorias y aros de impulso.
+- **Tramos:** islas, ascensores, pasos estrechos y paredes de roca con repisas.
+
+## 7. Lava Vortex (ronda 5)
 
 La final es una **espiral de cuatro vueltas** alrededor de una montaña, con tres saltos sobre la lava; el desglose de producción está en [Datos de referencia](Datos_circuitos.md#recuentos-de-contenido).
 
@@ -83,14 +91,6 @@ La final es una **espiral de cuatro vueltas** alrededor de una montaña, con tre
 - **Géiseres**, **lluvia de meteoros** con aviso, **vórtices de ceniza** y **cortinas de magma**.
 - **Sin checkpoints**: una caída devuelve a la salida.
 - La cámara puede seguir la espiral por muelle; el control actual es con ratón.
-
-## 7. Abyss Run (carrera clásica)
-
-Este circuito no entra en el torneo: se elige en la carrera clásica. Es un **túnel submarino** con islas secas, tramos de agua y checkpoints; la longitud y el recuento están en [Datos de referencia](Datos_circuitos.md#circuitos).
-
-- **Nado:** flotabilidad, arrastre, inclinación del cuerpo y descenso con `Shift`/`Ctrl` o gatillo derecho.
-- **Hazards marinos:** erizos, medusas, minas de burbujas, estrellas giratorias y aros de impulso.
-- **Tramos:** islas, ascensores, pasos estrechos y paredes de roca con repisas.
 
 ## 8. Récords y medallas
 
@@ -102,7 +102,7 @@ El HUD muestra el oro del circuito y, en torneo, la ronda y el puesto en un chip
 
 - **Pivot Push:** construido a mano en `scenes/levels/pivot_push.tscn`.
 - **Spin Go Round:** `tools/build_levels.gd` comparte el entorno (cielo, luces, postproceso, HUD, RaceManager, KillPlane, RaceDirector, jugador y pausa), construye cada plataforma y obstáculo y empaqueta el resultado en `scenes/levels/spin_go_round.tscn`.
-- **Glacier Gallop, Lava Vortex y Abyss Run:** `scripts/levels/level_builder.gd` (modo `@tool`) genera el mapa al abrir la escena y lo hornea al guardar; después cada circuito se guarda en tres actos (`_act1..3.tscn`) que el nivel instancia. Ninguno se genera en runtime.
+- **Glacier Gallop, Abyss Run y Lava Vortex:** `scripts/levels/level_builder.gd` (modo `@tool`) genera el mapa al abrir la escena y lo hornea al guardar; después cada circuito se guarda en tres actos (`_act1..3.tscn`) que el nivel instancia. Ninguno se genera en runtime.
 
 ```bash
 cd proyecto

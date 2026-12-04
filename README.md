@@ -109,7 +109,7 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 - **Cielo procedural** con sol, halo cálido y **dos capas de nubes** a distinta velocidad; niebla volumétrica, SSAO, SSIL, bloom y ajuste de color. Cada circuito tiene su paleta: Pivot Push (azul real/magenta/oro), Spin Go Round (cian/naranja), Glacier Gallop (hielo/cian), Lava Vortex (negro/rojo/naranja) y Abyss Run (turquesa/arena/coral).
 - **Personajes 3D descargados**: los cuerpos del *Ultimate Animated Character Pack* de Quaternius (CC0), GLB con esqueleto y animaciones. El catálogo renombra los clips al vuelo, el jugador usa el que elige en el menú, los bots reciben personaje al azar (cada uno con su cuerpo fijo) y todos se escalan a la misma altura. La animación suma una **capa procedural** (`scripts/character_rig.gd`): torso inclinado al esprintar, piernas y brazos recogidos en el salto y flexión al aterrizar.
 - **Escenografía procedural** alrededor de cada circuito: mar de nubes, islas flotantes, anillos de neón, montañas lejanas, gradas con multitud (`MultiMeshInstance3D`), guirnaldas y soportes en cada plataforma.
-- **UI pegatina 3D en el lobby y los menús**: degradado neón, paneles violeta con borde blanco y sombra sólida, botones amarillos y cian inclinados, tipografía **Lilita One** con contornos. El HUD de carrera conserva el tema oscuro.
+- **UI pegatina 3D en el lobby y los menús**: degradado neón, paneles violeta con borde blanco y sombra sólida, botones amarillos y cian inclinados, tipografía **Lilita One** con contornos. El HUD de carrera usa chips de crema con borde de tinta sobre la pista.
 - **Lobby principal**: barra superior con logotipo, navegación y monedas, **tarjeta de temporada** con progreso hacia el oro y el récord, **escaparate 3D** del corredor equipado girando sobre su peana y un botón **JUGAR!** magenta que abre las dos tarjetas de modo (carrera clásica y torneo). Al terminar cada carrera suena la canción de victoria.
 
 ## Capturas
@@ -207,7 +207,7 @@ Genera el tema alegre del menú (`menu_theme.wav`, 38 s en bucle) y los **SFX**:
 - [`documentacion/README.md`](documentacion/README.md) — Índice y orden de lectura de la documentación.
 - `documentacion/Primera_entrega.md` — Informe de la primera entrega.
 - `documentacion/Segunda_iteracio.md` — Informe de la segunda entrega de seguimiento: los circuitos, el torneo y la verificación real.
-- `documentacion/Torneo_cuatro_circuitos.md` — Los cuatro circuitos del torneo y Abyss Run en la clásica: paletas, rutas, producción, verificación y créditos.
+- `documentacion/Torneo_cuatro_circuitos.md` — Los cinco circuitos del torneo, en orden de ronda: paletas, rutas, producción, verificación y créditos.
 - `documentacion/Datos_circuitos.md` — **Fuente única** de longitudes, medallas, configuración del torneo, recuentos y resultados de tests.
 - `documentacion/Capturas.md` — Galería de capturas propias del menú, los circuitos, los resultados y el torneo.
 - `documentacion/Ideas_Mejora.md` — Banco de ideas para futuras iteraciones.
