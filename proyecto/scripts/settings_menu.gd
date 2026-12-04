@@ -3,14 +3,6 @@ extends CanvasLayer
 ## Ajustes persistentes: volumen de música/SFX, intensidad de sacudida y
 ## pantalla completa. Se puede abrir desde el menú y desde la pausa.
 
-## Fila de accesibilidad, creada en codigo para no tocar la escena compartida
-## por el menu y la pausa.
-var motion_row: HBoxContainer
-
-var motion_label: Label
-
-var motion_check: CheckButton
-
 ## Fila maestra y botón de borrado: también se crean en código para no tocar
 ## la escena compartida por el menú y la pausa.
 var master_row: HBoxContainer
@@ -59,9 +51,6 @@ var sens_slider: HSlider = $Panel/VBox/Scroll/Content/ControlsGroup/SensRow/Sens
 
 @onready var sens_value: Label = $Panel/VBox/Scroll/Content/ControlsGroup/SensRow/SensValue
 
-@onready
-var fullscreen_check: CheckButton = $Panel/VBox/Scroll/Content/VideoGroup/FullscreenCheck
-
 @onready var back_button: Button = $Panel/VBox/Footer/BackButton
 
 
@@ -74,13 +63,11 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_changed)
 	shake_slider.value_changed.connect(_on_shake_changed)
 	sens_slider.value_changed.connect(_on_sens_changed)
-	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	back_button.pressed.connect(close)
 	_build_master_row()
 	_build_quality_row()
 	_build_fov_row()
 	_build_extras_row()
-	_build_motion_row()
 	_build_reset_button()
 	_sync_from_settings()
 
@@ -235,33 +222,8 @@ func _build_reset_button() -> void:
 	add_child(reset_dialog)
 
 
-func _build_motion_row() -> void:
-	motion_row = HBoxContainer.new()
-	motion_row.name = "MotionRow"
-	motion_row.add_theme_constant_override("separation", 12)
-	motion_label = Label.new()
-	motion_label.name = "MotionLabel"
-	motion_label.text = "Reducir movimiento"
-	motion_label.custom_minimum_size = Vector2(154, 0)
-	motion_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	motion_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	motion_label.add_theme_font_size_override("font_size", 17)
-	motion_check = CheckButton.new()
-	motion_check.name = "MotionCheck"
-	motion_check.text = "NO"
-	motion_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	motion_check.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	motion_check.toggled.connect(_on_motion_toggled)
-	motion_row.add_child(motion_label)
-	motion_row.add_child(motion_check)
-	var group := $Panel/VBox/Scroll/Content/AccessibilityGroup
-	group.add_child(motion_row)
-
-
 func _sync_from_settings() -> void:
 	# no_signal evita guardar el perfil con cada fila al abrir el panel.
-	motion_check.set_pressed_no_signal(bool(SaveManager.get_setting("reduced_motion", false)))
-	_update_motion_label()
 	master_slider.set_value_no_signal(float(SaveManager.get_setting("master", 1.0)))
 	_update_quality_label()
 	fov_slider.set_value_no_signal(float(SaveManager.get_setting("fov", 55.0)))
@@ -270,8 +232,6 @@ func _sync_from_settings() -> void:
 	sfx_slider.set_value_no_signal(float(SaveManager.get_setting("sfx", 0.9)))
 	shake_slider.set_value_no_signal(float(SaveManager.get_setting("shake", 1.0)))
 	sens_slider.set_value_no_signal(float(SaveManager.get_setting("sensitivity", 1.0)))
-	fullscreen_check.set_pressed_no_signal(bool(SaveManager.get_setting("fullscreen", false)))
-	_update_fullscreen_label()
 	_update_labels()
 
 
@@ -383,22 +343,3 @@ func _on_shake_changed(value: float) -> void:
 func _on_sens_changed(value: float) -> void:
 	SaveManager.set_setting("sensitivity", value)
 	_update_labels()
-
-
-func _on_fullscreen_toggled(pressed: bool) -> void:
-	SaveManager.set_setting("fullscreen", pressed)
-	_update_fullscreen_label()
-
-
-func _on_motion_toggled(pressed: bool) -> void:
-	SaveManager.set_setting("reduced_motion", pressed)
-	_update_motion_label()
-
-
-func _update_motion_label() -> void:
-	motion_check.text = "SÍ" if motion_check.button_pressed else "NO"
-
-
-## El CheckButton muestra el estado en el interruptor; el texto es fijo.
-func _update_fullscreen_label() -> void:
-	fullscreen_check.text = tr("PANTALLA COMPLETA")

@@ -13,8 +13,11 @@ extends RefCounted
 ## Cada personaje trae **dos cuerpos** (masculino y femenino) que cuentan como
 ## uno solo: se desbloquea una vez, se elige una vez y ocupa una fila del menú.
 ## El jugador corre siempre con el mismo cuerpo durante la sesión
-## (`session_variant`) y los bots se reparten entre los dos, así que la parrilla
-## de salida enseña las dos versiones del mismo personaje.
+## (`session_variant`). Un personaje puede declarar `"fixed_variant": 0` para
+## usar siempre el cuerpo masculino (o `1` para el femenino); entonces ni el
+## jugador ni los bots sortean su cuerpo. Los que no lo declaran se reparten
+## entre los dos.
+##
 ##
 ## `price` es lo que cuesta desbloquearlo en el menú Personaje. El primero es
 ## gratis: todo el mundo empieza jugando con él.
@@ -135,6 +138,7 @@ const CHARACTERS := [
 		"id": "chef",
 		"name": "Chef",
 		"variants": [MODEL_DIR + "chef_male.glb", MODEL_DIR + "chef_female.glb"],
+		"fixed_variant": 1,
 		"color": Color(0.99, 0.42, 0.05),
 		"price": 0,
 	},
@@ -142,6 +146,7 @@ const CHARACTERS := [
 		"id": "worker",
 		"name": "Obrero",
 		"variants": [MODEL_DIR + "worker_male.glb", MODEL_DIR + "worker_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.99, 0.58, 0.05),
 		"price": 200,
 	},
@@ -149,6 +154,7 @@ const CHARACTERS := [
 		"id": "cowboy",
 		"name": "Cowboy",
 		"variants": [MODEL_DIR + "cowboy_male.glb", MODEL_DIR + "cowboy_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.85, 0.48, 0.1),
 		"price": 300,
 	},
@@ -156,6 +162,7 @@ const CHARACTERS := [
 		"id": "ninja",
 		"name": "Ninja",
 		"variants": [MODEL_DIR + "ninja_male.glb", MODEL_DIR + "ninja_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.1, 0.23, 0.58),
 		"price": 400,
 	},
@@ -163,6 +170,7 @@ const CHARACTERS := [
 		"id": "pirate",
 		"name": "Pirata",
 		"variants": [MODEL_DIR + "pirate_male.glb", MODEL_DIR + "pirate_female.glb"],
+		"fixed_variant": 1,
 		"color": Color(0.04, 0.35, 0.78),
 		"price": 500,
 	},
@@ -170,6 +178,7 @@ const CHARACTERS := [
 		"id": "vikingo",
 		"name": "Vikingo",
 		"variants": [MODEL_DIR + "viking_male.glb", MODEL_DIR + "viking_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.06, 0.52, 0.9),
 		"price": 600,
 	},
@@ -177,6 +186,7 @@ const CHARACTERS := [
 		"id": "kimono",
 		"name": "Kimono",
 		"variants": [MODEL_DIR + "kimono_male.glb", MODEL_DIR + "kimono_female.glb"],
+		"fixed_variant": 1,
 		"color": Color(1.0, 0.24, 0.55),
 		"price": 700,
 	},
@@ -184,6 +194,7 @@ const CHARACTERS := [
 		"id": "soldado",
 		"name": "Soldado",
 		"variants": [MODEL_DIR + "soldier_male.glb", MODEL_DIR + "soldier_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.32, 0.6, 0.1),
 		"price": 800,
 	},
@@ -191,6 +202,7 @@ const CHARACTERS := [
 		"id": "ejecutivo",
 		"name": "Ejecutivo",
 		"variants": [MODEL_DIR + "suit_male.glb", MODEL_DIR + "suit_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(0.16, 0.4, 0.72),
 		"price": 900,
 	},
@@ -198,6 +210,7 @@ const CHARACTERS := [
 		"id": "caballero",
 		"name": "Caballero",
 		"variants": [MODEL_DIR + "knight_golden_male.glb", MODEL_DIR + "knight_golden_female.glb"],
+		"fixed_variant": 0,
 		"color": Color(1.0, 0.76, 0.05),
 		"price": 1000,
 	},
@@ -235,6 +248,9 @@ static var _variant_rng: RandomNumberGenerator = null
 ## color final, así que un catálogo entero usa unos pocos en vez de crear uno
 ## por superficie y por modelo.
 static var _plastic_materials: Dictionary = {}
+
+## Material invisible compartido para la superficie Face del Ninja.
+static var _hidden_face: StandardMaterial3D = null
 
 
 static func default_id() -> String:
@@ -308,9 +324,22 @@ static func variant_count(id: String) -> int:
 	return maxi(variant_paths(id).size(), 1)
 
 
+## Cuerpo fijado en el catálogo, o -1 si el personaje alterna entre sus dos
+## cuerpos. El índice 0 es el masculino y el 1 el femenino.
+static func fixed_variant(id: String) -> int:
+	var entry := by_id(id)
+	if not entry.has("fixed_variant"):
+		return -1
+	return clampi(int(entry.get("fixed_variant", 0)), 0, variant_count(id) - 1)
+
+
 ## Cuerpo con el que corre el jugador en esta sesión. Se sortea una sola vez
 ## por personaje para que el escaparate del menú y la carrera enseñen el mismo.
+## Los personajes con `fixed_variant` no sortean: usan siempre ese cuerpo.
 static func session_variant(id: String) -> int:
+	var fixed := fixed_variant(id)
+	if fixed >= 0:
+		return fixed
 	if _session_variants.has(id):
 		return int(_session_variants[id])
 	if _variant_rng == null:
@@ -330,7 +359,12 @@ static func build_model(id: String, node_name: String = "Model", variant: int = 
 	if paths.is_empty():
 		push_warning("CharacterCatalog: '%s' no tiene modelos" % id)
 		return null
-	var index := posmod(session_variant(id) if variant < 0 else variant, paths.size())
+	# Un cuerpo fijado en el catálogo manda incluso si quien llama pide otro:
+	# así los bots y las vistas previas tampoco cambian su género.
+	var fixed := fixed_variant(id)
+	var index := (
+		fixed if fixed >= 0 else posmod(session_variant(id) if variant < 0 else variant, paths.size())
+	)
 	var path := String(paths[index])
 	if path.is_empty() or not ResourceLoader.exists(path):
 		push_warning("CharacterCatalog: missing model '%s'" % path)
@@ -382,29 +416,102 @@ static func _apply_plastic_look(model: Node3D, entry: Dictionary) -> void:
 			var tint := (
 				TOY_EYE_INK if is_face else _toy_color(material_name, color, accent, palette)
 			)
+			# La tarjeta Face del Ninja sobresale del hood por los lados y no
+			# aporta nada: la franja de piel ya cubre la abertura. Se oculta.
+			if is_face and String(entry.get("id", "")) == "ninja":
+				mesh_instance.set_surface_override_material(surface, _hidden_face_material())
+				continue
 			mesh_instance.set_surface_override_material(surface, _plastic_material(tint))
 	if String(entry.get("id", "")) == "caballero":
 		_add_knight_eyes(model)
+	elif String(entry.get("id", "")) == "ninja":
+		_add_ninja_face(model)
+
+
+## La máscara del Ninja tapa la cara entera. La franja de piel y los ojos van
+## anclados al hueso de la cabeza y delante de la máscara: una esfera achatada
+## de piel cubre la rendija y dos esferas negras hacen de ojos. Las medidas
+## salen de los vértices del .glb (espacio del esqueleto: Y = fondo, Z = altura).
+##
+## La franja va de x −0,0032 a 0,0032 y de z 0,0242 a 0,0264; la máscara llega
+## a y −0,0045 por delante, así que la piel sobresale 0,00013 y los ojos otros
+## 0,00010, suficiente para tapar la rendija sin tapar la cara. La superficie
+## `Face` del modelo se oculta: sobresale del hood y ya no hace falta.
+static func _add_ninja_face(model: Node3D) -> void:
+	var head_data := _head_attachment(model, "NinjaFace")
+	if head_data.is_empty():
+		return
+	var attachment := head_data[0] as BoneAttachment3D
+	var rest: Transform3D = head_data[1]
+	var band := MeshInstance3D.new()
+	band.name = "NinjaFaceSkin"
+	var band_mesh := SphereMesh.new()
+	band_mesh.radius = 1.0
+	band_mesh.height = 2.0
+	band_mesh.radial_segments = 24
+	band_mesh.rings = 12
+	band_mesh.material = _plastic_material(TOY_SKIN)
+	band.mesh = band_mesh
+	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	band.transform = (
+		rest.affine_inverse()
+		* Transform3D(
+			Basis.from_scale(Vector3(0.0032, 0.00015, 0.0011)),
+			Vector3(0.0, -0.0045, 0.0253),
+		)
+	)
+	attachment.add_child(band)
+	var eye_material := StandardMaterial3D.new()
+	eye_material.albedo_color = TOY_EYE_INK
+	eye_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for side in [-1, 1]:
+		var eye := MeshInstance3D.new()
+		var sphere := SphereMesh.new()
+		sphere.radius = 1.0
+		sphere.height = 2.0
+		sphere.radial_segments = 16
+		sphere.rings = 8
+		sphere.material = eye_material
+		eye.mesh = sphere
+		eye.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		eye.transform = (
+			rest.affine_inverse()
+			* Transform3D(
+				Basis.from_scale(Vector3(0.00035, 0.00008, 0.0006)),
+				Vector3(side * 0.00205, -0.00467, 0.0253),
+			)
+		)
+		attachment.add_child(eye)
+
+
+## Ancla un nodo al hueso de la cabeza. Devuelve [BoneAttachment3D, rest] o []
+## si el modelo no trae el esqueleto o el hueso esperado.
+static func _head_attachment(model: Node3D, node_name: String) -> Array:
+	var skeleton: Skeleton3D = null
+	for node in model.find_children("*", "Skeleton3D", true, false):
+		skeleton = node as Skeleton3D
+		break
+	if skeleton == null:
+		return []
+	var head := skeleton.find_bone("Head")
+	if head < 0:
+		return []
+	var attachment := BoneAttachment3D.new()
+	attachment.name = node_name
+	attachment.bone_name = "Head"
+	skeleton.add_child(attachment)
+	return [attachment, skeleton.get_bone_global_rest(head)]
 
 
 ## El caballero no trae superficie Face: el casco deja una franja de piel con
 ## forma de visor. Se le añaden dos barras negras ancladas al hueso de la cabeza
 ## para que la mirada siga el movimiento del modelo.
 static func _add_knight_eyes(model: Node3D) -> void:
-	var skeleton: Skeleton3D = null
-	for node in model.find_children("*", "Skeleton3D", true, false):
-		skeleton = node as Skeleton3D
-		break
-	if skeleton == null:
+	var head_data := _head_attachment(model, "KnightEyes")
+	if head_data.is_empty():
 		return
-	var head := skeleton.find_bone("Head")
-	if head < 0:
-		return
-	var rest := skeleton.get_bone_global_rest(head)
-	var attachment := BoneAttachment3D.new()
-	attachment.name = "KnightEyes"
-	attachment.bone_name = "Head"
-	skeleton.add_child(attachment)
+	var attachment := head_data[0] as BoneAttachment3D
+	var rest: Transform3D = head_data[1]
 	var eye_material := StandardMaterial3D.new()
 	eye_material.albedo_color = TOY_EYE_INK
 	eye_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -423,6 +530,19 @@ static func _add_knight_eyes(model: Node3D) -> void:
 			* Transform3D(Basis.IDENTITY, Vector3(side * 0.0020, -0.00468, 0.02555))
 		)
 		attachment.add_child(eye)
+
+
+## Material invisible para la superficie Face del Ninja. No dibuja ni escribe
+## profundidad: la tarjeta queda oculta sin dejar huecos en el hood.
+static func _hidden_face_material() -> StandardMaterial3D:
+	if _hidden_face == null:
+		_hidden_face = StandardMaterial3D.new()
+		_hidden_face.albedo_color = Color(0.0, 0.0, 0.0, 0.0)
+		_hidden_face.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_hidden_face.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_hidden_face.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_hidden_face.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _hidden_face
 
 
 ## Material del plástico para un color concreto, compartido por todos los

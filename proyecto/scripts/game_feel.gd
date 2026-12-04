@@ -46,8 +46,6 @@ func _process(_delta: float) -> void:
 
 ## Sacudida en unidades arbitrarias (4 = golpe notable, 10 = brutal).
 func shake(amount: float) -> void:
-	if _reduced_motion():
-		return
 	shake_strength = maxf(shake_strength, amount)
 
 
@@ -62,15 +60,8 @@ func slow_motion(seconds: float, scale: float = 0.35) -> void:
 
 
 func flash(color: Color, amount: float = 0.4) -> void:
-	if _reduced_motion():
-		return
 	flash_color = color
 	flash_amount = maxf(flash_amount, amount)
-
-
-## Ajuste de accesibilidad: sin sacudida ni destellos a pantalla completa.
-func _reduced_motion() -> bool:
-	return bool(SaveManager.get_setting("reduced_motion", false))
 
 
 ## Desplazamiento local de cámara (en metros) para el frame actual.
