@@ -39,7 +39,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if not body.is_in_group("player") or not body.has_method("apply_push"):
+	if not (body.is_in_group("player") or body.is_in_group("bot")):
+		return
+	if not body.has_method("apply_push"):
 		return
 	var push_dir := body.global_position - global_position
 	push_dir.y = 0.0

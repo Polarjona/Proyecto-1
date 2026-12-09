@@ -99,7 +99,7 @@ func jet_active_at(local_x: float) -> bool:
 
 
 func _on_body_entered(body: Node3D, index: int) -> void:
-	if not body.is_in_group("player"):
+	if not (body.is_in_group("player") or body.is_in_group("bot")):
 		return
 	var list: Array = _bodies[index]
 	if not list.has(body):
