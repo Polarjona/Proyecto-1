@@ -105,6 +105,10 @@ func _ready() -> void:
 	_headless = DisplayServer.get_name() == "headless"
 	add_to_group("hud")
 	UITheme.apply($Root)
+	# En LAN el récord y el oro son de la partida individual: no pintan nada
+	# en una sala y confunden con un tiempo que no es de esta carrera.
+	if GameSession.is_lan():
+		top_right_chip.hide()
 	message_label.text = ""
 	checkpoints_label.text = tr("CP %d/%d") % [0, 0]
 	checkpoints_label.visible = false
@@ -129,6 +133,8 @@ func _ready() -> void:
 	tutorial_button.pressed.connect(_on_tutorial_closed)
 
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	_manager = get_tree().get_first_node_in_group("race_manager") as RaceManager
 	_director = get_tree().get_first_node_in_group("race_director")
 	_player = get_tree().get_first_node_in_group("player") as Node3D
@@ -145,7 +151,7 @@ func _ready() -> void:
 	_connect_director()
 	_locale = TranslationServer.get_locale()
 	SaveManager.settings_changed.connect(_on_settings_changed)
-	if not _headless and not SaveManager.has_seen_tutorial():
+	if not _headless and not GameSession.is_lan() and not SaveManager.has_seen_tutorial():
 		_show_tutorial()
 
 
@@ -365,9 +371,13 @@ func _on_countdown_tick(value: int) -> void:
 
 
 func _on_rank_updated(rank: int, total: int) -> void:
-	# El puesto solo se retransmite en torneo; en clásico el cronómetro manda.
+	# El puesto se retransmite en torneo y en LAN; en clásico manda el reloj.
 	# Mientras se mira a los bots el chip lo lleva el modo espectador.
-	if _results_shown or _spectating or not GameSession.is_tournament():
+	if (
+		_results_shown
+		or _spectating
+		or not (GameSession.is_tournament() or GameSession.is_lan())
+	):
 		rank_chip.visible = false
 		return
 	rank_label.text = (
@@ -376,6 +386,117 @@ func _on_rank_updated(rank: int, total: int) -> void:
 	)
 	_fit_rank_chip()
 	rank_chip.visible = true
+
+
+## LanRace manda el puesto en vivo de la partida de red. El chip reutiliza
+## el mismo formato del torneo (ronda, puesto y total de corredores).
+func show_lan_rank(rank: int, total: int) -> void:
+	_on_rank_updated(rank, total)
+
+
+## El jugador local ya cruzó meta o se quedó sin ella. Todavía no hay
+## clasificación: el anfitrión espera a que terminen los demás.
+func show_lan_waiting(finished: bool) -> void:
+	if _results_shown:
+		return
+	message_label.text = (
+		tr("¡META! Esperando a los demás…")
+		if finished
+		else tr("Sin meta · esperando a los demás…")
+	)
+	message_label.modulate = UITheme.CYAN if finished else Color(1.0, 0.55, 0.45)
+
+
+## Panel de fin de ronda LAN: puesto, puntos de la ronda, tabla de la sala y
+## el botón para pasar de ronda (solo el anfitrión lo tiene activo).
+func show_lan_results(data: Dictionary) -> void:
+	if _results_shown:
+		return
+	_results_shown = true
+	message_label.text = ""
+	countdown_label.hide()
+	results_panel.offset_top = -300.0
+	results_panel.offset_bottom = 300.0
+	_hide_hud_chrome()
+	var rows: Array = data.get("rows", [])
+	var my_id := LanSession.local_id()
+	var row: Dictionary = {}
+	for candidate: Dictionary in rows:
+		if int(candidate.get("id", -1)) == my_id:
+			row = candidate
+			break
+	var position := int(row.get("position", 0))
+	var finished := position > 0 and not bool(row.get("dnf", false))
+	var final := bool(data.get("final", false))
+	var champion := int(data.get("champion", 0))
+	time_caption.text = tr("TIEMPO")
+	time_caption.show()
+	results_time.show()
+	results_time.text = _format_time(maxf(float(row.get("time", 0.0)), 0.0))
+	results_time.modulate = Color(1, 1, 1, 1)
+	results_best.show()
+	results_best.modulate = Color(1, 1, 1, 0.78)
+	results_best.text = tr("Ronda %d/%d · %s") % [
+		int(data.get("round", 1)),
+		int(data.get("rounds", 5)),
+		String(data.get("level_name", "")),
+	]
+	results_medal_chip.hide()
+	results_coins.hide()
+	results_falls.hide()
+	results_rank.show()
+	results_rank.modulate = Color(1, 1, 1, 1)
+	results_rank.remove_theme_font_size_override("font_size")
+	if champion > 0 and champion == my_id:
+		results_title.text = tr("¡CAMPEÓN!")
+		results_title.modulate = Color(1, 0.9, 0.3)
+	elif finished:
+		results_title.text = tr("¡META!")
+		results_title.modulate = Color(1, 1, 1, 1)
+	else:
+		results_title.text = tr("SIN META")
+		results_title.modulate = Color(1, 0.55, 0.45)
+	results_rank.text = tr("%d.º de %d · +%d pts") % [
+		position,
+		rows.size(),
+		int(row.get("points", 0)),
+	]
+	results_reason.add_theme_font_size_override("font_size", 18)
+	var lines := PackedStringArray()
+	if final and champion > 0 and champion != my_id:
+		var winner := LanSession.player_name(champion)
+		if not winner.is_empty():
+			lines.append(tr("Ganó %s") % winner)
+	for item: Dictionary in rows:
+		var line := "%d. %s — %d pts" % [
+			int(item.get("position", 0)),
+			String(item.get("name", "")),
+			int(item.get("total", 0)),
+		]
+		if int(item.get("id", -1)) == my_id:
+			line = "▶ " + line
+		lines.append(line)
+	results_reason.text = "\n".join(lines)
+	results_reason.show()
+	retry_button.hide()
+	next_round_button.show()
+	next_round_button.disabled = not LanSession.is_host
+	if LanSession.is_host:
+		next_round_button.text = (
+			tr("VOLVER AL LOBBY") if final else tr("SIGUIENTE RONDA")
+		)
+	else:
+		next_round_button.text = tr("ESPERANDO AL ANFITRIÓN")
+	menu_button.text = tr("SALIR DE LA SALA")
+	scrim.show()
+	results_panel.show()
+	results_panel.modulate = Color(1, 1, 1, 0)
+	var tween := create_tween()
+	tween.tween_property(results_panel, "modulate:a", 1.0, 0.3)
+	if champion > 0 and champion == my_id:
+		AudioManager.play_victory()
+	elif finished:
+		AudioManager.play_sfx("checkpoint", 0.2)
 
 
 ## Cuando la cámara pasa a los bots el chip de puesto se queda de espectador.
@@ -715,6 +836,9 @@ func _on_retry_pressed() -> void:
 func _on_next_round_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
 	get_tree().paused = false
+	if GameSession.is_lan():
+		LanSession.request_next_round()
+		return
 	GameSession.advance_round()
 	TransitionManager.change_scene(GameSession.level_path)
 
@@ -722,5 +846,8 @@ func _on_next_round_pressed() -> void:
 func _on_menu_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
 	get_tree().paused = false
+	if GameSession.is_lan():
+		LanSession.leave_and_return()
+		return
 	GameSession.reset()
 	TransitionManager.change_scene("res://scenes/menu/main_menu.tscn")

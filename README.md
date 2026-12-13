@@ -39,6 +39,17 @@ Los artefactos quedan en `proyecto/exports/` (excluido de Git).
 
 `R` reinicia la carrera en el sitio, sin abrir la pausa. «Reiniciar carrera» y «Menú» del menú de pausa sí piden confirmación antes de tirar la partida. El salto es de **altura variable**: mantener el botón salta más alto; soltarlo recorta el ascenso. No hay deslizamiento: la única forma de esquivar un obstáculo es correr y saltar. En el agua el corredor flota despacio y se impulsa con el stick; el gatillo derecho (o `Shift`/`Ctrl`) lo hunde.
 
+## Jugar por LAN
+
+Todos los jugadores comparten la misma red local; no hace falta Internet.
+
+1. Cada jugador abre el juego en su equipo.
+2. Un jugador pulsa **LAN → CREAR SALA**. El panel muestra su IP local.
+3. Los demás pulsan **LAN**, eligen la sala en la lista de la red (o escriben la IP) y pulsan **UNIRSE**.
+4. El anfitrión pulsa **INICIAR TORNEO** cuando estén todos.
+
+Son hasta **8 jugadores**. La sala se anuncia sola en la red local; si el aviso no llega, la IP escrita a mano siempre funciona. Los récords, monedas y medallas del perfil **no cambian** en las partidas LAN.
+
 ## Características
 
 ### Circuitos
@@ -91,6 +102,7 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 
 - **Carrera clásica**: contrarreloj y récord personal en **el circuito que elijas**. El panel de modos lista todos los circuitos con su nombre real; el elegido queda marcado y se guarda en el perfil. Cada circuito conserva su propio récord, sus medallas y sus checkpoints.
 - **Torneo con bots**: rondas encadenadas Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex. La configuración de bots, plazas y velocidad por ronda está en [Datos de referencia](documentacion/Datos_circuitos.md#configuracion-del-torneo). El torneo termina en la final.
+- **Torneo LAN**: hasta 8 jugadores en la misma red corren las cinco rondas. Cada ronda reparte puntos por puesto (10, 8, 6, 5, 4, 3, 2 y 1) y gana el que más suma al final; la última ronda es Lava Vortex. El anfitrión decide cuándo empieza cada ronda y los demás ven la clasificación en directo.
 - **Bots que caen como el jugador**: siguen la ruta de cada circuito, esperan a plataformas, barridos y péndulos, esquivan las bolas y se apartan de los carriles peligrosos. Cuando uno **cae al vacío vuelve a su último checkpoint**, nunca al que perseguía. Solo si el tramo se le atraganta dos veces (o se queda atascado sin caerse) recibe un empujón de seguridad, para que la carrera no se quede colgada. **Los obstáculos les afectan igual**: el túnel de viento los arrastra de lado, el cañón dispara en el momento en que pisan el gatillo y la tabla volcada del balancín los desliza como al jugador.
 
 ### Contenido y obstáculos

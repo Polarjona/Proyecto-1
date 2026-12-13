@@ -25,6 +25,24 @@ con código 0 solo si pasa. `check_scenes` recorre `res://scenes` y carga cada
 único test en Python: contrasta `Datos_circuitos.md` con escenas, scripts,
 enlaces, imágenes y anclas, y no usa dependencias externas.
 
+## Prueba LAN
+
+`lan_test.gd` levanta una sala real con dos procesos headless, juega las cinco
+rondas, comprueba la parrilla, los muñecos remotos, las clasificaciones, el
+campeón y la vuelta al lobby. También cubre una **caída en la lava** en Lava
+Vortex y una **salida a mitad de ronda** en una segunda partida; en los dos
+casos el anfitrión debe publicar los resultados en menos de 5 s, sin esperar al
+tiempo límite. No entra en la batería porque necesita dos procesos y un puerto
+libre.
+
+```bash
+GODOT=godot
+$GODOT --headless --path . -s res://tools/lan_test.gd -- --role=host > /tmp/lan_host.log 2>&1 &
+sleep 2
+$GODOT --headless --path . -s res://tools/lan_test.gd -- --role=client > /tmp/lan_client.log 2>&1 &
+wait
+```
+
 ## Generadores y mantenimiento
 
 | Fichero | Qué hace |

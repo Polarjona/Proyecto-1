@@ -153,6 +153,10 @@ const HAZARD_SCAN_INTERVAL := 0.25
 ## hacia el waypoint en tres dimensiones.
 @export var swim_speed: float = 7.4
 
+## Volver al último checkpoint real al caer o morir. En Lava Vortex se apaga:
+## allí la lava no devuelve a nadie a la pista.
+@export var checkpoint_respawn: bool = true
+
 ## Personaje aleatorio asignado al bot (expuesto para tests).
 var character_id: String = ""
 
@@ -186,6 +190,11 @@ var _external: Vector3 = Vector3.ZERO
 
 var _best_distance: float = 9999.0
 
+## Último checkpoint pisado: waypoint de la ruta más cercano a su área.
+var _has_checkpoint: bool = false
+
+var _checkpoint_wp: int = -1
+
 var _progress_time: float = 0.0
 
 var _hold_time: float = 0.0
@@ -216,6 +225,12 @@ var _step_timer: float = 0.0
 var _waiting_for_start: bool = true
 
 var _wait_elapsed: float = 0.0
+
+## Respiro tras la cuenta atrás: todos arrancan a la vez y ninguno sale
+## disparado antes de que el jugador pueda reaccionar.
+var _start_delay: float = 0.0
+
+var _start_delay_set: bool = false
 
 var _anim: AnimationPlayer
 
@@ -362,6 +377,12 @@ var _stuck_center: float = 0.0
 ## Solo se prueba el centro una vez por tramo: repetirlo alargaba la carrera.
 var _center_tried: bool = false
 
+## Caídas seguidas en el mismo tramo: si el obstáculo lo tira siempre en el
+## mismo sitio, a la tercera se le deja al otro lado del punto.
+var _fall_wp: int = -1
+
+var _fall_streak: int = 0
+
 ## Compañeros de carrera, cacheados con el resto de hazards.
 var _peers: Array[Node] = []
 
@@ -472,8 +493,11 @@ func _play_anim(clip: String, blend: float = 0.15) -> void:
 func _apply_stride(delta: float) -> void:
 	if _anim == null:
 		return
+	# La zancada también se arrastra: el frenazo se ve, no solo se calcula.
 	_anim.speed_scale = lerpf(
-		_anim.speed_scale, _stride_target, clampf(STRIDE_BLEND_SPEED * delta, 0.0, 1.0)
+		_anim.speed_scale,
+		_stride_target * _slow_scale(),
+		clampf(STRIDE_BLEND_SPEED * delta, 0.0, 1.0)
 	)
 
 
@@ -510,7 +534,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if _waiting_for_start and not _wait_for_start(delta):
 		return
-	if global_position.y < respawn_below_y:
+	# Si se escurre de una plataforma móvil, se agarra al borde y vuelve
+	# arriba: no es una caída de tramo, es un pie mal puesto.
+	if _catch_platform_fall():
+		pass
+	elif global_position.y < respawn_below_y:
 		_rescue(true)
 
 	_jump_cooldown = maxf(0.0, _jump_cooldown - delta)
@@ -563,7 +591,9 @@ func _physics_process(delta: float) -> void:
 	)
 
 	_wide_gap_timer = maxf(0.0, _wide_gap_timer - delta)
-	if is_on_floor() and _gap_further(direction):
+	# El salto desde una plataforma móvil es siempre largo: el hueco hasta la
+	# cornisa mide casi el alcance normal y el bot caía al vacío por poco.
+	if is_on_floor() and (_gap_further(direction) or _near_moving_platform()):
 		_wide_gap_timer = 0.9
 
 	_sweeper_jump = false
@@ -586,6 +616,9 @@ func _physics_process(delta: float) -> void:
 		# un montón en el mismo metro cuadrado. En un puente estrecho se apaga.
 		var room := _path_lane_width(mini(_index, _path_points().size() - 1))
 		hold_shift = _separation() * 1.2 * clampf((room - 0.8) / 2.0, 0.0, 0.6)
+		# Esperando se planta: la cinta inversa lo arrastraba hacia atrás y no
+		# llegaba a cruzar nunca el barrido (FinalConveyor).
+		_external = Vector3.ZERO
 		_play_anim("Idle")
 
 	# Real ledges get a jump even if the waypoint table missed one. En el abismo
@@ -599,7 +632,17 @@ func _physics_process(delta: float) -> void:
 	):
 		# Do not jump into the cannon: the driver must run through its trigger.
 		if not _near_cannon():
-			if not _ground_ahead(direction):
+			var needs_jump := not _ground_ahead(direction)
+			# Al bajar de una plataforma móvil la cornisa está más alta que los
+			# pies: la sonda vertical ve suelo y el bot se cae al hueco en vez
+			# de saltar. Cerca de una plataforma, una cornisa alta pide salto.
+			if not needs_jump and _near_moving_platform():
+				var step_dir := Vector3(direction.x, 0.0, direction.z)
+				if step_dir.length_squared() > 0.0001:
+					step_dir = step_dir.normalized()
+					var ground_y := _ground_height(global_position + step_dir * look_ahead)
+					needs_jump = not is_nan(ground_y) and ground_y > global_position.y + 0.2
+			if needs_jump:
 				_jump_request = 0.3
 			elif _gap_further(direction):
 				# Hueco ancho delante (los tres saltos de la espiral): se coge
@@ -611,6 +654,18 @@ func _physics_process(delta: float) -> void:
 				# está la lava.
 				_jump_request = 0.3
 				_obstacle_jumps += 1
+
+	# Al bajar de una plataforma móvil, un salto corto garantiza cruzar el
+	# hueco aunque la cornisa esté unos centímetros por debajo: andando se
+	# quedaba corto y caía al foso.
+	if (
+		not holding
+		and _near_moving_platform()
+		and is_on_floor()
+		and _jump_cooldown <= 0.0
+		and _jump_request <= 0.0
+	):
+		_jump_request = 0.3
 
 	# Los acróbatas saltan también las bolas que les llegan de frente: es su
 	# forma de pasar el tramo, no un tropiezo.
@@ -853,6 +908,18 @@ func _wait_for_start(delta: float) -> bool:
 	else:
 		running = true
 	if running:
+		if not _start_delay_set:
+			_start_delay = 0.25
+			_start_delay_set = true
+		if _start_delay > 0.0:
+			_start_delay -= delta
+			velocity.x = 0.0
+			velocity.z = 0.0
+			if not is_on_floor():
+				var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+				velocity.y -= gravity * RunnerTuning.GRAVITY_SCALE * delta
+			move_and_slide()
+			return false
 		_waiting_for_start = false
 		_start_ms = Time.get_ticks_msec()
 		return true
@@ -920,15 +987,19 @@ func _should_hold() -> bool:
 		if not is_instance_valid(platform) or not (platform is Node3D):
 			continue
 		var delta: Vector3 = (platform as Node3D).global_position - global_position
-		if absf(delta.x) > 2.5 or delta.z > 0.5 or delta.z < -14.0 or absf(delta.y) > 2.5:
+		# Solo se espera a la plataforma que de verdad es la siguiente: con 14 m
+		# el bot se quedaba esperando en la plataforma anterior, que se volvía
+		# a marchar y lo dejaba en el hueco.
+		if absf(delta.x) > 2.5 or delta.z > 0.5 or delta.z < -8.0 or absf(delta.y) > 2.5:
 			continue
 		var progress := float((platform as Node3D).call("get_progress"))
 		# La plataforma mide 4 m: con 2,4 el bot ya no se consideraba encima
 		# en el borde delantero y caminaba al hueco.
 		var riding := absf(delta.z) < 4.0 and absf(delta.y) < 1.3 and absf(delta.x) < 2.4
 		# Primero camina al centro de la plataforma; una vez centrado espera
-		# a que llegue al final y sale desde el medio.
-		if riding and progress < 0.95:
+		# a que llegue cerca del final y sale con carrerilla. Con 0,95 el bot
+		# pisaba el borde y se caía antes de que le diera tiempo a saltar.
+		if riding and progress < 0.9:
 			return true
 		# The extra edge waypoints mean the bot only has a short hop left;
 		# waiting for the platform to come near is enough. It then rides it to
@@ -965,19 +1036,16 @@ func _should_hold() -> bool:
 		# En un puente estrecho no se salta: el salto acaba en el vacío y el
 		# barrido apenas cubre el ancho del pasillo.
 		var room := _path_lane_width(mini(_index, _path_points().size() - 1))
-		# Solo la barra floja se salta, y solo los bots con buena técnica: en
-		# las demás el barrido tiene que empujarlos y tambalearlos como al
-		# jugador. Si saltaran todas, parecería que no les afecta ninguna.
-		var jumpable := float(sweeper.get("push_force")) <= 5.0 and _skill > 0.6
-		if delta.z > -6.0 and is_on_floor() and room >= 1.6:
-			if t_hit < 0.95 and jumpable:
+		if delta.z > -6.0 and is_on_floor() and room >= 1.0:
+			# TODOS los barridos se saltan, también SweeperLow, SweeperFinalA/B
+			# y los de arena. Se salta en el último medio segundo: antes el bot
+			# aterrizaba justo cuando llegaba la barra.
+			if t_hit < 0.62 and _skill > 0.3:
+				# Sin marcar el cruce: con una cinta en contra el salto puede
+				# quedarse corto y el bot tiene que poder volver a saltar.
 				_sweeper_jump = true
-				_sweeper_commits[id] = true
 				continue
-			# Solo se frena si la barra cae encima en medio segundo. Antes se
-			# esperaban casi dos segundos y parecía que el barrido no les
-			# tocaba nunca: ahora cruzan y muchas veces se llevan el golpe.
-			if t_hit < 0.55 and _skill > 0.45:
+			if t_hit < 0.4 and _skill > 0.45:
 				return true
 		# Si el hueco es amplio no se marca el cruce: dentro de un segundo
 		# puede tocar el salto y una marca prematura lo cancelaba.
@@ -1078,6 +1146,17 @@ func _should_hold() -> bool:
 
 ## True when there is still floor under the next step. If not, the bot is at
 ## a real ledge and should jump.
+## ¿Está este nodo (o uno de sus padres) en el grupo? El rayo golpea la
+## cabeza del pistón, que no lleva el grupo: lo lleva el nodo raíz.
+func _in_group_up(node: Node, group: String) -> bool:
+	var current: Node = node
+	while current != null:
+		if current.is_in_group(group):
+			return true
+		current = current.get_parent()
+	return false
+
+
 func _ground_ahead(direction: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
 	if space == null:
@@ -1114,13 +1193,13 @@ func _tick_progress(delta: float, distance: float, holding: bool) -> void:
 	if distance < _best_distance - 0.3:
 		_best_distance = distance
 		_progress_time = 0.0
-	elif _progress_time > 6.0:
+	elif _progress_time > 7.5:
 		if not _center_tried:
 			# Un intento antes del rescate: ir por el centro exacto.
 			_center_tried = true
-			_stuck_center = 2.5
+			_stuck_center = 2.8
 			_best_distance = distance
-			_progress_time = 4.5
+			_progress_time = 5.0
 		else:
 			_rescue(false)
 			_progress_time = 0.0
@@ -1132,6 +1211,30 @@ func _checkpoint_index() -> int:
 	return clampi(_index - 1, 0, _path_points().size() - 1)
 
 
+## Checkpoint real del mapa. Lo llama `checkpoint.gd` cuando el bot cruza el
+## área: guarda el waypoint que le queda más cerca para volver allí al caer.
+func remember_checkpoint(spawn: Transform3D) -> void:
+	if not checkpoint_respawn:
+		return
+	var wp := _nearest_waypoint(spawn.origin)
+	if _has_checkpoint and wp < _checkpoint_wp:
+		return
+	_checkpoint_wp = wp
+	_has_checkpoint = true
+
+
+func _nearest_waypoint(point: Vector3) -> int:
+	var points := _path_points()
+	var best := 0
+	var best_distance := INF
+	for i in points.size():
+		var distance := (points[i] as Vector3).distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best = i
+	return best
+
+
 ## Devuelve al bot al último checkpoint que alcanzó, nunca al siguiente: una
 ## caída cuesta el tramo entero, igual que al jugador. Solo si el tramo se le
 ## atraganta (`MAX_RETRIES` intentos) se le empuja al punto siguiente, para que
@@ -1140,16 +1243,35 @@ func _rescue(from_fall: bool) -> void:
 	_rescue_count += 1
 	if from_fall:
 		_fall_count += 1
+		if _index == _fall_wp:
+			_fall_streak += 1
+		else:
+			_fall_wp = _index
+			_fall_streak = 1
 	_retries += 1
 	var point := _checkpoint_index()
 	_slow_timer = 0.0
-	if _retries >= MAX_RETRIES:
+	# Caída o muerte: se vuelve al checkpoint del mapa, no al waypoint suelto.
+	# En Lava Vortex `checkpoint_respawn` está apagado y se usa la ruta.
+	# Nadando se vuelve al waypoint: un checkpoint seco puede quedar a 40 m y
+	# en el abismo eso deja al bot sin aire y sin carrera.
+	var use_checkpoint := (
+		from_fall and _has_checkpoint and _retries < MAX_RETRIES and not _swimming
+	)
+	# Tres caídas en el mismo punto: el salto o la plataforma no salen con su
+	# carril. Se le deja en el waypoint siguiente para que la carrera avance.
+	if from_fall and _fall_streak >= 3:
+		point = mini(_index, _path_points().size() - 1)
+		use_checkpoint = false
+		_fall_streak = 0
+	elif _retries >= MAX_RETRIES:
 		_shortcut_count += 1
 		_retries = 0
 		# Se le deja en el waypoint que perseguia (el siguiente checkpoint): al
 		# llegar, `_advance_waypoint` mueve el objetivo. Avanzar tambien
 		# `_index` saltaba un tramo entero y provocaba mas caidas.
 		point = mini(point + 1, _path_points().size() - 1)
+		use_checkpoint = false
 	if OS.is_debug_build():
 		print(
 			(
@@ -1157,8 +1279,14 @@ func _rescue(from_fall: bool) -> void:
 				% [get_instance_id(), global_position, _index, point]
 			)
 		)
-	var target: Vector3 = _path_points()[point]
-	global_position = target + Vector3(0.0, 0.7, 0.0)
+	if use_checkpoint:
+		# Se sale desde el punto de ruta del checkpoint, no desde su marcador:
+		# el marcador puede caer al borde de un hueco y el bot volvía a caer.
+		_index = clampi(_checkpoint_wp + 1, 1, _path_points().size() - 1)
+		global_position = (_path_points()[_checkpoint_wp] as Vector3) + Vector3(0.0, 0.7, 0.0)
+	else:
+		var target: Vector3 = _path_points()[point]
+		global_position = target + Vector3(0.0, 0.7, 0.0)
 	velocity = Vector3.ZERO
 	# Al teletransportar el cuerpo, el `body_exited` del agua no siempre llega:
 	# se fuerza una revisión para nadar o correr según dónde haya caído.
@@ -1201,15 +1329,36 @@ func _finish() -> void:
 
 ## Hazards can shove bots too (sweeper, pendulum, balls).
 func apply_push(force: Vector3) -> void:
-	# Bots are a little sturdier than the player: without air steering a full
-	# pendulum hit throws them straight off the narrow bridge. En un puente
-	# estrecho el empujón se recorta más; en una pista ancha entra casi entero.
+	# El golpe se nota según su fuerza, como al jugador: uno flojo apenas
+	# empuja y uno fuerte tambalea. En un puente estrecho se recorta para no
+	# tirarlo al vacío, pero en Lava Vortex (pasillo de 2,4 m) entra casi entero.
 	var corridor := _path_lane_width(mini(_index, maxi(_path_points().size() - 1, 0)))
-	var cap := 6.0 if corridor >= 2.0 else 3.4
+	var narrow := corridor < 1.2
+	# En Lava Vortex el golpe entra casi entero; en los circuitos de pasarelas
+	# se recorta como antes para no tirar al bot al vacío en cada barrido.
+	var cap := (
+		8.0
+		if path_corridor and corridor >= 1.2
+		else (6.0 if corridor >= 2.0 else 3.4)
+	)
+	# En una plataforma móvil de 4 m un empujón normal tira al bot al hueco:
+	# se agarra al borde y solo le llega un golpe corto.
+	if _near_moving_platform():
+		cap = minf(cap, 2.0)
+	var strength := Vector2(force.x, force.z).length()
 	_knockback += Vector3(force.x, 0.0, force.z).limit_length(cap)
 	velocity.y = maxf(velocity.y, force.y)
-	_stumble_time = maxf(_stumble_time, 0.35)
-	slow(0.8, 0.6)
+	if strength >= 4.0:
+		var stagger := clampf(0.25 + strength * 0.04, 0.3, 0.85)
+		# En una pasarela de 0,4 m un aturdimiento largo lo tira al vacío.
+		if narrow or _near_moving_platform():
+			stagger = minf(stagger, 0.4 if narrow else 0.15)
+		elif not path_corridor:
+			stagger = minf(stagger, 0.35)
+		_stumble_time = maxf(_stumble_time, stagger)
+	elif strength > 1.5:
+		_stumble_time = maxf(_stumble_time, 0.2)
+	slow(0.8, clampf(0.72 - strength * 0.02, 0.6, 0.7))
 
 
 ## Trampoline launch. Kept explicit so the bot cancels any pending ledge
@@ -1254,8 +1403,17 @@ func add_slide_velocity(push: Vector3) -> void:
 
 
 func add_belt_velocity(belt: Vector3) -> void:
-	# Same resistance as wind, so a reverse belt never traps them forever.
-	_external += belt * 0.4
+	if belt.length_squared() < 0.0001:
+		return
+	# Cinta que va de frente o de espaldas: entra entera, como al jugador
+	# (GateBelt y la galería inversa se notan). Cinta lateral: se limita a lo
+	# que un corredor puede contrarrestar, o los empuja fuera de la pista.
+	var to_target := _target_position() - global_position
+	var forward := Vector3(to_target.x, 0.0, to_target.z)
+	var along := 0.0
+	if forward.length_squared() > 0.0001:
+		along = absf(belt.normalized().dot(forward.normalized()))
+	_external += belt * 0.7 if along > 0.6 else belt.limit_length(3.2)
 
 
 func is_stunned() -> bool:
@@ -1286,7 +1444,7 @@ func _tick_watchdog(delta: float) -> void:
 	if _stumble_time > 0.0:
 		return
 	_watch_time += delta
-	if _watch_time < 12.0:
+	if _watch_time < 14.0:
 		return
 	_watch_time = 0.0
 	_watch_fails += 1
@@ -1761,6 +1919,27 @@ func _swim_step(delta: float, target: Vector3) -> void:
 	_tick_progress(delta, to_seek.length(), holding or blocked)
 
 
+## Plataforma móvil cercana bajo los pies. Si el bot se ha escurrido por un
+## borde, se le devuelve encima sin contarlo como caída: las plataformas de
+## 4 m no perdonan un pie fuera y no hay forma de agarrarse.
+func _catch_platform_fall() -> bool:
+	for platform in _hazard_platforms:
+		if not is_instance_valid(platform) or not (platform is Node3D):
+			continue
+		var delta: Vector3 = global_position - (platform as Node3D).global_position
+		if absf(delta.x) > 4.0 or delta.z > 2.0 or delta.z < -14.0:
+			continue
+		if delta.y > -0.8 or delta.y < -8.0:
+			continue
+		global_position = (platform as Node3D).global_position + Vector3(0.0, 1.2, 0.0)
+		velocity = Vector3.ZERO
+		_knockback = Vector3.ZERO
+		_external = Vector3.ZERO
+		_jump_request = 0.0
+		return true
+	return false
+
+
 ## Reflejo de borde: si a un lado del bot ya no hay suelo, se cierra hacia el
 ## centro. Es lo que evita que la espiral del volcán se lo coma tras un
 ## empujón del pistón o del barrido.
@@ -1873,11 +2052,11 @@ func _ocean_avoid() -> Vector3:
 	for hazard in _ocean_hazards:
 		if not is_instance_valid(hazard) or not (hazard is Node3D):
 			continue
-		# Solo se esquiva lo que mata; lo que empuja o aturde se recibe como el
-		# jugador, para que se note el golpe.
 		var kind := String(hazard.get("touch_override"))
 		if kind == "":
 			kind = String(hazard.get("touch_kind"))
+		# Solo se esquiva lo que mata; lo que empuja o aturde se recibe como el
+		# jugador. Rodear también esos hazards sacaba al bot de su compuerta.
 		if kind != "kill":
 			continue
 		var delta: Vector3 = global_position - (hazard as Node3D).global_position
@@ -1953,6 +2132,12 @@ func _low_obstacle_ahead(direction: Vector3) -> bool:
 	query.exclude = [get_rid()]
 	var hit := space.intersect_ray(query)
 	if hit.is_empty():
+		return false
+	# Los pistones de pasillo no se saltan: su golpe lateral tiene que empujar
+	# al bot igual que al jugador. En la espiral sí se saltan: allí el empujón
+	# lo tira a la lava y el tramo no se puede pasar de otra forma.
+	var collider: Variant = hit.get("collider")
+	if not path_corridor and collider is Node and _in_group_up(collider as Node, "pistons"):
 		return false
 	# Un obstáculo vertical, no la propia cuesta del suelo.
 	var normal: Vector3 = hit["normal"]

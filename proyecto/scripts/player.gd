@@ -1041,3 +1041,15 @@ func respawn_at(checkpoint_transform: Transform3D) -> void:
 
 func get_spawn_transform() -> Transform3D:
 	return _spawn_transform
+
+
+## La parrilla LAN recoloca al corredor al empezar la ronda: el punto de
+## reaparición tiene que ser el nuevo, no el de la escena.
+func set_spawn_transform(value: Transform3D) -> void:
+	_spawn_transform = value
+
+
+## Giro visible del cuerpo, para que los demás equipos lo dibujen mirando a
+## donde corre.
+func get_facing_yaw() -> float:
+	return mesh.rotation.y

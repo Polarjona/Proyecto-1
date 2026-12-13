@@ -77,6 +77,10 @@ var _pending_results: Dictionary = {}
 
 var _awaiting_field: bool = false
 
+## La cuenta atrás solo arranca una vez. En LAN la lanza el anfitrión cuando
+## todos los equipos han cargado el circuito.
+var _intro_started: bool = false
+
 
 func _ready() -> void:
 	add_to_group("race_manager")
@@ -90,6 +94,10 @@ func _ready() -> void:
 	AudioManager.stop_music(false)
 	# Wait one frame so checkpoints/player have entered their groups.
 	await get_tree().process_frame
+	# La escena puede liberarse en ese frame si el anfitrión cierra la sala
+	# mientras el invitado todavía está cargando el circuito.
+	if not is_inside_tree():
+		return
 	var info := get_tree().get_first_node_in_group("level_info") as LevelInfo
 	if info != null:
 		level_id = info.level_id
@@ -104,9 +112,15 @@ func _ready() -> void:
 	if player and player.has_method("get_spawn_transform"):
 		last_checkpoint = player.get_spawn_transform()
 		has_checkpoint = true
-	SaveManager.register_start()
+	if not GameSession.is_lan():
+		SaveManager.register_start()
 	best_time_updated.emit(best_time)
-	if not _headless:
+	if GameSession.is_lan():
+		# La carrera espera la señal del anfitrión. El reloj no corre y el
+		# corredor no puede moverse hasta que todos están en la parrilla.
+		is_running = false
+		_set_player_locked(true)
+	elif not _headless:
 		_run_intro()
 
 
@@ -119,7 +133,18 @@ func _process(delta: float) -> void:
 
 ## Countdown: the clock stays at zero and the player cannot move until the
 ## light turns green, so a run never starts three seconds late.
+## El anfitrión avisa de que todos han cargado: empieza la cuenta atrás de 3.
+## En el resto de modos la llamada la hace `_ready`.
+func begin_intro() -> void:
+	if not GameSession.is_lan() or _intro_started:
+		return
+	_run_intro()
+
+
 func _run_intro() -> void:
+	if _intro_started:
+		return
+	_intro_started = true
 	is_running = false
 	_set_player_locked(true)
 	# Give the HUD one beat to connect before the first number. Los temporizadores
@@ -185,9 +210,10 @@ func respawn_player() -> void:
 	if player.has_method("respawn_at"):
 		player.respawn_at(last_checkpoint)
 	fall_count += 1
-	SaveManager.register_fall()
 	var penalty := 1.0 if bool(SaveManager.get_setting("assisted", false)) else time_penalty
 	elapsed_time += penalty
+	if not GameSession.is_lan():
+		SaveManager.register_fall()
 	respawned.emit(penalty)
 	time_updated.emit(elapsed_time)
 	GameFeel.flash(Color(1.0, 0.35, 0.4), 0.35)
@@ -203,6 +229,13 @@ func fail_race(reason: String = "lava") -> void:
 	is_finished = true
 	is_running = false
 	fall_count += 1
+	if GameSession.is_lan():
+		# En LAN caer en la lava deja al jugador sin meta y la ronda sigue:
+		# el panel de espera lo pinta LanRace cuando llega la clasificación.
+		time_updated.emit(elapsed_time)
+		eliminated.emit(reason)
+		_set_player_locked(true)
+		return
 	SaveManager.register_fall()
 	time_updated.emit(elapsed_time)
 	eliminated.emit(reason)
@@ -289,6 +322,13 @@ func finish_race() -> void:
 		return
 	is_finished = true
 	is_running = false
+	if GameSession.is_lan():
+		# En LAN no se tocan récords ni monedas: el resultado oficial lo lleva
+		# el anfitrión. Aquí solo se para el reloj local y se avisa a LanRace.
+		time_updated.emit(elapsed_time)
+		finished.emit(elapsed_time)
+		_set_player_locked(true)
+		return
 	var medal := SaveManager.medal_for_values(elapsed_time, gold_time, silver_time, bronze_time)
 	var position := player_position()
 	var info := SaveManager.register_finish(

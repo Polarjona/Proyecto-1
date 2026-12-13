@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 
 SaveManager="*res://scripts/save_manager.gd"
 GameSession="*res://scripts/game_session.gd"
+LanSession="*res://scripts/lan_session.gd"
 GameFeel="*res://scripts/game_feel.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 TransitionManager="*res://scripts/transition_manager.gd"

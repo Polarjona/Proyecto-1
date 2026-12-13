@@ -21,14 +21,20 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if _activated or not body.is_in_group("player"):
+	var spawn := spawn_marker.global_transform if spawn_marker else global_transform
+	spawn.origin.y += spawn_height_offset
+	# Los bots también guardan el checkpoint (sin activarlo para el jugador):
+	# al caer vuelven aquí en vez de a un waypoint suelto.
+	if not body.is_in_group("player"):
+		if body.is_in_group("bot") and body.has_method("remember_checkpoint"):
+			body.call("remember_checkpoint", spawn)
+		return
+	if _activated:
 		return
 	var manager := _get_race_manager()
 	if manager == null:
 		return
 	_activated = true
-	var spawn := spawn_marker.global_transform if spawn_marker else global_transform
-	spawn.origin.y += spawn_height_offset
 	manager.register_checkpoint(spawn, checkpoint_name)
 	_play_feedback()
 
