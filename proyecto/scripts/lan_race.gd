@@ -42,6 +42,10 @@ var _finish_rank: int = 0
 
 var _started: bool = false
 
+## Punto de partida original del circuito. `_place_grid` mueve al jugador a
+## su puesto, así que los avatares deben usar esta base y no el puesto local.
+var _grid_base := Transform3D.IDENTITY
+
 
 func _ready() -> void:
 	add_to_group("lan_race")
@@ -56,6 +60,7 @@ func _ready() -> void:
 	_local_id = LanSession.local_id()
 	if _player == null or _manager == null:
 		return
+	_grid_base = _player.get_spawn_transform()
 	_place_grid()
 	_spawn_avatars()
 	if not _manager.finished.is_connected(_on_finished):
@@ -138,7 +143,7 @@ func _progress_of(point: Vector3, finished: bool) -> float:
 
 
 func _place_grid() -> void:
-	var base: Transform3D = _player.get_spawn_transform()
+	var base := _grid_base
 	var total := maxi(LanSession.match_count(), 1)
 	var slot := clampi(LanSession.slot_of(_local_id), 0, total - 1)
 	var spawn := _grid_transform(base, slot, total)
@@ -166,7 +171,7 @@ func _grid_transform(base: Transform3D, slot: int, total: int) -> Transform3D:
 
 
 func _spawn_avatars() -> void:
-	var base: Transform3D = _player.get_spawn_transform()
+	var base := _grid_base
 	var total := maxi(LanSession.match_count(), 1)
 	for entry: Dictionary in LanSession.match_roster():
 		var id := int(entry.get("id", 0))

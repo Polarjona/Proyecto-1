@@ -43,6 +43,23 @@ $GODOT --headless --path . -s res://tools/lan_test.gd -- --role=client > /tmp/la
 wait
 ```
 
+`lan_quad_test.gd` repite la prueba con cuatro procesos (anfitrión y tres
+invitados): comprueba la parrilla de cuatro, los tres avatares rivales y la
+tabla de cuatro filas. Usa el puerto 18000 y no entra en la batería.
+
+```bash
+GODOT=godot
+$GODOT --headless --path . -s res://tools/lan_quad_test.gd -- --role=host > /tmp/quad_host.log 2>&1 &
+sleep 1
+$GODOT --headless --path . -s res://tools/lan_quad_test.gd -- --role=client --index=1 > /tmp/quad_c1.log 2>&1 &
+$GODOT --headless --path . -s res://tools/lan_quad_test.gd -- --role=client --index=2 > /tmp/quad_c2.log 2>&1 &
+$GODOT --headless --path . -s res://tools/lan_quad_test.gd -- --role=client --index=3 > /tmp/quad_c3.log 2>&1 &
+wait
+```
+
+Con `--shots=1` y una ventana por proceso, el anfitrión y el primer invitado
+guardan capturas temporales en `tools/lan4_shots/`.
+
 ## Generadores y mantenimiento
 
 | Fichero | Qué hace |
