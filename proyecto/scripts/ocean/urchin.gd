@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Erizo de mar: bola de púas que gira y no deja pasar por el centro.
 var radius: float = 0.85
 var spin: float = 0.7
 
@@ -21,6 +23,3 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	rotation.y += delta * spin
-
-
-## Alga látigo: una columna de hojas que barre el paso de lado a lado.

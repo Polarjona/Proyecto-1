@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Almeja gigante: dos valvas que se cierran y empujan al que esté en medio.
 var period: float = 2.6
 
 var _time: float = 0.0
@@ -30,6 +32,3 @@ func _process(delta: float) -> void:
 	var openness := 0.5 + 0.5 * sin(_time * TAU / period)
 	_top.rotation.x = deg_to_rad(-8.0 - openness * 30.0)
 	_bottom.rotation.x = deg_to_rad(8.0 + openness * 6.0)
-
-
-## Abanico de coral: aspas vivas que giran y empujan al rozarlas.

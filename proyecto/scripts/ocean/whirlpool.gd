@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Remolino: succiona hacia el ojo y hace girar al corredor.
 var radius: float = 4.0
 var pull: float = 4.4
 var spin: float = 2.4
@@ -37,6 +39,3 @@ func _physics_process(delta: float) -> void:
 		var inward := -offset.normalized()
 		var tangent := Vector3(-offset.z, 0.0, offset.x).normalized()
 		_push_field((inward * pull + tangent * spin) * delta * 4.0)
-
-
-## Pez globo: se hincha y deshincha, y bloquea el paso solo cuando está lleno.

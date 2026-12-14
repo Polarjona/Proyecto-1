@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Chimenea térmica: sopla una columna de agua caliente que sube de golpe.
 var cycle: float = 3.4
 
 var _time: float = 0.0
@@ -51,6 +53,3 @@ func _physics_process(delta: float) -> void:
 	_light.light_energy = 1.6 if active else 0.3
 	if active:
 		_push_field(Vector3.UP * 8.5)
-
-
-## Témpano a la deriva: un bloque de hielo que cruza el pasillo de lado a lado.

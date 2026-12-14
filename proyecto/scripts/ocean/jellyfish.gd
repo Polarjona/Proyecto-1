@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Medusa: campana translúcida que sube y baja, con tentáculos que aturden.
 var bell_size: float = 1.1
 var drift: float = 1.8
 var rise_speed: float = 0.8
@@ -35,6 +37,3 @@ func _process(delta: float) -> void:
 	_light.light_energy = pulse
 	if _bell != null:
 		_bell.scale = Vector3(1.0, 0.85 + pulse * 0.2, 1.0)
-
-
-## Señuelo de rape: un farol colgante que se balancea sobre el paso.

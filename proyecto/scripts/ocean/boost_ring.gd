@@ -1,5 +1,9 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Rápidos de burbujas: un aro que acelera hacia delante al corredor que lo
+## cruza por dentro. No golpea, no aturde y no frena: es el premio por salir
+## limpio de una compuerta y la forma de enganchar el túnel de un tirón.
 var radius: float = 2.8
 var boost: float = 12.0
 
@@ -35,9 +39,3 @@ func _physics_process(_delta: float) -> void:
 			continue
 		if body.has_method("add_belt_velocity"):
 			body.add_belt_velocity(forward * boost)
-
-
-## Corriente ascendente: columna de burbujas al final de cada tramo inundado
-## que sube al corredor hasta la superficie. Sin ella, salir del agua a la isla
-## es nadar a ciegas contra 24 m de pared y en la meta no se llega a la
-## plataforma. No golpea ni frena: solo empuja hacia arriba y hacia delante.

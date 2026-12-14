@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Señuelo de rape: un farol colgante que se balancea sobre el paso.
 var swing: float = 2.4
 var phase: float = 0.0
 
@@ -30,6 +32,3 @@ func _process(delta: float) -> void:
 	_hook.position.y = 0.4 - cos(phase) * 0.12
 	if _collision_shape != null:
 		_collision_shape.position = _hook.position
-
-
-## Remolino: succiona hacia el ojo y hace girar al corredor.

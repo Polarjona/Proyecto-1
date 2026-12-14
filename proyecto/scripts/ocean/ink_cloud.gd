@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Nube de tinta: una masa oscura que aturde más que el resto.
 var radius: float = 2.4
 
 var _time: float = 0.0
@@ -26,6 +28,3 @@ func _process(delta: float) -> void:
 		puff.position.y = sin(float(i) * 1.3 + _time * 0.5) * 0.7
 		var scale_value := 0.9 + 0.2 * sin(_time * 1.6 + float(i))
 		puff.scale = Vector3.ONE * scale_value
-
-
-## Cadena de minas: una fila de esferas brillantes que hay que esquivar.

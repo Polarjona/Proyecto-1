@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Alga látigo: una columna de hojas que barre el paso de lado a lado.
 var height: float = 12.0
 var sway: float = 1.0
 var blades: int = 9
@@ -32,6 +34,3 @@ func _process(delta: float) -> void:
 		segment.position.x = sin(_phase + t * 3.2) * 1.15 * t * sway
 		segment.rotation.z = sin(_phase + t * 3.2) * 0.16 * t
 		index += 1
-
-
-## Mina de burbujas: flota, sube y baja, y al tocarla estalla en un empujón.

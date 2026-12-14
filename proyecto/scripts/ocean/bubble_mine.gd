@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Mina de burbujas: flota, sube y baja, y al tocarla estalla en un empujón.
 var radius: float = 0.95
 var bob: float = 1.4
 
@@ -23,6 +25,3 @@ func _process(delta: float) -> void:
 	_time += delta
 	position.y = _base_y + sin(_time * 1.3) * bob
 	rotation.y += delta * 0.5
-
-
-## Corriente cruzada: una franja que empuja de lado mientras se la cruza.

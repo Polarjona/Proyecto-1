@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Cadena de minas: una fila de esferas brillantes que hay que esquivar.
 var count: int = 6
 var span: float = 13.0
 var hit_radius: float = 0.7
@@ -42,6 +44,3 @@ func _process(delta: float) -> void:
 		var ghost = _mine_ghosts[i]
 		if ghost != null:
 			ghost.position.y = bob
-
-
-## Estrella de mar giratoria: cinco brazos que barren el carril.

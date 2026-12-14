@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Pez globo: se hincha y deshincha, y bloquea el paso solo cuando está lleno.
 var puff_speed: float = 2.2
 
 var _time: float = 0.0
@@ -36,6 +38,3 @@ func _process(delta: float) -> void:
 	if _collision_shape != null:
 		_collision_shape.scale = Vector3.ONE * (puff * 0.95)
 	rotation.y += delta * 0.4
-
-
-## Almeja gigante: dos valvas que se cierran y empujan al que esté en medio.

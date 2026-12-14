@@ -1,5 +1,10 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Corriente ascendente: columna de burbujas al final de cada tramo inundado
+## que sube al corredor hasta la superficie. Sin ella, salir del agua a la isla
+## es nadar a ciegas contra 24 m de pared y en la meta no se llega a la
+## plataforma. No golpea ni frena: solo empuja hacia arriba y hacia delante.
 var radius: float = 3.6
 ## Subida mientras se está dentro, en m/s (la natación admite hasta 11).
 var lift: float = 10.0

@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Estrella de mar giratoria: cinco brazos que barren el carril.
 var spin_speed: float = 2.0
 
 var _star: Node3D
@@ -24,8 +26,3 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_star.rotate_z(delta * spin_speed)
-
-
-## Rápidos de burbujas: un aro que acelera hacia delante al corredor que lo
-## cruza por dentro. No golpea, no aturde y no frena: es el premio por salir
-## limpio de una compuerta y la forma de enganchar el túnel de un tirón.

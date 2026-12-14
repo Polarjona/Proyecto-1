@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Corriente cruzada: una franja que empuja de lado mientras se la cruza.
 var force: float = 3.4
 var direction: Vector3 = Vector3.RIGHT
 
@@ -27,6 +29,3 @@ func _physics_process(delta: float) -> void:
 	_push_field(direction.normalized() * force)
 	for i in _arrows.size():
 		_arrows[i].position.z = sin(_time * 2.6 + float(i) * 0.6) * 0.5
-
-
-## Medusa: campana translúcida que sube y baja, con tentáculos que aturden.

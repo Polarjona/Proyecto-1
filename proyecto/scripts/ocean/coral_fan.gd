@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Abanico de coral: aspas vivas que giran y empujan al rozarlas.
 var spin_speed: float = 1.7
 var blade_count: int = 6
 
@@ -24,6 +26,3 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_rotor.rotate_z(delta * spin_speed)
-
-
-## Chimenea térmica: sopla una columna de agua caliente que sube de golpe.

@@ -286,6 +286,3 @@ func _add_hitbox_cylinder(radius: float, height_value: float,
 	if _hitbox_ghost == null:
 		_hitbox_ghost = ghost
 	return ghost
-
-
-## Erizo de mar: bola de púas que gira y no deja pasar por el centro.

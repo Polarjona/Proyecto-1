@@ -1,5 +1,7 @@
 @tool
 extends "res://scripts/ocean/ocean_hazard.gd"
+
+## Témpano a la deriva: un bloque de hielo que cruza el pasillo de lado a lado.
 var travel: float = 8.0
 var speed: float = 1.15
 
@@ -21,6 +23,3 @@ func _process(delta: float) -> void:
 	_time += delta
 	position.x = _base_x + sin(_time * speed) * travel
 	rotation.y += delta * 0.25
-
-
-## Nube de tinta: una masa oscura que aturde más que el resto.
