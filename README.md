@@ -1,5 +1,11 @@
 <p align="center">
-  <img src="documentacion/banner.jpg" alt="Tumble Rush" width="100%">
+  <a href="https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4">
+    <img src="proyecto/exports/trailer/TumbleRush_thumbnail_1280x720.png" alt="Ver el trailer de Tumble Rush" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4"><b>▶ Ver el trailer (42 s · 1080p · con audio)</b></a>
 </p>
 
 # Tumble Rush — Temporada 1
@@ -24,7 +30,7 @@ godot --headless --path proyecto --export-release "Linux" exports/linux/TumbleRu
 godot --headless --path proyecto --export-release "Windows Desktop" exports/windows/TumbleRush.exe
 ```
 
-Los artefactos quedan en `proyecto/exports/` (excluido de Git).
+Los artefactos quedan en `proyecto/exports/`, versionados con **Git LFS** para no superar el límite de 100 MB por archivo de GitHub.
 
 ## Controles
 

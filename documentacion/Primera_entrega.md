@@ -236,14 +236,14 @@ El proyecto incluye `proyecto/export_presets.cfg` con dos presets de _release_ p
 
 | Plataforma     | Archivo generado                            | Tamaño |
 | -------------- | ------------------------------------------- | ------ |
-| Linux x86_64   | `proyecto/exports/linux/StumbleGuys.x86_64` | 72 MB  |
-| Windows x86_64 | `proyecto/exports/windows/StumbleGuys.exe`  | 106 MB |
+| Linux x86_64   | `proyecto/exports/linux/TumbleRush.x86_64`  | 88 MB  |
+| Windows x86_64 | `proyecto/exports/windows/TumbleRush.exe`   | 124 MB |
 
 Se regeneran con Godot 4.7.2 y sus _export templates_ instaladas:
 
 ```bash
-godot --headless --path proyecto --export-release "Linux" exports/linux/StumbleGuys.x86_64
-godot --headless --path proyecto --export-release "Windows Desktop" exports/windows/StumbleGuys.exe
+godot --headless --path proyecto --export-release "Linux" exports/linux/TumbleRush.x86_64
+godot --headless --path proyecto --export-release "Windows Desktop" exports/windows/TumbleRush.exe
 ```
 
 Ambos binarios se ejecutaron para comprobar que arrancan sin errores y que encuentran todos los recursos (escenas, materiales y audio). La carpeta `proyecto/exports/` y los binarios de exportación (`*.exe`, `*.pck`) están excluidos de Git vía `.gitignore`, así que los artefactos se entregan aparte del repositorio.
