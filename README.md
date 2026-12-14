@@ -6,7 +6,7 @@
 
 Carrera de obstáculos en 3D estilo _Fall Guys_, hecha con **Godot Engine 4.7.2** (Forward Plus), **GDScript** y física **Jolt**.
 
-El juego tiene una **temporada de circuitos**: el torneo recorre Pivot Push → Spin Go Round → Glacier Gallop → Lava Vortex y **Abyss Run** se corre en la carrera clásica. Cada circuito guarda su propio récord, sus medallas, sus checkpoints y su ruta de bots. Las longitudes, medallas y recuentos viven en la tabla única de [Datos de referencia](documentacion/Datos_circuitos.md); este README no las duplica.
+El juego tiene una **temporada de circuitos**: el torneo recorre Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex. Los cinco circuitos también se pueden correr sueltos en la carrera clásica. Cada circuito guarda su propio récord, sus medallas, sus checkpoints y su ruta de bots. Las longitudes, medallas y recuentos viven en la tabla única de [Datos de referencia](documentacion/Datos_circuitos.md); este README no las duplica.
 
 La última pasada añade los circuitos temáticos nuevos: el **glaciar** (hielo y muros de témpanos), el **volcán** (espiral con lava que sube, géiseres y lluvia de meteoros) y el **abismo** (túnel submarino con nado, islas y peligros marinos). También incorpora **cámara con ratón**, **nado** en Abyss Run y un kit de hazards temáticos. **Pivot Panic se retiró**: su escena ya no existe y su constructor quedó desactivado.
 
@@ -50,7 +50,7 @@ Todos los jugadores comparten la misma red local; no hace falta Internet.
 
 En la meta el cursor vuelve a verse, así que el anfitrión puede pulsar **SIGUIENTE RONDA**. Si no lo hace, la ronda pasa sola a la siguiente pasados unos segundos.
 
-Son hasta **8 jugadores**. La sala se anuncia sola en la red local y la lista se refresca mientras el panel LAN está abierto. Si en unos segundos no aparece ninguna sala, el panel lo dice y recuerda que la IP escrita a mano funciona. El registro `[LAN]` de la consola apunta cada aviso enviado y recibido: si el anfitrión escribe «aviso enviado» y el invitado no escribe «aviso recibido», el firewall está cortando los paquetes. Los récords, monedas y medallas del perfil **no cambian** en las partidas LAN.
+Son hasta **8 jugadores**. La sala se anuncia sola en la red local y la lista se refresca mientras el panel LAN está abierto. Si en unos segundos no aparece ninguna sala, el panel lo dice y recuerda que la IP escrita a mano funciona. El registro `[LAN]` de la consola apunta cada aviso enviado y recibido: si el anfitrión escribe «aviso enviado» y el invitado no escribe «aviso recibido», el firewall está cortando los paquetes. Los récords, monedas y medallas del perfil **no cambian** en las partidas LAN. Cómo funciona la sala por dentro está en [Torneo LAN](documentacion/Lan.md).
 
 ## Características
 
@@ -198,8 +198,10 @@ El binario de Godot (~50 MB) se descarga una vez por versión y se reutiliza des
   - `GameFeel` — hitstop, slow motion, sacudida y flash globales.
   - `AudioManager` — tema del menú, **canción de victoria** + pools de SFX 2D/3D con buses `Music`/`SFX`/`Victory`, pitch variable y degradación elegante.
   - `TransitionManager` — fades entre escenas y reset de `GameFeel`.
+  - `LanSession` — torneo en red local: sala, anuncios, rondas y clasificación.
+  - `UITheme` — tema único de la interfaz: paleta, tipografía y estilos.
 - **Señales:** `RaceManager` emite `time_updated`, `split_reached`, `checkpoint_reached`, `finished`, `respawned`, `best_time_updated`, `checkpoints_updated`, `countdown_tick`, `race_started` y `results_ready`; el HUD se suscribe.
-- **Grupos:** `player`, `bot`, `bots`, `checkpoints`, `race_manager`, `race_director`, `pause_menu`, `wind_tunnels`, `launchers`, `see_saws`, `level_info`.
+  - **Grupos:** `player`, `bot`, `bots`, `checkpoints`, `race_manager`, `race_director`, `pause_menu`, `wind_tunnels`, `launchers`, `see_saws`, `level_info`. La lista completa está en [Arquitectura](documentacion/Arquitectura.md#8-grupos).
 - **Datos:** `user://profile.json` (perfil, personaje elegido, personajes desbloqueados, monedas, récords y splits por circuito, ajustes) y `user://best_time.save` (solo legado, se importa una vez).
 - **Generadores:** `scripts/levels/level_builder.gd` solo elige el tema y mantiene la cámara; `level_kit.gd` reúne materiales, escenario, actores y geometría compartida, y cada circuito aporta su kit (`glacier_kit.gd`, `volcano_kit.gd`, `ocean_kit.gd`) que solo describe su pista. Añadir un circuito nuevo es añadir un kit, no tocar un archivo de tres mil líneas.
 - **Rendimiento:** los mapas hechos a mano ya no usan CSG (33 y 45 cajas horneadas a `BoxMesh` + `BoxShape3D`, sin recálculo al arrancar); los circuitos generados se guardan en actos (`_act1.tscn`…`_act3.tscn`) que se instancian; la sombra de contacto y el raycast del suelo de la cámara se refrescan a 25 y 30 Hz en vez de a cada tick de física; el dispensador de bolas recicla sus `RigidBody3D`; el menú templa los shaders de los obstáculos antes de la primera carrera; y cada acto recorta su atrezo a distancia (unos 14 px, con desvanecido *dither*) y convierte sus losas grandes en occluders, sin tocar pista ni obstáculos.
@@ -222,8 +224,10 @@ Genera el tema alegre del menú (`menu_theme.wav`, 38 s en bucle) y los **SFX**:
 - `documentacion/Primera_entrega.md` — Informe de la primera entrega.
 - `documentacion/Segunda_iteracio.md` — Informe de la segunda entrega de seguimiento: los circuitos, el torneo y la verificación real.
 - `documentacion/Torneo_cuatro_circuitos.md` — Los cinco circuitos del torneo, en orden de ronda: paletas, rutas, producción, verificación y créditos.
+- `documentacion/Lan.md` — Torneo en red local: sala, rondas, puntos, diagnóstico y límites.
 - `documentacion/Datos_circuitos.md` — **Fuente única** de longitudes, medallas, configuración del torneo, recuentos y resultados de tests.
 - `documentacion/Capturas.md` — Galería de capturas propias del menú, los circuitos, los resultados y el torneo.
+- `documentacion/Arquitectura.md` — Mapa de scripts, autoloads, grupos y qué tocar para añadir contenido.
 - `documentacion/Ideas_Mejora.md` — Banco de ideas para futuras iteraciones.
 - `CONTRIBUTING.md` — Convención de commits, tests, hooks de lint y qué documentación actualizar con cada cambio.
 

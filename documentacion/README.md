@@ -8,6 +8,8 @@
 | [`Capturas.md`](Capturas.md) | Vigente | Galería comentada de las capturas propias, con su estado y sus datos sintéticos. |
 | [`Segunda_iteracio.md`](Segunda_iteracio.md) | Vigente | Informe de seguimiento: estado de la entrega, sistemas, arquitectura y verificación. |
 | [`Torneo_cuatro_circuitos.md`](Torneo_cuatro_circuitos.md) | Vigente | Detalle de los cinco circuitos del torneo, en orden de ronda. |
+| [`Lan.md`](Lan.md) | Vigente | Torneo en red local: sala, rondas, puntos, diagnóstico y límites. |
+| [`Arquitectura.md`](Arquitectura.md) | Vigente | Mapa de scripts, autoloads, grupos y qué tocar para añadir contenido. |
 | [`Ideas_Mejora.md`](Ideas_Mejora.md) | Banco | Propuestas para futuras iteraciones; lo ya hecho queda marcado. |
 | [`Primera_entrega.md`](Primera_entrega.md) | Histórico | Informe cerrado de la primera entrega; no se reescribe con datos nuevos. |
 | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Proceso | Convención de commits, tests, hooks y documentación que hay que actualizar. |
@@ -21,5 +23,7 @@
 5. [`Capturas.md`](Capturas.md) — galería visual.
 6. [`Ideas_Mejora.md`](Ideas_Mejora.md) — siguientes pasos propuestos.
 7. [`Primera_entrega.md`](Primera_entrega.md) — contexto histórico.
+8. [`Arquitectura.md`](Arquitectura.md) — mapa del código, autoloads y grupos.
+9. [`Lan.md`](Lan.md) — torneo en red local.
 
 Las cifras de producción de actos (losas, pinchos, alturas y tuning) viven en el informe del torneo; las cifras compartidas y los resultados de la batería, solo en `Datos_circuitos.md`. Las capturas se regeneran con [`../proyecto/tools/capture_docs.gd`](../proyecto/tools/capture_docs.gd).

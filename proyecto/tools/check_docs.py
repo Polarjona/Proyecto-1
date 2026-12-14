@@ -33,6 +33,8 @@ LINK_DOCS = [
     DOCS / "Torneo_cuatro_circuitos.md",
     DOCS / "Ideas_Mejora.md",
     DOCS / "Primera_entrega.md",
+    DOCS / "Arquitectura.md",
+    DOCS / "Lan.md",
 ]
 
 errors: list[str] = []

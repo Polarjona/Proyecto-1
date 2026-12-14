@@ -19,7 +19,7 @@ resumen quedan en `tools/test-logs/` (y en el resumen del job en GitHub Actions)
 | Obligatoria | `persistence_test`, `check_scenes`, `smoke_test`, `flow_test`, `levels_test`, `lod_test`, `progression_test`, `settings_test`, `ux_test`, `features_test`, `iteration3_test`, `iteration4_test`, `iteration5_test`, `portraits_test`, `check_docs` |
 | Larga | `levels_bots_test`, `bots_test`, `slow_test` |
 
-Convenciones: cada test imprime `RESULT: …`, `SMOKE OK` o `TODO LOS …` y sale
+Convenciones: cada test imprime `RESULT: …`, `SMOKE OK` o `TODOS LOS …` y sale
 con código 0 solo si pasa. `check_scenes` recorre `res://scenes` y carga cada
 `.tscn`, así que una escena nueva entra sola en la prueba. `check_docs` es el
 único test en Python: contrasta `Datos_circuitos.md` con escenas, scripts,

@@ -83,7 +83,9 @@ Cuando cambie algo visible del juego (circuito, mecánica, recuento de escenas, 
 | `documentacion/Datos_circuitos.md` | **Fuente única** de longitudes, checkpoints, medallas, configuración, recuentos y resultados de tests. |
 | `documentacion/Capturas.md` | Galería de capturas propias; se regenera con `proyecto/tools/capture_docs.gd`. |
 | `documentacion/Segunda_iteracio.md` | Estado de la entrega actual y enlaces a los datos vigentes. |
-| `documentacion/Torneo_cuatro_circuitos.md` | Los cuatro circuitos del torneo y Abyss Run: paletas, producción y enlaces a la verificación. |
+| `documentacion/Torneo_cuatro_circuitos.md` | Los circuitos del torneo en orden de ronda: paletas, producción y enlaces a la verificación. |
+| `documentacion/Lan.md` | Torneo en red local: sala, rondas, puntos, diagnóstico y límites. |
+| `documentacion/Arquitectura.md` | Mapa de scripts, autoloads, grupos y qué tocar para añadir contenido. |
 | `documentacion/Primera_entrega.md` | Histórico de la primera entrega (no se reescribe con datos nuevos). |
 | `documentacion/Ideas_Mejora.md` | Banco de ideas: se marca lo que ya está hecho y no se duplican cifras. |
 

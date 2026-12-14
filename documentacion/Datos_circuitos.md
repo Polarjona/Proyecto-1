@@ -1,7 +1,7 @@
 # Datos de referencia
 
 **Proyecto:** Tumble Rush
-**Última revisión:** 19 de noviembre de 2026
+**Última revisión:** 14 de diciembre de 2026
 
 Este documento es la **fuente única de las cifras compartidas** por el README y los informes: longitudes, checkpoints, medallas, configuración del torneo, recuentos de contenido y resultados de la batería. El resto de documentos enlaza aquí en vez de copiar la tabla. El detalle de producción de los actos (losas, pinchos, alturas y tuning) vive en [Torneo de circuitos](Torneo_cuatro_circuitos.md) y no se duplica aquí.
 
@@ -33,6 +33,26 @@ Las longitudes se muestran redondeadas al metro entero. `LevelInfo.course_length
 | Velocidad de bots por ronda  | +5 % acumulado                             |
 
 «Bots iniciales» y «Bots máximos» son del modo carrera con bots, sin torneo: la parrilla empieza con 7 y sube uno por ronda hasta 11. En el torneo manda la parrilla de la ronda: el jugador ocupa una plaza y los bots rellenan el resto (`FIELD_BY_ROUND` en `game_session.gd`). Si el jugador queda eliminado, esa ronda la corren todos los bots.
+
+<a id="lan"></a>
+## Configuración del torneo LAN
+
+Son los valores de `scripts/lan_session.gd` y `scripts/lan_race.gd`.
+
+| Regla | Valor |
+| --- | --- |
+| Jugadores por sala | 8 |
+| Rondas | 5 |
+| Puntos por puesto | 10, 8, 6, 5, 4, 3, 2 y 1 |
+| Plazas que clasifican por ronda | Las del torneo, acotadas a los jugadores de la sala |
+| Límite de tiempo de ronda | Bronce del circuito × 2,2 + 30 s, acotado entre 180 y 600 s |
+| Espera del anfitrión al arrancar | 15 s |
+| Pase automático a la ronda siguiente | 8 s |
+| Aviso de sala por UDP | Cada 1 s, con 6 s de validez |
+| Puertos | 7777 (partida) y 7778 (búsqueda de salas) |
+| Envío de posición de cada equipo | 20 veces por segundo |
+
+Las reglas de juego y el diagnóstico están en [Torneo LAN](Lan.md).
 
 <a id="recuentos-de-contenido"></a>
 ## Recuentos de contenido

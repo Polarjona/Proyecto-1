@@ -14,6 +14,7 @@ El juego ya no es un circuito único con bots: es una temporada de circuitos con
 
 - **Torneo por rondas:** Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex.
 - **Carrera clásica:** permite elegir cualquiera de los circuitos, incluido **Abyss Run**, el submarino.
+- **Torneo LAN:** una sala de hasta ocho jugadores de la misma red corre las rondas y suma puntos por puesto; el detalle está en [Torneo LAN](Lan.md).
 
 Cada circuito tiene su propia escena, su `LevelInfo` (id, nombre, ronda, longitud, tiempos de medalla, ruta de bots y anchos de carril), su récord, sus medallas y sus checkpoints. `GameSession` es quien decide qué mapa se carga según el modo y la ronda, y el menú recuerda el circuito elegido para la carrera clásica.
 
@@ -116,7 +117,7 @@ Además de los obstáculos reutilizables (recuento en [Datos de referencia](Dato
 
 ## 4. Arquitectura y generación de niveles
 
-- **Autoloads:** `SaveManager` (perfil), `GameSession` (modo, ronda y circuito), `GameFeel` (hitstop/sacudida), `AudioManager` (música y SFX) y `TransitionManager` (fades).
+- **Autoloads:** `SaveManager` (perfil), `GameSession` (modo, ronda y circuito), `LanSession` (sala LAN), `GameFeel` (hitstop/sacudida), `AudioManager` (música y SFX), `TransitionManager` (fades) y `UITheme` (tema de la interfaz). El mapa completo está en [Arquitectura](Arquitectura.md).
 - **Contrato de circuito:** cada escena lleva un `LevelInfo` con id, nombre, ronda, longitud, tiempos de medalla, meta, ruta de bots, anchos de carril y punto de salida. `RaceManager`, `RaceDirector` y el HUD lo leen sin conocer el mapa.
 - **Escenas horneadas:** Pivot Push y Spin Go Round están construidas a mano y guardadas como `.tscn`.
 - **Generador `@tool`:** `scripts/levels/level_builder.gd` construye Glacier Gallop, Lava Vortex y Abyss Run. Al abrir la escena en el editor se genera el mapa; al guardar, los nodos quedan marcados con `owner` y el `.tscn` queda horneado y editable. Si la escena ya tiene contenido, el generador no reconstruye nada.
@@ -157,6 +158,7 @@ Los tests asumen que el proyecto ya se ha abierto una vez en Godot para importar
 - **Generación y horneado.** El generador `@tool` permite reconstruir un circuito temático sin copiar escenas gigantes, y el horneado deja el mapa editable y estable para los tests.
 - **Documentación alineada.** README, este informe y el informe del torneo describen los circuitos y el torneo; la Tercera Iteración se retira de la entrega y queda para una futura iteración.
 - **Documentación y CI puestas al día.** Los informes citaban cifras que ya no eran ciertas; ahora las cifras vigentes viven en [Datos de referencia](Datos_circuitos.md) y la CI no deja fuera ningún test: `tools/run_tests.sh` corta cada test por tiempo y el workflow tiene dos jobs (suite obligatoria y tests largos), además de caché de Godot y de la importación.
+- **Torneo LAN.** La partida en red reutiliza el torneo: cada equipo simula su corredor y el anfitrión decide plazas y clasificación. Los récords y las monedas del perfil no se tocan. Las reglas están en [Torneo LAN](Lan.md).
 - **El falso bucle del bot en Lava Vortex.** El test de bots de los circuitos dejaba al jugador quieto en la escena. La lava sube, lo quema a los pocos segundos, `fail_race()` llama a `freeze_race()` y el director apaga la física de todos los bots: lo que parecía un bot atascado en un waypoint de la espiral era la carrera congelada esperando al tope de frames del test. Ahora la prueba quita el jugador de la escena y el bot sube la espiral entera (Lava Vortex y un rescate).
 
 ---

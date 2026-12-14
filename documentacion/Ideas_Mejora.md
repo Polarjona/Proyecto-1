@@ -6,7 +6,7 @@
 
 > **Cifras vigentes:** el banco ya no repite la tabla de circuitos, las medallas ni los resultados de tests. La fuente única es [Datos de referencia](Datos_circuitos.md); este documento solo describe ideas.
 >
-> **Nota (noviembre 2026):** este banco se escribió en octubre y varias ideas ya están hechas. Están implementadas **P1** (formato de nivel con `LevelInfo`), **P4** (circuitos temáticos: glaciar, volcán y abismo), **M30** (torneo por rondas), **M60** (waypoints por nivel), **T1** (CSG horneado a malla), **T2** (multitud en `MultiMesh`), **T3** (LOD y oclusión), **T4** (pool de bolas), **T5** (precompilación de shaders), **T6/T7** (tests y CI), **G24** (tema de UI), **M75** (récords por circuito), **U5** (cámara con ratón), **U8** (reinicio desde checkpoint) y **A2** (variación de pitch), además del **nado**. La cámara ya no es de eje fijo y el *dive* existe como descenso en el agua: las frases del texto original que decían lo contrario están corregidas o marcadas con ✅. El resto sigue siendo propuesta.
+> **Nota (noviembre 2026):** este banco se escribió en octubre y varias ideas ya están hechas. Están implementadas **P1** (formato de nivel con `LevelInfo`), **P4** (circuitos temáticos: glaciar, volcán y abismo), **M30** (torneo por rondas), **M60** (waypoints por nivel), **T1** (CSG horneado a malla), **T2** (multitud en `MultiMesh`), **T3** (LOD y oclusión), **T4** (pool de bolas), **T5** (precompilación de shaders), **T6/T7** (tests y CI), **G24** (tema de UI), **M75** (récords por circuito), **U5** (cámara con ratón), **U8** (reinicio desde checkpoint) y **A2** (variación de pitch), además del **nado**. La cámara ya no es de eje fijo y el *dive* existe como descenso en el agua: las frases del texto original que decían lo contrario están corregidas o marcadas con ✅. El resto sigue siendo propuesta. **Diciembre 2026:** también están hechos el **torneo LAN** (ver [Torneo LAN](Lan.md)), la **tienda de personajes** (M71), el **modo espectador** (M32), la **dificultad asistida** (U4), el **tutorial guiado** (U7), los **ajustes completos** (T11/T12) y los **récords por circuito** (M75).
 
 ---
 
@@ -14,7 +14,7 @@
 
 **Lo que ya está bien resuelto** (no hace falta rehacerlo):
 
-- `scripts/player.gd` (922 líneas): inercia, coyote time, jump buffer, salto variable, apex hang, nado, herencia de momento de plataformas, stun por impacto, animación procedural, cámara SpringArm con FOV kick y shake.
+- `scripts/player.gd` (1055 líneas): inercia, coyote time, jump buffer, salto variable, apex hang, nado, herencia de momento de plataformas, stun por impacto, animación procedural, cámara SpringArm con FOV kick y shake.
 - `scripts/race_manager.gd`: cronómetro, checkpoints, splits vs. récord, penalización por caída, medallas, persistencia.
 - `scripts/save_manager.gd`: perfil JSON versionado, ajustes, monedas, medallas, migración de saves antiguos.
 - `scripts/race_director.gd` + `bot_racer.gd`: bots con waypoints, clasificación en vivo, cualificación por rondas.
@@ -81,10 +81,10 @@ Los modos están ordenados por **relación diversión/esfuerzo** en este proyect
 | **M26** | **Egg Scramble / Roba huevos** | Dos equipos recogen huevos de un nido central | Necesita equipos + agarre | L |
 | **M27** | **Fall Ball / Fútbol con muñecos** | Dos equipos, pelota gigante, porterías | Muy divertido, pero exige física de equipo estable | L |
 | **M28** | **Final: trofeo** | 3-5 clasificados, carrera corta final; el ganador se lleva el trofeo | Cierra el torneo con tensión máxima | M |
-| **M29** | **Modo práctica / contrarreloj** | Sin bots, sin muerte, splits y ghosts | Ideal para aprender el circuito y para los tests | S |
+| **M29** | **Modo práctica / contrarreloj** | La carrera clásica ya corre sola, con splits; falta el fantasma del récord | Ideal para aprender el circuito y para los tests | S |
 | **M30** | **Torneo real por rondas** | Eliminación progresiva, mapa distinto por ronda, 1 final | Es lo que convierte "una demo" en "un juego" | L |
 | **M31** | **Eventos aleatorios de ronda** (*mutators*) | "Gravedad baja", "todos resbalan", "lluvia de bolas", "sin saltar" | Rejugabilidad casi gratis, gran gancho para clips | M |
-| **M32** | **Modo espectador / bots de relleno** | Si caes, ves a los demás terminar con cámara libre | Evita el "he perdido, cierro el juego" | S |
+| **M32** | ✅ **Modo espectador / bots de relleno** | Hecho: al caer o al quedar fuera de las plazas la cámara sigue a los bots y se cambia de corredor con Tab y Q | Evita el "he perdido, cierro el juego" | S |
 | **M33** | **Replay del fantasma del récord** | Grabar posiciones cada 0,1 s y reproducir un personaje translúcido | Objetivo personal claro, muy motivador | M |
 | **M34** | **Split-screen local 2-4** | `SubViewport` + cámara por jugador | El proyecto ya tiene input por jugador a medias; gran valor social sin red | L |
 | **M35** | **Multijugador online (ENet / Steam)** | Servidor autoritativo, interpolación, predicción | El mayor salto de valor, pero es un proyecto en sí mismo | L |
@@ -140,11 +140,11 @@ Cada uno debería ser una escena instanciable con `_ready`/`_physics_process` pr
 | ID | Idea | Detalle | Coste |
 |----|------|---------|-------|
 | **M70** | **Pase de temporada simple** | 20 niveles de XP, recompensas fijas (colores, sombreros, bailes). Sin monetización real. | M |
-| **M71** | **Tienda con monedas** | Ya hay monedas en `save_manager.gd`; falta una pantalla que gaste. | M |
+| **M71** | ✅ **Tienda con monedas** | Hecho: el panel Personaje vende los bloqueados con las monedas ganadas. Queda una tienda de cosméticos. | M |
 | **M72** | **Cosméticos: sombreros, colores, patrones, bailes, sonidos de muerte** | Cargados desde un `.tres` de catálogo; se ven también en bots. | L |
 | **M73** | **Bailes / emotes en la meta** | 4 animaciones procedurales y un botón; al terminar, el personaje baila. | S |
 | **M74** | **Logros y estadísticas** | "Sin caer", "10 monedas", "sub-40 s"; pantalla de perfil con gráfico de tiempos. | M |
-| **M75** | **Récords por circuito y por modo** | Hoy el récord es global; separar por mapa y por modo. | S |
+| **M75** | ✅ **Récords por circuito** | Hecho: cada circuito guarda su récord y sus splits. Queda separar el récord del modo con bots del de la carrera clásica. | S |
 | **M76** | **Árbol de insignias / rangos** | Bronce→Plata→Oro→Leyenda según medallas acumuladas, visible en el menú. | S |
 | **M77** | **Pantalla de resultados "de verdad"** | Podio, confeti, tiempo, medalla, posición, XP ganado, botón "siguiente ronda" con cuenta atrás. | S |
 | **M78** | **Contadores de sesión** | "Llevas 3 victorias seguidas", racha diaria. | S |
@@ -163,7 +163,7 @@ Cada uno debería ser una escena instanciable con `_ready`/`_physics_process` pr
 | **G4** | **Iluminación física creíble** | SSAO + SSIL, `DirectionalLight3D` con sombras suaves (ya hay `soft_shadow_filter_quality=3`), luz de relleno azulada y `Environment` con `glow` selectivo. | S |
 | **G5** | **Niebla volumétrica y rayos de sol** | `FogVolume`/fog de entorno + god rays en la cámara de meta; da profundidad al fondo y oculta el corte del mapa. | M |
 | **G6** | **Cielo con sol, nubes en capas y paralaje** | Ampliar `sky_clouds.gdshader` con dos capas de nubes a distinta velocidad y un disco solar con bloom. | S |
-| **G7** | **Fondo con siluetas lejanas** | Montañas/torres en `MultiMeshInstance3D` con material plano, sin colisión: elimina el "vacío" al final del circuito. | S |
+| **G7** | ✅ **Fondo con siluetas lejanas** | Hecho: `arena_decor.gd` llena el fondo con islas, torres y arcos, sin colisión. | S |
 | **G8** | **Props de ambientación** | Banderas, vallas, focos de estadio, globos, carteles con el logo; 8-10 props reutilizables. | M |
 | **G9** | **Postproceso con *look* propio** | Ya hay aberración/viñeta/grano: añadir color grading (LUT o `Environment.adjustment`), bloom en highlights, *outline* suave en personajes, dithering contra bandas. | M |
 | **G10** | **Outline de personajes** | Un `MeshInstance3D` duplicado con `grow` y material `cull_front`; hace que los jugadores se lean contra cualquier fondo. | S |
@@ -246,8 +246,8 @@ Cada uno debería ser una escena instanciable con `_ready`/`_physics_process` pr
 | **T8** | **Instrumentación de rendimiento** | Medir tiempo de frame en el circuito completo y fijar presupuesto (< 8 ms de CPU). | S |
 | **T9** | **Desacoplar con señales y grupos** | Menos `get_node` directos entre sistemas; estados de juego en una máquina de estados (`GameState`). | M |
 | **T10** | **Modo "sin UI / capturas"** | Tecla F12 que oculta HUD y sube calidad para hacer capturas de prensa. | S |
-| **T11** | **Ajustes reales** | Ya hay ajustes: añadir FOV, sensibilidad de cámara (cuando exista), calidad gráfica, *vsync*, idioma. | M |
-| **T12** | **Idiomas ES/CA/EN** | `tr()` + CSV de traducciones; el proyecto ya está en español, el salto es barato. | M |
+| **T11** | ✅ **Ajustes reales** | Hecho: volumen, sacudida, sensibilidad, FOV, calidad gráfica, *vsync* e idioma. | M |
+| **T12** | ✅ **Idiomas ES/CA/EN** | Hecho: `tr()` con la tabla de `localization.gd` en los tres idiomas. | M |
 
 ---
 
@@ -258,10 +258,10 @@ Cada uno debería ser una escena instanciable con `_ready`/`_physics_process` pr
 | **U1** | **Remapeo de controles** | Pantalla de controles con `InputMap` editable y guardado en el perfil. | M |
 | **U2** | **Modo daltónico** | Paleta alternativa + iconos además de color en peligros. | S |
 | **U3** | **Reducir flash / shake / movimiento** | Ya hay ajuste de *shake*: ampliar a flashes, *motion blur* y velocidad de cámara. | S |
-| **U4** | **Dificultad asistida** | Más tiempo de coyote, menos penalización, bots más lentos, checkpoints más frecuentes. | S |
+| **U4** | ✅ **Dificultad asistida** | Hecho: coyote más largo, penalización de un segundo y bots un 10 % más lentos. | S |
 | **U5** | ✅ **Cámara con control de eje** | Hecho: el ratón orbita el pivote con cabeceo limitado y sensibilidad ajustable. Queda el stick derecho en mando y el gesto táctil. | — |
 | **U6** | **Controles táctiles** | Joystick virtual + botones, útil para la versión móvil/HTML. | L |
-| **U7** | **Tutorial jugable** | Hoy es un panel de texto: convertirlo en un tramo guiado con flechas en el mundo. | M |
+| **U7** | ✅ **Tutorial jugable** | Hecho: el panel de texto sigue, y tres flechas 3D marcan el primer tramo. | M |
 | **U8** | **Reanudar partida / modo pausa completo** | Ya existe `pause_menu`: añadir reinicio rápido (R), ajustes en pausa y "volver al último checkpoint". | S |
 
 ---
