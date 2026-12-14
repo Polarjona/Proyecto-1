@@ -96,7 +96,7 @@ La final es una **espiral de cuatro vueltas** alrededor de una montaña, con tre
 
 Cada circuito guarda su propio récord y sus splits en `user://profile.json` (`best_times` y `best_splits_by_level`). Los tiempos de medalla son los de la [tabla de datos](Datos_circuitos.md#circuitos).
 
-El HUD muestra el oro del circuito y, en torneo, la ronda y el puesto en un chip; el panel de resultados destaca el tiempo, la medalla y el puesto. Al clasificarse, «Siguiente ronda» avanza a la escena correspondiente; en la final el torneo se cierra.
+El HUD muestra el oro del circuito y, en torneo o en LAN, la ronda, el puesto y los clasificados de las plazas («2/10») en un chip; el panel de resultados destaca el tiempo, la medalla y el puesto. Al clasificarse, «Siguiente ronda» avanza a la escena correspondiente; en la final el torneo se cierra.
 
 ## 9. Cómo se generan las escenas
 

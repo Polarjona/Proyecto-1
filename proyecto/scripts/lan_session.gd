@@ -45,7 +45,14 @@ const MAX_ROUND_TIME := 600.0
 ## sin escribir una IP. Es una emisión a la red local, nada sale a Internet.
 const BEACON_INTERVAL := 1.0
 
+## Tiempo que se deja leer la clasificación antes de pasar solo a la ronda
+## siguiente. El anfitrión siempre puede adelantarse con el botón.
+const AUTO_NEXT_DELAY := 8.0
+
 const HOST_TTL := 6.0
+
+## Líneas del registro de avisos de búsqueda que se guardan.
+const DISCOVERY_LOG_LINES := 40
 
 var is_host: bool = false
 
@@ -54,6 +61,18 @@ var in_session: bool = false
 var match_active: bool = false
 
 var in_race: bool = false
+
+## Plazas que clasifican en la ronda en curso de la sala. La calcula la sesión
+## al empezar la ronda y la lee el HUD.
+var round_places: int = 0
+
+## Últimos avisos de búsqueda de salas. Sirve para saber qué lado del firewall
+## falla: si el anfitrión escribe "aviso enviado" y el invitado no escribe
+## "aviso recibido", lo que se pierde es el paquete, no el juego.
+var discovery_log: Array[String] = []
+
+## Avisos de sala recibidos desde que empezó la última búsqueda.
+var beacons_received: int = 0
 
 ## Evita cambiar dos veces a la misma escena si el anfitrión cierra la sala
 ## mientras el invitado ya está saliendo.
@@ -92,6 +111,10 @@ var _round_started_ms: int = 0
 var _round_deadline_ms: int = 0
 
 var _published: bool = false
+
+## Momento en que el anfitrión pasa solo a la ronda siguiente. 0 = no está
+## programado (ronda en curso, final o vuelta al lobby).
+var _auto_next_ms: int = 0
 
 var _welcomed: bool = false
 
@@ -142,6 +165,11 @@ func _process(delta: float) -> void:
 		return
 	if not _published and _round_deadline_ms > 0 and now >= _round_deadline_ms:
 		_publish_results()
+	# La ronda ya está decidida: se deja leer la clasificación y se pasa solo a
+	# la siguiente. Nadie tiene que buscar el botón, que además necesita ratón.
+	if _published and _auto_next_ms > 0 and now >= _auto_next_ms:
+		_auto_next_ms = 0
+		request_next_round()
 
 
 # --- Lobby ------------------------------------------------------------------
@@ -417,6 +445,7 @@ func _start_round(next_round: int) -> void:
 	_round_started_ms = Time.get_ticks_msec()
 	_round_deadline_ms = 0
 	_published = false
+	_auto_next_ms = 0
 	_last_results = {}
 	_begin_round_rpc.rpc(round_index, _match_players)
 	_begin_round_local(round_index)
@@ -436,6 +465,12 @@ func _trim_disconnected() -> void:
 
 
 func _begin_round_local(value: int) -> void:
+	# Plazas que clasifican: la tabla del torneo acotada a los jugadores que hay.
+	# Con poca gente las primeras rondas clasifican a todos y la criba llega en
+	# las últimas. Se calcula aquí y aquí solo; el HUD lee `round_places`.
+	round_places = clampi(
+		GameSession.qualifiers_for_round(value), 1, maxi(_match_players.size(), 1)
+	)
 	GameSession.start_lan(value)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(GameSession.level_path)
@@ -559,6 +594,11 @@ func _in_match(id: int) -> bool:
 func _check_round_done() -> void:
 	if not is_host or _published or not in_race:
 		return
+	# Las plazas que clasifican ya están llenas: la ronda está decidida y no se
+	# espera a los que siguen corriendo. Quedan sin meta y eliminados.
+	if round_places < _match_players.size() and _finish_order.size() >= round_places:
+		_publish_results()
+		return
 	for entry: Dictionary in _match_players:
 		var id := int(entry.get("id", 0))
 		if id == 1:
@@ -578,10 +618,12 @@ func _publish_results() -> void:
 	if not is_host or _published:
 		return
 	_published = true
+	var places := round_places
+	var filled := _finish_order.size() >= places
 	for entry: Dictionary in _match_players:
 		var id := int(entry.get("id", 0))
 		if not _finish_times.has(id) and not _dnf.has(id):
-			_dnf[id] = "timeout"
+			_dnf[id] = "spots" if filled else "timeout"
 	var info := get_tree().get_first_node_in_group("level_info") as LevelInfo
 	var rows: Array = []
 	var order: Array[int] = []
@@ -601,6 +643,9 @@ func _publish_results() -> void:
 	for i in order.size():
 		var id := order[i]
 		var finished := _finish_times.has(id)
+		# Clasificar es llegar dentro de las plazas. Quien no entra con las
+		# plazas ya llenas queda eliminado del torneo de la sala.
+		var qualified := finished and i + 1 <= places
 		var points := 0
 		if finished:
 			points = int(POINTS[i]) if i < POINTS.size() else 1
@@ -615,6 +660,8 @@ func _publish_results() -> void:
 				"points": points,
 				"total": int(_points.get(id, 0)),
 				"dnf": not finished,
+				"qualified": qualified,
+				"eliminated": filled and not qualified,
 				"connected": id == 1 or _is_peer_connected(id),
 			}
 		)
@@ -630,11 +677,16 @@ func _publish_results() -> void:
 		"level_name": info.display_name if info != null else "",
 		"level_id": info.level_id if info != null else "",
 		"rows": rows,
+		"auto_next_delay": 0.0 if final else AUTO_NEXT_DELAY,
 		"champion": champion,
 		"points": _points.duplicate(),
 	}
 	_round_results.rpc(data)
 	_handle_results(data)
+	# Fuera de la final el anfitrión pasa solo a la ronda siguiente. En la final
+	# el botón lleva al lobby y esa decisión se queda en sus manos.
+	if not final:
+		_auto_next_ms = Time.get_ticks_msec() + int(AUTO_NEXT_DELAY * 1000.0)
 
 
 func _champion(rows: Array) -> int:
@@ -783,6 +835,8 @@ func _reset_session() -> void:
 	_round_started_ms = 0
 	_round_deadline_ms = 0
 	_published = false
+	_auto_next_ms = 0
+	round_places = 0
 	_welcomed = false
 	_stop_beacon()
 	scan_hosts(false)
@@ -813,6 +867,16 @@ func _safe_character(id: String) -> String:
 # --- Descubrimiento de salas ------------------------------------------------
 
 
+## Anota una línea del registro de avisos y la escribe en la salida estándar,
+## que es lo que se mira cuando la sala no aparece en otro equipo.
+func _log_discovery(text: String) -> void:
+	var line := "%s %s" % [Time.get_time_string_from_system(), text]
+	discovery_log.append(line)
+	if discovery_log.size() > DISCOVERY_LOG_LINES:
+		discovery_log.pop_front()
+	print("[LAN] ", line)
+
+
 ## Activa o apaga la escucha de salas. Con `active` se limpia la lista: cada
 ## búsqueda empieza de cero y no deja salas fantasma.
 func scan_hosts(active: bool) -> void:
@@ -826,11 +890,17 @@ func scan_hosts(active: bool) -> void:
 		return
 	var udp := PacketPeerUDP.new()
 	udp.set_broadcast_enabled(true)
+	beacons_received = 0
 	if udp.bind(DISCOVERY_PORT, "0.0.0.0") != OK:
+		_log_discovery("no se pudo escuchar en el puerto %d" % DISCOVERY_PORT)
+		# Sin el puerto de búsqueda no llega ningún aviso: mejor decirlo que
+		# dejar la lista en «Buscando salas…» para siempre.
+		status_message.emit(tr("No se pudo buscar salas. Revisa el firewall."), true)
 		return
 	_discovery = udp
 	_hosts.clear()
 	_last_prune_ms = Time.get_ticks_msec()
+	_log_discovery("escuchando avisos en el puerto %d" % DISCOVERY_PORT)
 	hosts_found.emit([])
 
 
@@ -872,7 +942,11 @@ func _send_beacon() -> void:
 		"max": MAX_PLAYERS,
 		"port": _port,
 	}
-	_beacon.put_packet(JSON.stringify(payload).to_utf8_buffer())
+	var error := _beacon.put_packet(JSON.stringify(payload).to_utf8_buffer())
+	if error == OK:
+		_log_discovery("aviso enviado como «%s»" % _local_name)
+	else:
+		_log_discovery("el aviso no salió (error %d)" % error)
 
 
 func _poll_discovery() -> void:
@@ -885,13 +959,18 @@ func _poll_discovery() -> void:
 		var ip := _discovery.get_packet_ip()
 		var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
 		if not (parsed is Dictionary):
+			_log_discovery("paquete ilegible de %s" % ip)
 			continue
 		var info: Dictionary = parsed
 		if String(info.get("game", "")) != GAME_ID:
+			_log_discovery("paquete ajeno de %s: otro programa usa el puerto" % ip)
 			continue
 		var port := int(info.get("port", DEFAULT_PORT))
 		var key := "%s:%d" % [ip, port]
 		var previous: Dictionary = _hosts.get(key, {})
+		beacons_received += 1
+		if previous.is_empty():
+			_log_discovery("aviso recibido de %s · «%s»" % [ip, String(info.get("name", "?"))])
 		if (
 			previous.is_empty()
 			or int(previous.get("players", -1)) != int(info.get("players", 0))

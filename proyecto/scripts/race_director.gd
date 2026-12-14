@@ -214,6 +214,12 @@ func _process(delta: float) -> void:
 
 ## Puesto que consigue el jugador si cruza la meta ahora mismo. Lo consulta el
 ## RaceManager antes de repartir las monedas.
+## Corredores que ya han entrado en las plazas de la ronda. El HUD lo pinta
+## como "clasificados/plazas" junto al puesto.
+func qualified_filled() -> int:
+	return _finish_order.size()
+
+
 func player_position_now() -> int:
 	return _finish_order.size() + 1
 

@@ -19,11 +19,12 @@ repos:
   - repo: local
     hooks:
       # gdlint no mira `print()`, así que los restos de depuración se filtran
-      # aquí. Los dos archivos excluidos avisan de assets que faltan o de
-      # rescates de bots en build de depuración: son diagnósticos a propósito.
+      # aquí. Los archivos excluidos avisan de assets que faltan, de rescates de
+      # bots en build de depuración o de los avisos de sala LAN que se miran
+      # cuando el buscador no ve nada: son diagnósticos a propósito.
       - id: sin-prints-de-depuracion
         name: sin print() de depuración en el código del juego
         language: pygrep
         entry: '\bprint\s*\('
         files: '^proyecto/scripts/.*\.gd$'
-        exclude: '^proyecto/scripts/(audio_manager|bot_racer)\.gd$'
+        exclude: '^proyecto/scripts/(audio_manager|bot_racer|lan_session)\.gd$'

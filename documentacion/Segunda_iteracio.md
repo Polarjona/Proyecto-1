@@ -12,7 +12,7 @@
 
 El juego ya no es un circuito único con bots: es una temporada de circuitos con dos formas de jugarlos.
 
-- **Torneo por rondas:** Pivot Push → Spin Go Round → Glacier Gallop → Lava Vortex.
+- **Torneo por rondas:** Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex.
 - **Carrera clásica:** permite elegir cualquiera de los circuitos, incluido **Abyss Run**, el submarino.
 
 Cada circuito tiene su propia escena, su `LevelInfo` (id, nombre, ronda, longitud, tiempos de medalla, ruta de bots y anchos de carril), su récord, sus medallas y sus checkpoints. `GameSession` es quien decide qué mapa se carga según el modo y la ronda, y el menú recuerda el circuito elegido para la carrera clásica.
@@ -30,8 +30,8 @@ El [informe del torneo](Torneo_cuatro_circuitos.md) es la referencia detallada d
 - **Pivot Push (ronda 1):** circuito original retematizado en azul, magenta y oro; conserva los tramos clásicos y la forja del tercer acto.
 - **Spin Go Round (ronda 2):** el circuito con más obstáculos de suelo; alterna arena, peonzas, altura, persecuciones y mirador.
 - **Glacier Gallop (ronda 3):** hielo con barridos, ascensores, placas frágiles y muros de témpanos; el salto del jugador va recortado.
-- **Lava Vortex (ronda 4):** espiral alrededor del volcán con lava ascendente, géiseres, meteoros, ceniza y magma; no tiene checkpoints.
-- **Abyss Run (clásica):** túnel submarino con islas, zonas de agua, nado y hazards marinos; no entra en el torneo.
+- **Lava Vortex (ronda 5):** espiral alrededor del volcán con lava ascendente, géiseres, meteoros, ceniza y magma; no tiene checkpoints.
+- **Abyss Run (ronda 4):** túnel submarino con islas, zonas de agua, nado y hazards marinos; también puede correrse en la carrera clásica.
 
 ### Capturas propias
 

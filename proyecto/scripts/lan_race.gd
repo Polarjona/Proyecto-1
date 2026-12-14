@@ -108,9 +108,12 @@ func _send_state() -> void:
 func _update_rank() -> void:
 	if _hud == null or _results_shown:
 		return
+	var total := LanSession.match_count()
+	var places := LanSession.round_places
+	var filled := _qualified_count()
 	if _finished and _finish_rank > 0:
 		if _hud.has_method("show_lan_rank"):
-			_hud.call("show_lan_rank", _finish_rank, LanSession.match_count())
+			_hud.call("show_lan_rank", _finish_rank, total, filled, places)
 		return
 	var mine := _progress_of(_player.global_position, _dnf)
 	var rank := 1
@@ -126,7 +129,24 @@ func _update_rank() -> void:
 		if progress > mine + 0.0001:
 			rank += 1
 	if _hud.has_method("show_lan_rank"):
-		_hud.call("show_lan_rank", rank, LanSession.match_count())
+		_hud.call("show_lan_rank", rank, total, filled, places)
+
+
+## Corredores que ya han cruzado la meta: el propio y los que avisan por red.
+func _qualified_count() -> int:
+	var filled := 1 if _finished else 0
+	for id: int in _remote_flags:
+		if int(_remote_flags.get(id, 0)) & 1 != 0:
+			filled += 1
+	return filled
+
+
+## Cada equipo suelta el ratón al cruzar la meta o al quedarse fuera: el panel
+## de la ronda tiene botones en todas las pantallas.
+func _release_cursor() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _progress_of(point: Vector3, finished: bool) -> float:
@@ -212,6 +232,7 @@ func _on_finished(time: float) -> void:
 		if int(_remote_flags.get(id, 0)) & 1 != 0:
 			_finish_rank += 1
 	LanSession.report_finish(time)
+	_release_cursor()
 	if _hud != null and _hud.has_method("show_lan_waiting"):
 		_hud.call("show_lan_waiting", true)
 
@@ -221,6 +242,7 @@ func _on_eliminated(_reason: String) -> void:
 		return
 	_dnf = true
 	LanSession.report_dnf(_reason)
+	_release_cursor()
 	if _hud != null and _hud.has_method("show_lan_waiting"):
 		_hud.call("show_lan_waiting", false)
 
@@ -234,6 +256,7 @@ func _on_results(data: Dictionary) -> void:
 	if _manager != null:
 		_manager.set("is_running", false)
 		_manager.set("is_finished", true)
+	_release_cursor()
 	if _hud != null and _hud.has_method("show_lan_results"):
 		_hud.call("show_lan_results", data)
 

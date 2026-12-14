@@ -34,6 +34,10 @@ var _locale: String = ""
 
 var _tutorial_paused: bool = false
 
+## Segundos que faltan para el pase automático de ronda en LAN. 0 = sin pase
+## (la final, o un panel que no es de ronda).
+var _lan_countdown: float = 0.0
+
 ## Último aviso de la guía, para no borrar un mensaje de checkpoint encima.
 var _guide_prompt: String = ""
 
@@ -155,12 +159,28 @@ func _ready() -> void:
 		_show_tutorial()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tick_lan_countdown(delta)
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node3D
 		if _player == null:
 			return
 	_update_progress(_progress())
+
+
+## En LAN la ronda pasa sola: el botón lleva la cuenta atrás para que se vea
+## cuándo cambia.
+func _tick_lan_countdown(delta: float) -> void:
+	if _lan_countdown <= 0.0:
+		return
+	_lan_countdown = maxf(_lan_countdown - delta, 0.0)
+	_refresh_lan_next_button()
+
+
+func _refresh_lan_next_button() -> void:
+	if not next_round_button.visible:
+		return
+	next_round_button.text = "%s (%d)" % [tr("SIGUIENTE RONDA"), int(ceil(_lan_countdown))]
 
 
 ## La barra mide el avance real del recorrido. En los circuitos con ruta propia
@@ -370,28 +390,37 @@ func _on_countdown_tick(value: int) -> void:
 		tween.tween_callback(countdown_label.hide)
 
 
-func _on_rank_updated(rank: int, total: int) -> void:
+func _on_rank_updated(rank: int, total: int, qualified: int = -1, places: int = -1) -> void:
 	# El puesto se retransmite en torneo y en LAN; en clásico manda el reloj.
 	# Mientras se mira a los bots el chip lo lleva el modo espectador.
 	if (
 		_results_shown
 		or _spectating
-		or not (GameSession.is_tournament() or GameSession.is_lan())
+		or not (GameSession.is_bot_race() or GameSession.is_lan())
 	):
 		rank_chip.visible = false
 		return
-	rank_label.text = (
+	# En el torneo con bots las plazas llenas las lleva el director; en LAN las
+	# manda LanRace junto con el puesto.
+	if qualified < 0 and _director != null and _director.has_method("qualified_filled"):
+		qualified = int(_director.call("qualified_filled"))
+		places = GameSession.qualifiers
+	var text := (
 		tr("Ronda %d/%d · %d.º/%d")
 		% [GameSession.round, GameSession.total_rounds(), rank, total]
 	)
+	# Plazas de la ronda: cuántos ya han entrado y cuántas caben ("2/10").
+	if qualified >= 0 and places > 0:
+		text += " · %d/%d" % [qualified, places]
+	rank_label.text = text
 	_fit_rank_chip()
 	rank_chip.visible = true
 
 
 ## LanRace manda el puesto en vivo de la partida de red. El chip reutiliza
 ## el mismo formato del torneo (ronda, puesto y total de corredores).
-func show_lan_rank(rank: int, total: int) -> void:
-	_on_rank_updated(rank, total)
+func show_lan_rank(rank: int, total: int, qualified: int = -1, places: int = -1) -> void:
+	_on_rank_updated(rank, total, qualified, places)
 
 
 ## El jugador local ya cruzó meta o se quedó sin ella. Todavía no hay
@@ -427,6 +456,10 @@ func show_lan_results(data: Dictionary) -> void:
 			break
 	var position := int(row.get("position", 0))
 	var finished := position > 0 and not bool(row.get("dnf", false))
+	# Clasificar y quedar eliminado los decide el anfitrión con las plazas de
+	# la ronda; el panel solo los pinta.
+	var qualified := bool(row.get("qualified", finished))
+	var eliminated := bool(row.get("eliminated", false))
 	var final := bool(data.get("final", false))
 	var champion := int(data.get("champion", 0))
 	time_caption.text = tr("TIEMPO")
@@ -450,6 +483,9 @@ func show_lan_results(data: Dictionary) -> void:
 	if champion > 0 and champion == my_id:
 		results_title.text = tr("¡CAMPEÓN!")
 		results_title.modulate = Color(1, 0.9, 0.3)
+	elif eliminated:
+		results_title.text = tr("¡ELIMINADO!")
+		results_title.modulate = Color(1, 0.45, 0.45)
 	elif finished:
 		results_title.text = tr("¡META!")
 		results_title.modulate = Color(1, 1, 1, 1)
@@ -461,6 +497,8 @@ func show_lan_results(data: Dictionary) -> void:
 		rows.size(),
 		int(row.get("points", 0)),
 	]
+	if qualified or eliminated:
+		results_rank.text += " · " + (tr("CLASIFICADO") if qualified else tr("ELIMINADO"))
 	results_reason.add_theme_font_size_override("font_size", 18)
 	var lines := PackedStringArray()
 	if final and champion > 0 and champion != my_id:
@@ -481,10 +519,13 @@ func show_lan_results(data: Dictionary) -> void:
 	retry_button.hide()
 	next_round_button.show()
 	next_round_button.disabled = not LanSession.is_host
-	if LanSession.is_host:
-		next_round_button.text = (
-			tr("VOLVER AL LOBBY") if final else tr("SIGUIENTE RONDA")
-		)
+	# La ronda pasa sola: el botón enseña la cuenta atrás para todos (el
+	# anfitrión puede adelantarse con un clic). En la final no hay pase.
+	_lan_countdown = float(data.get("auto_next_delay", 0.0))
+	if _lan_countdown > 0.0:
+		_refresh_lan_next_button()
+	elif LanSession.is_host:
+		next_round_button.text = tr("VOLVER AL LOBBY")
 	else:
 		next_round_button.text = tr("ESPERANDO AL ANFITRIÓN")
 	menu_button.text = tr("SALIR DE LA SALA")

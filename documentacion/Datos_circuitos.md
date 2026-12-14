@@ -27,8 +27,12 @@ Las longitudes se muestran redondeadas al metro entero. `LevelInfo.course_length
 | Circuitos                    | Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex |
 | Bots iniciales               | 7                                          |
 | Bots máximos                 | 11                                         |
+| Corredores por ronda (torneo) | 24 → 20 → 16 → 10 → 6                     |
+| Bots por ronda (torneo)      | 23 → 19 → 15 → 9 → 5                       |
 | Plazas que clasifican        | 20 → 16 → 10 → 6 → 1                        |
 | Velocidad de bots por ronda  | +5 % acumulado                             |
+
+«Bots iniciales» y «Bots máximos» son del modo carrera con bots, sin torneo: la parrilla empieza con 7 y sube uno por ronda hasta 11. En el torneo manda la parrilla de la ronda: el jugador ocupa una plaza y los bots rellenan el resto (`FIELD_BY_ROUND` en `game_session.gd`). Si el jugador queda eliminado, esa ronda la corren todos los bots.
 
 <a id="recuentos-de-contenido"></a>
 ## Recuentos de contenido

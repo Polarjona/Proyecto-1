@@ -16,7 +16,7 @@ resumen quedan en `tools/test-logs/` (y en el resumen del job en GitHub Actions)
 
 | Suite | Tests |
 | --- | --- |
-| Obligatoria | `persistence_test`, `check_scenes`, `smoke_test`, `flow_test`, `levels_test`, `lod_test`, `progression_test`, `settings_test`, `ux_test`, `features_test`, `iteration3_test`, `iteration4_test`, `iteration5_test`, `check_docs` |
+| Obligatoria | `persistence_test`, `check_scenes`, `smoke_test`, `flow_test`, `levels_test`, `lod_test`, `progression_test`, `settings_test`, `ux_test`, `features_test`, `iteration3_test`, `iteration4_test`, `iteration5_test`, `portraits_test`, `check_docs` |
 | Larga | `levels_bots_test`, `bots_test`, `slow_test` |
 
 Convenciones: cada test imprime `RESULT: …`, `SMOKE OK` o `TODO LOS …` y sale
@@ -29,10 +29,7 @@ enlaces, imágenes y anclas, y no usa dependencias externas.
 
 `lan_test.gd` levanta una sala real con dos procesos headless, juega las cinco
 rondas, comprueba la parrilla, los muñecos remotos, las clasificaciones, el
-campeón y la vuelta al lobby. También cubre una **caída en la lava** en Lava
-Vortex y una **salida a mitad de ronda** en una segunda partida; en los dos
-casos el anfitrión debe publicar los resultados en menos de 5 s, sin esperar al
-tiempo límite. No entra en la batería porque necesita dos procesos y un puerto
+campeón y la vuelta al lobby. También cubre la **plaza única de la final** en Lava Vortex (el anfitrión cruza meta y el invitado queda eliminado) y una **salida a mitad de ronda** en una segunda partida; en los dos casos el anfitrión debe publicar los resultados en menos de 5 s, sin esperar al tiempo límite. No entra en la batería porque necesita dos procesos y un puerto
 libre.
 
 ```bash
@@ -62,6 +59,8 @@ No están en la batería: se lanzan a mano cuando hace falta mirar algo concreto
 | Fichero | Qué mide |
 | --- | --- |
 | `audio_probe.gd` (+ `audio_probe.tscn`) | Pico de cada bus durante el menú y una carrera real. |
+| `beacon_probe.gd` | Anuncio de salas LAN por UDP: un proceso crea la sala y otro la encuentra sin escribir la IP (también en un solo PC), sin duplicarla. |
+| `bots_maps_test.gd` | Tres bots nadan en Abyss Run y suben la espiral de Lava Vortex sin atascarse. Tarda varios minutos, así que se lanza a mano y no está en la batería. |
 | `probe_catalog.gd` | Que cada personaje del catálogo instancia a la altura correcta y tiene sus clips. |
 | `probe_models.gd` | Vuelca clips y tamaño de los modelos nuevos antes de meterlos al catálogo. |
 | `perf_probe.gd` | Frame time (proceso, física y FPS) con Pivot Push cargado; con ventana mide FPS reales. |

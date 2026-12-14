@@ -48,7 +48,9 @@ Todos los jugadores comparten la misma red local; no hace falta Internet.
 3. Los demás pulsan **LAN**, eligen la sala en la lista de la red (o escriben la IP) y pulsan **UNIRSE**.
 4. El anfitrión pulsa **INICIAR TORNEO** cuando estén todos.
 
-Son hasta **8 jugadores**. La sala se anuncia sola en la red local; si el aviso no llega, la IP escrita a mano siempre funciona. Los récords, monedas y medallas del perfil **no cambian** en las partidas LAN.
+En la meta el cursor vuelve a verse, así que el anfitrión puede pulsar **SIGUIENTE RONDA**. Si no lo hace, la ronda pasa sola a la siguiente pasados unos segundos.
+
+Son hasta **8 jugadores**. La sala se anuncia sola en la red local y la lista se refresca mientras el panel LAN está abierto. Si en unos segundos no aparece ninguna sala, el panel lo dice y recuerda que la IP escrita a mano funciona. El registro `[LAN]` de la consola apunta cada aviso enviado y recibido: si el anfitrión escribe «aviso enviado» y el invitado no escribe «aviso recibido», el firewall está cortando los paquetes. Los récords, monedas y medallas del perfil **no cambian** en las partidas LAN.
 
 ## Características
 
@@ -102,7 +104,7 @@ La tabla vigente de rondas, escenas, longitudes, checkpoints y medallas está en
 
 - **Carrera clásica**: contrarreloj y récord personal en **el circuito que elijas**. El panel de modos lista todos los circuitos con su nombre real; el elegido queda marcado y se guarda en el perfil. Cada circuito conserva su propio récord, sus medallas y sus checkpoints.
 - **Torneo con bots**: rondas encadenadas Pivot Push → Spin Go Round → Glacier Gallop → Abyss Run → Lava Vortex. La configuración de bots, plazas y velocidad por ronda está en [Datos de referencia](documentacion/Datos_circuitos.md#configuracion-del-torneo). El torneo termina en la final.
-- **Torneo LAN**: hasta 8 jugadores en la misma red corren las cinco rondas. Cada ronda reparte puntos por puesto (10, 8, 6, 5, 4, 3, 2 y 1) y gana el que más suma al final; la última ronda es Lava Vortex. El anfitrión decide cuándo empieza cada ronda y los demás ven la clasificación en directo.
+- **Torneo LAN**: hasta 8 jugadores en la misma red corren las cinco rondas. Cada ronda reparte puntos por puesto (10, 8, 6, 5, 4, 3, 2 y 1) y gana el que más suma al final; la última ronda es Lava Vortex. En cuanto las plazas que clasifican están llenas, la ronda se cierra y pasa sola a la siguiente (el anfitrión puede adelantarse con el botón, que enseña la cuenta atrás); quien no entra en las plazas ve **ELIMINADO** en el panel. El chip de carrera marca los clasificados de las plazas, por ejemplo **2/10**. La clasificación se ve en directo y el anfitrión decide cuándo se vuelve al lobby desde la final.
 - **Bots que caen como el jugador**: siguen la ruta de cada circuito, esperan a plataformas, barridos y péndulos, esquivan las bolas y se apartan de los carriles peligrosos. Cuando uno **cae al vacío vuelve a su último checkpoint**, nunca al que perseguía. Solo si el tramo se le atraganta dos veces (o se queda atascado sin caerse) recibe un empujón de seguridad, para que la carrera no se quede colgada. **Los obstáculos les afectan igual**: el túnel de viento los arrastra de lado, el cañón dispara en el momento en que pisan el gatillo y la tabla volcada del balancín los desliza como al jugador.
 
 ### Contenido y obstáculos

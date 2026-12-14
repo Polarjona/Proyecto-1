@@ -5,9 +5,10 @@ extends SceneTree
 ## parrilla, los muñecos remotos, las clasificaciones y el campeón.
 ##
 ## Cubre además los dos cortes de una carrera real:
-##  - En la ronda 5 (Lava Vortex) el invitado cae en la lava después de que el
-##    anfitrión cruce meta. La caída es el último resultado que falta y el
-##    anfitrión publica en el acto, sin agotar el tiempo límite.
+##  - En la ronda 5 (Lava Vortex) hay una sola plaza: en cuanto el anfitrión
+##    cruza meta, la ronda queda decidida y el anfitrión publica en el acto,
+##    sin esperar al invitado ni al tiempo límite. El invitado que no llegó
+##    aparece sin meta y eliminado.
 ##  - En una segunda partida el invitado sale a mitad de ronda, también después
 ##    de que el anfitrión cruce meta: la salida es lo último que falta y el
 ##    anfitrión publica en el acto, con el que se fue marcado sin meta.
@@ -101,29 +102,12 @@ func _run() -> void:
 		if not running:
 			_finish()
 			return
-		var lava_round := round_number == 5
+		# La final tiene una sola plaza: en cuanto el anfitrión cruza la meta la
+		# ronda está decidida y el invitado queda eliminado sin caer en la lava.
+		# En las demás rondas clasifican los dos y corren hasta la meta.
+		var final_round := round_number == 5
 		var finish_ms := 0
-		if lava_round and _role == "client":
-			# El invitado se mete de verdad en el área de la lava: el propio
-			# LavaRise detecta el cuerpo y llama a fail_race("lava"). El
-			# anfitrión ya ha cruzado meta y la caída es lo último que falta.
-			await create_timer(0.9, true).timeout
-			var lava := get_first_node_in_group("lava_sea") as Node3D
-			var player := get_first_node_in_group("player") as Node3D
-			_check(lava != null and player != null, "Ronda 5: hay lava y corredor")
-			if lava != null and player != null:
-				var surface := float(lava.call("current_surface"))
-				player.global_position = Vector3(
-					lava.global_position.x, surface - 1.5, lava.global_position.z
-				)
-				var fell := false
-				for _i in 240:
-					if bool(manager.get("is_finished")):
-						fell = true
-						break
-					await physics_frame
-				_check(fell, "Ronda 5: el invitado cae de verdad en la lava")
-		else:
+		if not (final_round and _role == "client"):
 			await create_timer(0.4, true).timeout
 			if _role == "host":
 				finish_ms = Time.get_ticks_msec()
@@ -149,19 +133,24 @@ func _run() -> void:
 			else:
 				finished += 1
 		var my_row := _row_for(rows, local_player_id)
-		if lava_round:
+		if final_round:
 			_check(
 				finished == 1 and dnf == 1,
-				"Ronda 5: uno cruza la meta y el otro cae en la lava"
+				"Ronda 5: uno cruza la meta y el otro queda sin meta"
 			)
 			_check(
 				bool(my_row.get("dnf", false)) == (_role == "client"),
-				"Ronda 5: la tabla marca bien al que cae sin meta"
+				"Ronda 5: la tabla marca bien al que no llega"
+			)
+			_check(
+				bool(my_row.get("eliminated", false)) == (_role == "client"),
+				"Ronda 5: el que no llega queda eliminado"
 			)
 			if _role == "client":
-				_check(int(my_row.get("points", -1)) == 0, "Ronda 5: el que cae no suma puntos")
+				_check(int(my_row.get("points", -1)) == 0, "Ronda 5: el eliminado no suma puntos")
 			else:
 				_check(not bool(my_row.get("dnf", true)), "Ronda 5: el anfitrión cruza la meta")
+				_check(bool(my_row.get("qualified", false)), "Ronda 5: el anfitrión clasifica")
 				_check(latency < PUBLISH_LIMIT_MS, _publish_label("Ronda 5", latency))
 		else:
 			_check(finished == 2, "Ronda %d: los dos cruzan la meta" % round_number)
@@ -169,13 +158,23 @@ func _run() -> void:
 				not bool(my_row.get("dnf", true)),
 				"Ronda %d: el jugador local figura con meta" % round_number
 			)
+			_check(
+				bool(my_row.get("qualified", true)),
+				"Ronda %d: el jugador local clasifica" % round_number
+			)
 		if _role == "host" and round_number < 5:
+			_check(
+				int(_lan.get("_auto_next_ms")) > 0,
+				"Ronda %d: el pase automático a la ronda siguiente está armado" % round_number
+			)
 			await create_timer(0.25, true).timeout
 			_lan.request_next_round()
 
 	_check(int(final_results.get("champion", 0)) > 0, "La final corona a un campeón")
 	if _role == "host":
-		await create_timer(0.25, true).timeout
+		# Margen para que el invitado lea el panel de la final antes de que el
+		# anfitrión cierre el torneo.
+		await create_timer(1.5, true).timeout
 		_lan.request_next_round()
 	var returned := false
 	for _i in 1200:

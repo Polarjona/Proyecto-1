@@ -18,6 +18,13 @@ const LOBBY_MODEL_SCALE := 1.64
 ## no sombrear su propia cara, así que una mancha suave lo asienta en la peana.
 const CONTACT_SHADOW_SHADER := preload("res://shaders/contact_shadow.gdshader")
 
+## Segundos que se espera antes de avisar que la búsqueda de salas no ve nada.
+const LAN_SEARCH_HINT_MS := 6000
+
+const NO_ROOMS_HINT := "No hay salas. Escribe la IP del anfitrión."
+
+const NO_BEACON_HINT := "No llega ningún aviso: revisa el firewall."
+
 ## Botones, avatares y etiquetas del roster, en el mismo orden que el catálogo.
 var character_buttons: Array[Button] = []
 
@@ -34,6 +41,12 @@ var _pending_id: String = ""
 
 ## Último idioma aplicado: los textos dinámicos solo se regeneran al cambiarlo.
 var _locale: String = ""
+
+## Momento en que arrancó la búsqueda de salas. 0 = no hay búsqueda en curso.
+var _lan_search_ms: int = 0
+
+## Texto exacto del aviso de búsqueda vacía, para poder quitarlo luego.
+var _lan_hint: String = ""
 
 var _preview_model: Node3D
 
@@ -215,6 +228,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_lan_search()
 	if _lobby_model != null and is_instance_valid(_lobby_model):
 		_lobby_model.rotate_y(delta * 0.42)
 	if _preview_model != null and is_instance_valid(_preview_model):
@@ -655,6 +669,7 @@ func _close_panels() -> void:
 	character_panel.hide()
 	lan_panel.hide()
 	LanSession.scan_hosts(false)
+	_lan_search_ms = 0
 	scrim.hide()
 	_set_lobby_chrome_visible(true)
 	classic_card.grab_focus()
@@ -855,6 +870,7 @@ func _open_lan_panel() -> void:
 	_refresh_lan()
 	if not LanSession.is_online():
 		LanSession.scan_hosts(true)
+		_lan_search_ms = Time.get_ticks_msec()
 	lan_name_edit.grab_focus()
 
 
@@ -1032,7 +1048,27 @@ func _on_lan_refresh_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
 	LanSession.scan_hosts(false)
 	LanSession.scan_hosts(true)
+	_lan_search_ms = Time.get_ticks_msec()
 	_on_lan_status(tr("Buscando salas…"), false)
+
+
+## Si la lista sigue vacía unos segundos, el panel lo dice: casi siempre es el
+## firewall y la IP escrita a mano lo salta.
+func _tick_lan_search() -> void:
+	if _lan_search_ms <= 0:
+		return
+	if Time.get_ticks_msec() - _lan_search_ms < LAN_SEARCH_HINT_MS:
+		return
+	_lan_search_ms = 0
+	if not lan_panel.visible or LanSession.is_online():
+		return
+	if not LanSession.discovered_hosts().is_empty():
+		return
+	var hint := tr(NO_ROOMS_HINT)
+	if LanSession.beacons_received == 0:
+		hint = "%s\n%s" % [tr(NO_BEACON_HINT), hint]
+	_lan_hint = hint
+	_on_lan_status(hint, false)
 
 
 func _on_lan_leave_pressed() -> void:
@@ -1066,8 +1102,11 @@ func _on_lan_hosts_changed(hosts: Array) -> void:
 	_lan_host_entries = hosts
 	lan_hosts_list.clear()
 	_lan_selected_host = {}
-	if not hosts.is_empty() and _lan_status_override == tr("Buscando salas…"):
-		_lan_status_override = ""
+	if not hosts.is_empty():
+		_lan_search_ms = 0
+		if _lan_status_override == tr("Buscando salas…") or _lan_status_override == _lan_hint:
+			_lan_status_override = ""
+		_lan_hint = ""
 	if hosts.is_empty():
 		lan_hosts_list.add_item(tr("Buscando salas…"))
 		lan_hosts_list.set_item_disabled(0, true)
