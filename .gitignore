@@ -1,13 +1,9 @@
 .godot/
 
-proyecto/exports/
-
-*.exe
 *.pck
 *.zip
 *.apk
 *.aab
-*.x86_64
 *.dmg
 
 .freebuff/
@@ -23,6 +19,8 @@ profile.json
 *.log
 *.tmp
 *.bak
+tmp_*.png
+proyecto/tools/test-logs/
 
 .obsidian/
 

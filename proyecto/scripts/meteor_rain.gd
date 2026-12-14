@@ -8,8 +8,11 @@ extends Node3D
 const METEOR_SCRIPT := preload("res://scripts/meteor.gd")
 
 @export var interval: float = 4.2
+
 @export var warn_time: float = 1.5
+
 @export var fall_height: float = 18.0
+
 @export var spread: float = 3.6
 
 var _timer: float = 5.0
@@ -31,13 +34,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _spawn_marker() -> void:
-	var player := get_tree().get_first_node_in_group("player") as Node3D
-	if player == null:
+	var racer := _pick_target()
+	if racer == null:
 		return
-	# Sondea justo debajo del jugador, no desde muy arriba: en la espiral el
+	# Sondea justo debajo del corredor, no desde muy arriba: en la espiral el
 	# primer suelo que aparece 50 m más arriba es otra vuelta de la rampa.
-	var target := player.global_position + Vector3(
-		randf_range(-spread, spread), 0.0, randf_range(-spread, spread))
+	var target := (
+		racer.global_position
+		+ Vector3(randf_range(-spread, spread), 0.0, randf_range(-spread, spread))
+	)
 	var space := get_world_3d().direct_space_state
 	if space == null:
 		return
@@ -47,6 +52,24 @@ func _spawn_marker() -> void:
 	if hit.is_empty():
 		return
 	_telegraph(hit["position"])
+
+
+## La lluvia cae sobre el jugador y, de vez en cuando, sobre un bot vivo: así
+## los meteoros también los golpean a ellos en vez de caer siempre delante del
+## jugador.
+func _pick_target() -> Node3D:
+	if randf() < 0.65:
+		return get_tree().get_first_node_in_group("player") as Node3D
+	var alive: Array[Node3D] = []
+	for bot in get_tree().get_nodes_in_group("bots"):
+		if not (bot is Node3D):
+			continue
+		if bot.has_method("is_dead") and bool(bot.call("is_dead")):
+			continue
+		alive.append(bot as Node3D)
+	if alive.is_empty():
+		return get_tree().get_first_node_in_group("player") as Node3D
+	return alive[randi() % alive.size()]
 
 
 func _telegraph(impact: Vector3) -> void:

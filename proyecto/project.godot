@@ -12,17 +12,23 @@ config_version=5
 
 config/name="Tumble Rush"
 config/description="Carrera caótica de obstáculos: corre, cae y vuelve a levantarte"
+config/version="1.0.0"
 run/main_scene="res://scenes/menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.0235, 0.0941, 0.2314, 1)
+boot_splash/stretch_mode=0
+boot_splash/image="res://icon.png"
 config/icon="res://icon.svg"
 
 [autoload]
 
 SaveManager="*res://scripts/save_manager.gd"
 GameSession="*res://scripts/game_session.gd"
+LanSession="*res://scripts/lan_session.gd"
 GameFeel="*res://scripts/game_feel.gd"
 AudioManager="*res://scripts/audio_manager.gd"
 TransitionManager="*res://scripts/transition_manager.gd"
+UITheme="*res://scripts/ui_theme.gd"
 
 [display]
 

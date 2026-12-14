@@ -1,0 +1,62 @@
+{
+	"caballero": {
+		"model": "res://assets/characters/ultimate/knight_golden_male.glb",
+		"model_md5": "789eee5ee70765eb2d056eb2047c5333",
+		"portrait_md5": "357b70559794574e233d74c9ca491f69",
+		"variant": 0
+	},
+	"chef": {
+		"model": "res://assets/characters/ultimate/chef_female.glb",
+		"model_md5": "878b0cf3f8450e149990a689a5e006eb",
+		"portrait_md5": "39392114c953bcaff074d10fe08bc28a",
+		"variant": 1
+	},
+	"cowboy": {
+		"model": "res://assets/characters/ultimate/cowboy_male.glb",
+		"model_md5": "458694625d5f5a66b3926de1db15a39b",
+		"portrait_md5": "ae49fb9e2f55d3723433f7254bb2475e",
+		"variant": 0
+	},
+	"ejecutivo": {
+		"model": "res://assets/characters/ultimate/suit_male.glb",
+		"model_md5": "9534cee661f0f59d5b0eab7c70bef907",
+		"portrait_md5": "3f656a51a46894d21bc9182a34a04f84",
+		"variant": 0
+	},
+	"kimono": {
+		"model": "res://assets/characters/ultimate/kimono_female.glb",
+		"model_md5": "0aa49f582fe40e3ed4851cefd98e5336",
+		"portrait_md5": "be96c831a8848c22ddb6dcda3292de52",
+		"variant": 1
+	},
+	"ninja": {
+		"model": "res://assets/characters/ultimate/ninja_male.glb",
+		"model_md5": "b30bdab4c71d2dcde7f24ece5cfd1527",
+		"portrait_md5": "274bfb1df9fa67c73bd6d5bf9aeac917",
+		"variant": 0
+	},
+	"pirate": {
+		"model": "res://assets/characters/ultimate/pirate_female.glb",
+		"model_md5": "f8a98780fdcdafc25b88c61141b7fa6b",
+		"portrait_md5": "38989091e580a91f17e0aa0cd2460034",
+		"variant": 1
+	},
+	"soldado": {
+		"model": "res://assets/characters/ultimate/soldier_male.glb",
+		"model_md5": "2d2b50ab5abdeaa149407d6e3d915e78",
+		"portrait_md5": "6a2dd48451532dc08ec32625bede60d8",
+		"variant": 0
+	},
+	"vikingo": {
+		"model": "res://assets/characters/ultimate/viking_male.glb",
+		"model_md5": "9109504c84923caaefd69c6e757d0b15",
+		"portrait_md5": "0a6304eb4a951a12ae99544a5f69d98f",
+		"variant": 0
+	},
+	"worker": {
+		"model": "res://assets/characters/ultimate/worker_male.glb",
+		"model_md5": "06c78fbc5314e20733c9235b1074404a",
+		"portrait_md5": "4cf1d80ca05f121fe28929ab24ce8802",
+		"variant": 0
+	}
+}

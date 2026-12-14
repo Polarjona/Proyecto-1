@@ -4,18 +4,27 @@ extends Node
 ## Usa el reloj real (Time.get_ticks_msec) para no depender de time_scale.
 
 var shake_strength: float = 0.0
+
 var flash_amount: float = 0.0
+
 var flash_color: Color = Color.WHITE
 
 var _hitstop_until_ms: int = 0
+
 var _slowmo_until_ms: int = 0
+
 var _slowmo_scale: float = 1.0
+
 var _last_ms: int = 0
+
+## RNG propio: la sacudida no debe alterar la secuencia aleatoria de los bots.
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = -100
+	_rng.randomize()
 	_last_ms = Time.get_ticks_msec()
 
 
@@ -60,7 +69,7 @@ func camera_offset() -> Vector2:
 	var strength := shake_strength * float(SaveManager.get_setting("shake", 1.0))
 	if strength <= 0.001:
 		return Vector2.ZERO
-	return Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength * 0.012
+	return Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * strength * 0.012
 
 
 func reset() -> void:
