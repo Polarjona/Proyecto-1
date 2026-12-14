@@ -42,11 +42,21 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	var area := get_node_or_null("SlowArea") as Area3D
+	if area != null:
+		# Se leen los solapamientos cada frame: si un bot reaparece o entra
+		# empujado encima de la placa, `body_entered` puede no llegar.
+		for body in area.get_overlapping_bodies():
+			if not (body.is_in_group("player") or body.is_in_group("bot")):
+				continue
+			if body.has_method("slow"):
+				body.call("slow", maxf(refresh, 0.2), factor)
+		return
 	for body in _bodies:
 		if not is_instance_valid(body):
 			continue
 		if body.has_method("slow"):
-			body.call("slow", refresh, factor)
+			body.call("slow", maxf(refresh, 0.2), factor)
 
 
 func _on_body_entered(body: Node3D) -> void:

@@ -212,6 +212,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _burn(body: Node3D) -> void:
+	# Al bot le cuesta el tramo igual que al jugador: vuelve a su checkpoint.
+	if body.is_in_group("bot"):
+		_cooldown = 1.5
+		if body.has_method("burn"):
+			body.call("burn")
+		return
 	if not body.is_in_group("player"):
 		return
 	_cooldown = 1.5

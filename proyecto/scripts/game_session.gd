@@ -153,6 +153,18 @@ func set_classic_level(index: int) -> void:
 	SaveManager.set_setting("classic_level", classic_level)
 
 
+## Ronda del torneo LAN: todos los jugadores de la sala corren las cinco
+## rondas y suman puntos. No hay bots que rellenen la parrilla.
+func start_lan(round_value: int = 1) -> void:
+	mode = "lan"
+	round = clampi(round_value, 1, TOTAL_ROUNDS)
+	player_active = true
+	bot_count = 0
+	qualifiers = 0
+	level_path = level_paths[clampi(round - 1, 0, level_paths.size() - 1)]
+	mode_changed.emit(mode)
+
+
 func start_bots(tournament: bool = false) -> void:
 	mode = "tournament" if tournament else "bots"
 	round = 1
@@ -177,6 +189,10 @@ func start_tournament_at(round_index: int) -> void:
 
 func is_bot_race() -> bool:
 	return mode == "bots" or mode == "tournament"
+
+
+func is_lan() -> bool:
+	return mode == "lan"
 
 
 func is_tournament() -> bool:

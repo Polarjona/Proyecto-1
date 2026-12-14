@@ -23,6 +23,8 @@ var _hitbox_ghost: MeshInstance3D
 
 func _setup(box: Vector3, push: float = 6.0, stun_time: float = 0.0,
 		offset: Vector3 = Vector3.ZERO, ghost: bool = true) -> void:
+	# Grupo común: los bots leen estos nodos para esquivarlos.
+	add_to_group("ocean_hazards")
 	push_force = push
 	stun_seconds = stun_time
 	collision_layer = 0
@@ -71,7 +73,8 @@ func _setup_cylinder(radius: float, height_value: float, push: float = 6.0,
 	_add_hitbox_cylinder(radius, height_value, offset)
 
 func _on_enter(body: Node3D) -> void:
-	if not body.is_in_group("player"):
+	# Los obstáculos marinos golpean igual al jugador y a los bots.
+	if not (body.is_in_group("player") or body.is_in_group("bot")):
 		return
 	if not _bodies.has(body):
 		_bodies.append(body)
@@ -108,12 +111,20 @@ func _touch(body: Node3D) -> void:
 
 ## Un obstáculo letal devuelve al corredor al checkpoint anterior.
 func _kill(body: Node3D) -> void:
-	var manager := get_tree().get_first_node_in_group("race_manager")
-	if manager == null or not manager.has_method("respawn_player"):
-		return
 	AudioManager.play_sfx("fall")
 	if body.has_method("stun"):
 		body.stun(0.2)
+	# El bot tiene su propio rescate: devolverlo a su último punto de ruta y
+	# contarlo como caída, sin tocar al jugador.
+	if body.is_in_group("bot"):
+		if body.has_method("avoid_point"):
+			body.call("avoid_point", global_position)
+		if body.has_method("burn"):
+			body.call("burn")
+		return
+	var manager := get_tree().get_first_node_in_group("race_manager")
+	if manager == null or not manager.has_method("respawn_player"):
+		return
 	manager.respawn_player()
 
 func _push_body(body: Node3D, vector: Vector3) -> void:

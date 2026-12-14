@@ -118,6 +118,13 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 20
 
+[node name="LanButton" type="Button" parent="TopBar/HBox/NavRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"NavButton"
+focus_mode = 2
+text = "LAN"
+
 [node name="CharacterButton" type="Button" parent="TopBar/HBox/NavRow"]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -821,5 +828,158 @@ custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_type_variation = &"GhostButton"
 text = "VOLVER"
+
+[node name="LanPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -490.0
+offset_top = -310.0
+offset_right = 490.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="LanPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="LanPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PanelTitle" type="Label" parent="LanPanel/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "MULTIJUGADOR LAN"
+vertical_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="LanPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="LanPanel/VBox/Header"]
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 14
+text = "VOLVER"
+
+[node name="HSeparator" type="HSeparator" parent="LanPanel/VBox"]
+layout_mode = 2
+
+[node name="Body" type="HBoxContainer" parent="LanPanel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+
+[node name="Left" type="VBoxContainer" parent="LanPanel/VBox/Body"]
+custom_minimum_size = Vector2(430, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="LanPanel/VBox/Body/Left"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "TU NOMBRE"
+
+[node name="NameEdit" type="LineEdit" parent="LanPanel/VBox/Body/Left"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+placeholder_text = "Tu nombre"
+max_length = 16
+
+[node name="HostButton" type="Button" parent="LanPanel/VBox/Body/Left"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "CREAR SALA"
+
+[node name="HSeparator2" type="HSeparator" parent="LanPanel/VBox/Body/Left"]
+layout_mode = 2
+
+[node name="JoinLabel" type="Label" parent="LanPanel/VBox/Body/Left"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "UNIRSE A UNA SALA"
+
+[node name="IpRow" type="HBoxContainer" parent="LanPanel/VBox/Body/Left"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="IpEdit" type="LineEdit" parent="LanPanel/VBox/Body/Left/IpRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "IP del anfitrión"
+
+[node name="RefreshButton" type="Button" parent="LanPanel/VBox/Body/Left/IpRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+text = "BUSCAR"
+
+[node name="HostsList" type="ItemList" parent="LanPanel/VBox/Body/Left"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="JoinSpacer" type="Control" parent="LanPanel/VBox/Body/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="JoinButton" type="Button" parent="LanPanel/VBox/Body/Left"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_type_variation = &"InfoButton"
+text = "UNIRSE"
+
+[node name="Right" type="VBoxContainer" parent="LanPanel/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PlayersLabel" type="Label" parent="LanPanel/VBox/Body/Right"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "JUGADORES"
+
+[node name="RosterScroll" type="ScrollContainer" parent="LanPanel/VBox/Body/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Roster" type="VBoxContainer" parent="LanPanel/VBox/Body/Right/RosterScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Hint" type="Label" parent="LanPanel/VBox/Body/Right"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 14
+text = "Todos corren las 5 rondas. Gana el que más puntos suma."
+autowrap_mode = 2
+
+[node name="StartButton" type="Button" parent="LanPanel/VBox/Body/Right"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "INICIAR TORNEO"
+
+[node name="LeaveButton" type="Button" parent="LanPanel/VBox/Body/Right"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+text = "SALIR DE LA SALA"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]

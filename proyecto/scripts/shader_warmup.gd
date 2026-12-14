@@ -60,5 +60,11 @@ func _warm_up() -> void:
 		stage.add_child(packed.instantiate())
 
 	for i in FRAMES:
+		# El menú puede cambiar de escena mientras se templan los shaders (por
+		# ejemplo, al salir de una sala LAN). Sin este corte, el nodo sigue
+		# esperando frames de un árbol que ya no existe.
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
-	queue_free()
+	if is_inside_tree():
+		queue_free()

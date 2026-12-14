@@ -55,6 +55,16 @@ var _route_group: ButtonGroup
 ## Botones de prueba: entran directo a una ronda del torneo en su circuito.
 var round_test_buttons: Array[Button] = []
 
+## Texto del estado de la sala LAN y si es un aviso de error. Los avisos que
+## llegan por red mandan sobre el estado calculado hasta la siguiente acción.
+var _lan_status_override: String = ""
+
+var _lan_status_error: bool = false
+
+var _lan_host_entries: Array = []
+
+var _lan_selected_host: Dictionary = {}
+
 @onready var classic_card: Button = $ModeCards/ClassicCard
 
 @onready var tournament_card: Button = $ModeCards/TournamentCard
@@ -62,6 +72,32 @@ var round_test_buttons: Array[Button] = []
 @onready var mode_cards: VBoxContainer = $ModeCards
 
 @onready var quit_button: Button = $TopBar/HBox/QuitButton
+
+@onready var lan_button: Button = $TopBar/HBox/NavRow/LanButton
+
+@onready var lan_panel: Control = $LanPanel
+
+@onready var lan_status_label: Label = $LanPanel/VBox/Header/StatusLabel
+
+@onready var lan_back_button: Button = $LanPanel/VBox/Header/BackButton
+
+@onready var lan_name_edit: LineEdit = $LanPanel/VBox/Body/Left/NameEdit
+
+@onready var lan_host_button: Button = $LanPanel/VBox/Body/Left/HostButton
+
+@onready var lan_ip_edit: LineEdit = $LanPanel/VBox/Body/Left/IpRow/IpEdit
+
+@onready var lan_refresh_button: Button = $LanPanel/VBox/Body/Left/IpRow/RefreshButton
+
+@onready var lan_hosts_list: ItemList = $LanPanel/VBox/Body/Left/HostsList
+
+@onready var lan_join_button: Button = $LanPanel/VBox/Body/Left/JoinButton
+
+@onready var lan_roster: VBoxContainer = $LanPanel/VBox/Body/Right/RosterScroll/Roster
+
+@onready var lan_start_button: Button = $LanPanel/VBox/Body/Right/StartButton
+
+@onready var lan_leave_button: Button = $LanPanel/VBox/Body/Right/LeaveButton
 
 @onready var scrim: ColorRect = $Scrim
 
@@ -149,6 +185,12 @@ func _ready() -> void:
 	_build_round_tests()
 	_connect_buttons()
 	_connect_character_buttons()
+	_style_lan_list()
+	_style_lan_edits()
+	LanSession.lobby_updated.connect(_refresh_lan)
+	LanSession.status_message.connect(_on_lan_status)
+	LanSession.hosts_found.connect(_on_lan_hosts_changed)
+	LanSession.session_ended.connect(_on_lan_session_ended)
 	controls_panel.hide()
 	credits_panel.hide()
 	character_panel.hide()
@@ -166,6 +208,10 @@ func _ready() -> void:
 	# Los textos dinámicos (récord, precios, objetivo) se generan con `tr()`:
 	# al cambiar de idioma en Ajustes hay que volver a generarlos.
 	SaveManager.settings_changed.connect(_on_settings_changed)
+	# Al volver de una partida LAN la conexión sigue viva: se abre el lobby de
+	# red directamente en lugar de obligar a pulsar LAN otra vez.
+	if LanSession.is_online():
+		_open_lan_panel()
 
 
 func _process(delta: float) -> void:
@@ -178,7 +224,12 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause"):
 		return
-	if controls_panel.visible or credits_panel.visible or character_panel.visible:
+	if (
+		controls_panel.visible
+		or credits_panel.visible
+		or character_panel.visible
+		or lan_panel.visible
+	):
 		get_viewport().set_input_as_handled()
 		_close_panels()
 
@@ -186,6 +237,16 @@ func _input(event: InputEvent) -> void:
 func _connect_buttons() -> void:
 	classic_card.pressed.connect(_on_classic_pressed)
 	tournament_card.pressed.connect(_on_tournament_pressed)
+	lan_button.pressed.connect(_on_lan_pressed)
+	lan_back_button.pressed.connect(_close_panels)
+	lan_host_button.pressed.connect(_on_lan_host_pressed)
+	lan_join_button.pressed.connect(_on_lan_join_pressed)
+	lan_refresh_button.pressed.connect(_on_lan_refresh_pressed)
+	lan_leave_button.pressed.connect(_on_lan_leave_pressed)
+	lan_start_button.pressed.connect(_on_lan_start_pressed)
+	lan_name_edit.text_submitted.connect(_on_lan_name_submitted)
+	lan_name_edit.focus_exited.connect(_on_lan_name_committed)
+	lan_hosts_list.item_selected.connect(_on_lan_host_selected)
 	character_button.pressed.connect(_on_character_pressed)
 	player_badge_change.pressed.connect(_on_character_pressed)
 	coins_badge.pressed.connect(_on_character_pressed)
@@ -416,12 +477,16 @@ func _build_route() -> void:
 
 func _on_classic_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
+	if LanSession.is_online():
+		LanSession.leave()
 	GameSession.start_classic()
 	TransitionManager.change_scene(GameSession.level_path)
 
 
 func _on_tournament_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
+	if LanSession.is_online():
+		LanSession.leave()
 	GameSession.start_bots(true)
 	TransitionManager.change_scene(GameSession.level_path)
 
@@ -588,6 +653,8 @@ func _close_panels() -> void:
 	controls_panel.hide()
 	credits_panel.hide()
 	character_panel.hide()
+	lan_panel.hide()
+	LanSession.scan_hosts(false)
 	scrim.hide()
 	_set_lobby_chrome_visible(true)
 	classic_card.grab_focus()
@@ -608,6 +675,8 @@ func _on_character_selected(id: String) -> void:
 	_pending_id = id
 	if SaveManager.is_character_unlocked(id):
 		SaveManager.set_character(id)
+		if LanSession.is_online() and not LanSession.is_in_match():
+			LanSession.set_local_character(id)
 	_refresh_character_panel()
 	_refresh_profile()
 	_refresh_lobby()
@@ -622,6 +691,8 @@ func _on_buy_pressed() -> void:
 			AudioManager.play_sfx("ui", 0.05)
 	elif SaveManager.buy_character(id):
 		SaveManager.set_character(id)
+		if LanSession.is_online() and not LanSession.is_in_match():
+			LanSession.set_local_character(id)
 		AudioManager.play_sfx("checkpoint", 0.2)
 	else:
 		AudioManager.play_sfx("ui", 0.05)
@@ -762,3 +833,269 @@ func _refresh_profile() -> void:
 ## visible; los precios y las recompensas usan la misma plantilla cuando toca.
 func _coins_text(amount: int) -> String:
 	return tr("%d moneda") % amount if amount == 1 else tr("%d monedas") % amount
+
+
+# --- LAN --------------------------------------------------------------------
+
+
+func _on_lan_pressed() -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	_open_lan_panel()
+
+
+func _open_lan_panel() -> void:
+	controls_panel.hide()
+	credits_panel.hide()
+	character_panel.hide()
+	_set_lobby_chrome_visible(false)
+	scrim.show()
+	lan_panel.show()
+	_lan_status_override = ""
+	_lan_status_error = false
+	_refresh_lan()
+	if not LanSession.is_online():
+		LanSession.scan_hosts(true)
+	lan_name_edit.grab_focus()
+
+
+## Pinta el estado de la sala y sus jugadores. Se llama al abrir el panel y
+## cada vez que el anfitrión manda una lista nueva.
+func _refresh_lan() -> void:
+	lan_button.text = ("LAN (%d)" % LanSession.players.size()) if LanSession.is_online() else "LAN"
+	if not lan_panel.visible:
+		return
+	var online := LanSession.is_online()
+	var hosting := LanSession.is_host
+	var local_id := LanSession.local_id()
+	for child in lan_roster.get_children():
+		lan_roster.remove_child(child)
+		child.queue_free()
+	for entry: Dictionary in LanSession.players:
+		var id := int(entry.get("id", 0))
+		var is_host_row := bool(entry.get("host", false))
+		var chip := PanelContainer.new()
+		chip.custom_minimum_size = Vector2(0.0, 42.0)
+		var style := StyleBoxFlat.new()
+		style.bg_color = UITheme.YELLOW if is_host_row else UITheme.LILAC
+		style.corner_radius_top_left = 10
+		style.corner_radius_top_right = 10
+		style.corner_radius_bottom_right = 10
+		style.corner_radius_bottom_left = 10
+		style.content_margin_left = 12.0
+		style.content_margin_right = 12.0
+		style.content_margin_top = 6.0
+		style.content_margin_bottom = 6.0
+		chip.add_theme_stylebox_override("panel", style)
+		var label := Label.new()
+		var prefix := "★ " if is_host_row else "• "
+		if id == local_id:
+			prefix += "▶ "
+		label.text = "%s%s · %s" % [
+			prefix,
+			String(entry.get("name", "?")),
+			CharacterCatalog.display_name(String(entry.get("character", ""))),
+		]
+		label.add_theme_color_override("font_color", UITheme.INK)
+		label.add_theme_font_size_override("font_size", 17)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		chip.add_child(label)
+		lan_roster.add_child(chip)
+	if LanSession.players.is_empty():
+		var empty := Label.new()
+		empty.text = tr("Nadie conectado todavía")
+		empty.add_theme_color_override("font_color", Color(UITheme.CREAM, 0.65))
+		empty.add_theme_font_size_override("font_size", 16)
+		lan_roster.add_child(empty)
+
+	if not lan_name_edit.has_focus():
+		lan_name_edit.text = LanSession.local_name()
+	lan_name_edit.editable = not LanSession.is_in_match()
+	lan_host_button.disabled = online
+	lan_join_button.disabled = online
+	lan_refresh_button.disabled = online
+	lan_ip_edit.editable = not online
+	lan_hosts_list.visible = not online
+	lan_start_button.visible = hosting
+	lan_start_button.disabled = LanSession.is_in_match()
+	lan_leave_button.visible = online
+	var status := _lan_status_override
+	if status.is_empty():
+		if hosting:
+			status = tr("Sala creada · Tu IP: %s") % LanSession.local_ip()
+		elif online:
+			status = tr("Conectado a la sala de %s") % LanSession.host_name()
+		else:
+			status = tr("Crea una sala o únete a una de la red.")
+	lan_status_label.text = status
+	lan_status_label.add_theme_color_override(
+		"font_color", Color(1.0, 0.52, 0.45) if _lan_status_error else Color(1, 1, 1, 0.7)
+	)
+
+
+## Los campos de texto comparten la pastilla clara del resto de controles; sin
+## esto el LineEdit se queda con el gris del tema base.
+func _style_lan_edits() -> void:
+	for edit: LineEdit in [lan_name_edit, lan_ip_edit]:
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = UITheme.LILAC
+		normal.border_width_left = 2
+		normal.border_width_top = 2
+		normal.border_width_right = 2
+		normal.border_width_bottom = 2
+		normal.border_color = Color(UITheme.PLUM, 0.35)
+		normal.corner_radius_top_left = 10
+		normal.corner_radius_top_right = 10
+		normal.corner_radius_bottom_right = 10
+		normal.corner_radius_bottom_left = 10
+		normal.content_margin_left = 12.0
+		normal.content_margin_right = 12.0
+		normal.content_margin_top = 6.0
+		normal.content_margin_bottom = 6.0
+		var focused := normal.duplicate() as StyleBoxFlat
+		focused.border_color = UITheme.YELLOW
+		edit.add_theme_stylebox_override("normal", normal)
+		edit.add_theme_stylebox_override("focus", focused)
+		edit.add_theme_color_override("font_color", UITheme.INK)
+		edit.add_theme_color_override("font_placeholder_color", Color(UITheme.INK, 0.55))
+		edit.add_theme_color_override("caret_color", UITheme.INK)
+		edit.add_theme_font_override("font", UITheme.DISPLAY)
+
+
+## La lista de salas usa el fondo claro del resto de pastillas: el ItemList
+## por defecto es gris y rompe la paleta del menú.
+func _style_lan_list() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UITheme.LILAC
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_right = 12
+	style.corner_radius_bottom_left = 12
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	lan_hosts_list.add_theme_stylebox_override("panel", style)
+	lan_hosts_list.add_theme_color_override("font_color", UITheme.INK)
+	lan_hosts_list.add_theme_color_override("font_selected_color", UITheme.INK)
+	lan_hosts_list.add_theme_color_override("guide_color", Color(UITheme.PLUM, 0.2))
+	lan_hosts_list.add_theme_font_size_override("font_size", 15)
+
+
+func _on_lan_status(text: String, error: bool) -> void:
+	_lan_status_override = text
+	_lan_status_error = error
+	if lan_panel.visible:
+		_refresh_lan()
+
+
+func _on_lan_session_ended(reason: String) -> void:
+	_lan_status_override = reason
+	_lan_status_error = true
+	if lan_panel.visible:
+		_refresh_lan()
+
+
+func _on_lan_host_pressed() -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	LanSession.scan_hosts(false)
+	var error := LanSession.host_game(lan_name_edit.text)
+	if not error.is_empty():
+		_on_lan_status(error, true)
+		LanSession.scan_hosts(true)
+	else:
+		_lan_status_override = ""
+		_lan_status_error = false
+	_refresh_lan()
+
+
+func _on_lan_join_pressed() -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	var host := _lan_selected_host
+	var address := lan_ip_edit.text.strip_edges()
+	if address.is_empty() and not host.is_empty():
+		address = String(host.get("address", ""))
+	var port := LanSession.default_port()
+	if not host.is_empty() and address == String(host.get("address", "")):
+		port = int(host.get("port", port))
+	if address.is_empty():
+		_on_lan_status(tr("Escribe la IP del anfitrión o elige una sala"), true)
+		return
+	_lan_status_override = tr("Conectando…")
+	_lan_status_error = false
+	_refresh_lan()
+	var error := LanSession.join_game(address, lan_name_edit.text, port)
+	if not error.is_empty():
+		_on_lan_status(error, true)
+
+
+func _on_lan_refresh_pressed() -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	LanSession.scan_hosts(false)
+	LanSession.scan_hosts(true)
+	_on_lan_status(tr("Buscando salas…"), false)
+
+
+func _on_lan_leave_pressed() -> void:
+	AudioManager.play_sfx("ui", 0.05)
+	await LanSession.leave()
+	_lan_status_override = tr("Has salido de la sala")
+	_lan_status_error = false
+	LanSession.scan_hosts(true)
+	_refresh_lan()
+
+
+func _on_lan_start_pressed() -> void:
+	if not LanSession.is_host or LanSession.is_in_match():
+		return
+	AudioManager.play_sfx("checkpoint", 0.15)
+	_lan_status_override = ""
+	_lan_status_error = false
+	LanSession.start_match()
+
+
+func _on_lan_name_submitted(_text: String) -> void:
+	_on_lan_name_committed()
+
+
+func _on_lan_name_committed() -> void:
+	LanSession.set_local_name(lan_name_edit.text)
+	_refresh_lan()
+
+
+func _on_lan_hosts_changed(hosts: Array) -> void:
+	_lan_host_entries = hosts
+	lan_hosts_list.clear()
+	_lan_selected_host = {}
+	if not hosts.is_empty() and _lan_status_override == tr("Buscando salas…"):
+		_lan_status_override = ""
+	if hosts.is_empty():
+		lan_hosts_list.add_item(tr("Buscando salas…"))
+		lan_hosts_list.set_item_disabled(0, true)
+		return
+	for i in hosts.size():
+		var host: Dictionary = hosts[i]
+		lan_hosts_list.add_item(
+			tr("Sala: %s · %d/%d")
+			% [
+				String(host.get("name", "?")),
+				int(host.get("players", 0)),
+				int(host.get("max", 8)),
+			]
+		)
+		lan_hosts_list.set_item_metadata(i, host)
+		lan_hosts_list.set_item_tooltip(
+			i, "%s:%d" % [String(host.get("address", "")), int(host.get("port", 7777))]
+		)
+	lan_hosts_list.select(0)
+	_on_lan_host_selected(0)
+	if lan_panel.visible:
+		_refresh_lan()
+
+
+func _on_lan_host_selected(index: int) -> void:
+	if index < 0 or index >= _lan_host_entries.size():
+		_lan_selected_host = {}
+		return
+	_lan_selected_host = _lan_host_entries[index]
+	if not lan_ip_edit.has_focus():
+		lan_ip_edit.text = String(_lan_selected_host.get("address", ""))

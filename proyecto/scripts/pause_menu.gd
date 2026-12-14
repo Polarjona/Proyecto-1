@@ -8,6 +8,8 @@ var _pending_action: String = ""
 
 @onready var resume_button: Button = $PanelContainer/VBoxContainer/ResumeButton
 
+@onready var paused_label: Label = $PanelContainer/VBoxContainer/PausedLabel
+
 @onready var checkpoint_button: Button = $PanelContainer/VBoxContainer/CheckpointButton
 
 @onready var restart_button: Button = $PanelContainer/VBoxContainer/RestartButton
@@ -40,6 +42,8 @@ func _connect_buttons() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# PROCESS_MODE_ALWAYS: receives input even while the tree is paused.
 	if event.is_action_pressed("restart"):
+		if GameSession.is_lan():
+			return
 		if visible or get_tree().paused or settings_menu.visible:
 			return
 		if _tutorial_is_open():
@@ -88,20 +92,30 @@ func _on_settings_pressed() -> void:
 
 func _on_main_menu_pressed() -> void:
 	AudioManager.play_sfx("ui", 0.05)
-	_ask_confirm("menu", "Volver al menú", "Se perderá la carrera actual.")
+	if GameSession.is_lan():
+		_ask_confirm("menu", "Salir de la sala", "Se perderá la carrera actual.")
+	else:
+		_ask_confirm("menu", "Volver al menú", "Se perderá la carrera actual.")
 
 
 func show_menu() -> void:
 	if visible:
 		return
+	# En LAN no se pausa la partida: el título lo dice para no engañar.
+	paused_label.text = tr("MENÚ") if GameSession.is_lan() else tr("PAUSA")
 	# Sin checkpoints (Lava Vortex) el botón no puede hacer nada: se oculta en
 	# vez de dejar un botón muerto.
 	var manager := get_tree().get_first_node_in_group("race_manager")
 	var can_checkpoint := _checkpoint_available(manager)
-	checkpoint_button.visible = can_checkpoint
+	checkpoint_button.visible = can_checkpoint and not GameSession.is_lan()
 	checkpoint_button.disabled = not can_checkpoint
+	# En LAN no se reinicia la carrera en solitario: desincronizaría la sala.
+	restart_button.visible = not GameSession.is_lan()
+	main_menu_button.text = tr("SALIR DE LA SALA") if GameSession.is_lan() else tr("MENÚ PRINCIPAL")
 	show()
-	get_tree().paused = true
+	# Pausar el árbol en LAN congelaría solo a este equipo; la partida sigue en
+	# la red y el cronómetro local debe seguir corriendo.
+	get_tree().paused = not GameSession.is_lan()
 	# Con la pausa el cursor vuelve a verse para poder pulsar los botones.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resume_button.grab_focus()
@@ -130,6 +144,9 @@ func _restart_run() -> void:
 func _go_to_menu() -> void:
 	# El menú se maneja con el cursor: se suelta antes de cambiar de escena.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if GameSession.is_lan():
+		LanSession.leave_and_return()
+		return
 	GameSession.reset()
 	TransitionManager.change_scene("res://scenes/menu/main_menu.tscn")
 

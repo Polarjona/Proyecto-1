@@ -75,7 +75,9 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var belt := direction * force
-	for body in _bodies:
+	# Solapamientos reales de este frame: un bot rescatado encima de la cinta
+	# no siempre genera `body_entered` y se quedaba sin el empuje.
+	for body in get_overlapping_bodies():
 		if not is_instance_valid(body):
 			continue
 		if body.has_method("add_belt_velocity"):

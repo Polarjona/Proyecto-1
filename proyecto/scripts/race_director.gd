@@ -149,6 +149,9 @@ func _spawn_bots() -> void:
 		# rescataban en bucle y no avanzaban nunca. Con agua manda el fondo del
 		# túnel, que es donde de verdad se ha caído.
 		bot.set("respawn_below_y", _bot_respawn_floor())
+		# En la final de lava no hay checkpoints: el bot que cae se hunde.
+		if _survivor_rule:
+			bot.set("checkpoint_respawn", false)
 		# Nombre fijo: el HUD y la cámara del espectador lo usan para decir a
 		# quién se está siguiendo (Bot1 … Bot23).
 		bot.name = "Bot%d" % (i + 1)
