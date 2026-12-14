@@ -18,19 +18,14 @@ La última pasada añade los circuitos temáticos nuevos: el **glaciar** (hielo 
 
 ## Cómo ejecutar
 
-1. Abre Godot 4.7.2 e importa la carpeta `proyecto/` (el archivo `project.godot`).
-2. Pulsa **Play (F5)**.
+Descarga el ejecutable de tu sistema y ábrelo. Es un único archivo autocontenido: no hay instalador ni dependencias.
 
-## Generar un ejecutable
+| Plataforma | Descarga |
+| --- | --- |
+| **Windows** | [TumbleRush.exe](https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/windows/TumbleRush.exe) |
+| **Linux** | [TumbleRush.x86_64](https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/linux/TumbleRush.x86_64) |
 
-El proyecto incluye `proyecto/export_presets.cfg` con presets de _release_ para **Linux** y **Windows** (x86_64), ambos con el PCK incrustado, así que cada build es **un único archivo autocontenido**. Requiere las _export templates_ de Godot 4.7.2 instaladas.
-
-```bash
-godot --headless --path proyecto --export-release "Linux" exports/linux/TumbleRush.x86_64
-godot --headless --path proyecto --export-release "Windows Desktop" exports/windows/TumbleRush.exe
-```
-
-Los artefactos quedan en `proyecto/exports/`, versionados con **Git LFS** para no superar el límite de 100 MB por archivo de GitHub.
+En Linux, si el archivo no arranca, dale permiso de ejecución: `chmod +x TumbleRush.x86_64`.
 
 ## Controles
 
