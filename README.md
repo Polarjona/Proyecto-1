@@ -1,11 +1,11 @@
 <p align="center">
-  <a href="https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4">
+  <a href="https://github.com/Polarjona/Proyecto-1/raw/main/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4">
     <img src="proyecto/exports/trailer/TumbleRush_thumbnail_1280x720.png" alt="Ver el trailer de Tumble Rush" width="100%">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4"><b>▶ Ver el trailer (42 s · 1080p · con audio)</b></a>
+  <a href="https://github.com/Polarjona/Proyecto-1/raw/main/proyecto/exports/trailer/TumbleRush_trailer_1080p.mp4"><b>▶ Ver el trailer (42 s · 1080p · con audio)</b></a>
 </p>
 
 # Tumble Rush — Temporada 1
@@ -22,8 +22,8 @@ Descarga el ejecutable de tu sistema y ábrelo. Es un único archivo autoconteni
 
 | Plataforma | Descarga |
 | --- | --- |
-| **Windows** | [TumbleRush.exe](https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/windows/TumbleRush.exe) |
-| **Linux** | [TumbleRush.x86_64](https://github.com/Polarjona/Proyecto-1/raw/pol/proyecto/exports/linux/TumbleRush.x86_64) |
+| **Windows** | [TumbleRush.exe](https://github.com/Polarjona/Proyecto-1/raw/main/proyecto/exports/windows/TumbleRush.exe) |
+| **Linux** | [TumbleRush.x86_64](https://github.com/Polarjona/Proyecto-1/raw/main/proyecto/exports/linux/TumbleRush.x86_64) |
 
 En Linux, si el archivo no arranca, dale permiso de ejecución: `chmod +x TumbleRush.x86_64`.
 
