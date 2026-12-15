@@ -62,10 +62,11 @@ SHOT_ORDER = [
     "12_hero",
 ]
 
-# Fotogramas descartados al principio (muro rojo en lava) y al final (un bot
-# pegado a la cámara en glaciar y abisal).
-SHOT_TRIM = {"10_lava": 108}
-SHOT_KEEP = {"08_glacier": 124, "09_abyss": 124}
+# Fotogramas descartados al principio (un bot pegado a la cámara en el barrido
+# y el abisal, y columnas rojas en lava) y al final (un bot pegado a la cámara
+# en glaciar y abisal).
+SHOT_TRIM = {"04_sweeper": 30, "09_abyss": 20, "10_lava": 24}
+SHOT_KEEP = {"04_sweeper": 120, "08_glacier": 124, "09_abyss": 104, "10_lava": 122}
 
 INTRO_FRAMES = 54
 
@@ -222,8 +223,8 @@ def draw_title_block(
               stroke_width=8, stroke_fill=(0, 0, 0, 120), anchor="ls")
     draw.text((x, baseline), title, font=fnt, fill=WHITE, stroke_width=8,
               stroke_fill=INK, anchor="ls")
-    draw_tracked(draw, (x + 2, baseline + 76), subtitle, font(29), (255, 244, 226, 235),
-                 4, INK, 4)
+    draw_tracked(draw, (x + 2, baseline + 76), subtitle, font(31), (255, 244, 226, 235),
+                 4, INK, 3)
 
 
 def title_card(name: str, title: str, subtitle: str, accent, x: int = 120) -> Path:
@@ -244,7 +245,7 @@ def lan_caption() -> Path:
     draw.text((282, 588), "JUEGA CON TUS AMIGOS", font=font(54), fill=WHITE,
               stroke_width=7, stroke_fill=INK, anchor="ls")
     draw_tracked(draw, (284, 648), "CREA UNA SALA O ÚNETE A LA DE TU RED",
-                 font(23), (255, 246, 230, 235), 2, INK, 3)
+                 font(25), (255, 246, 230, 235), 2, INK, 2)
     path = TITLES / "lan.png"
     image.save(path)
     return path
@@ -413,6 +414,8 @@ def main() -> int:
     sfx_plan = [
         ("countdown.wav", clips["03_grid"]["start"] + 4, -7.0),
         ("impact.wav", clips["05_pendulum"]["start"] + 55, -8.0),
+        ("whoosh.wav", clips["06_spin"]["start"] - 2, -13.0),
+        ("whoosh.wav", clips["07_crumble"]["start"] - 2, -14.0),
         ("whoosh.wav", clips["08_glacier"]["start"] - 2, -12.0),
         ("wind.wav", clips["09_abyss"]["start"], -20.0),
         ("whoosh.wav", clips["10_lava"]["start"] - 2, -12.0),
@@ -454,20 +457,44 @@ def main() -> int:
             102,
         ),
         (
+            "pivot",
+            "PIVOT PUSH",
+            "ESQUIVA Y SALTA · 368 M · 9 CHECKPOINTS",
+            (255, 210, 63, 255),
+            clips["05_pendulum"]["start"] + 10,
+            102,
+        ),
+        (
+            "spin",
+            "SPIN GO ROUND",
+            "GIRA Y NO CAIGAS · 339 M · 10 CHECKPOINTS",
+            (255, 122, 184, 255),
+            clips["06_spin"]["start"] + 8,
+            102,
+        ),
+        (
+            "glacier",
+            "GLACIER GALLOP",
+            "HIELO Y PINCHOS · 367 M · 9 CHECKPOINTS",
+            (180, 236, 255, 255),
+            clips["08_glacier"]["start"] + 8,
+            102,
+        ),
+        (
             "abyss",
             "ABYSS RUN",
-            "NADA Y BUCEA",
+            "NADA Y BUCEA · 428 M · 6 CHECKPOINTS",
             (143, 240, 255, 255),
-            clips["09_abyss"]["start"] + 10,
-            96,
+            clips["09_abyss"]["start"] + 8,
+            88,
         ),
         (
             "lava",
             "LAVA VORTEX",
-            "LA LAVA SUBE",
+            "LA LAVA SUBE · 510 M · 0 CHECKPOINTS",
             (255, 176, 87, 255),
             clips["10_lava"]["start"] + 8,
-            60,
+            98,
         ),
     ]
     for name, title, subtitle, accent, start, length in cards:
@@ -494,18 +521,24 @@ def main() -> int:
         fade(lan_text, lan_start + 10, lan_start + 10 + 96, fade_in=8, fade_out=6)
 
     title_start = hero_start + 36
-    hero_title = overlay(hero_card(), "V3", title_start, end_frame - title_start - 4)
+    hero_title = overlay(hero_card(), "V3", title_start, end_frame - title_start)
     if hero_title is not None:
-        fade(hero_title, title_start, end_frame - 4, fade_in=14, fade_out=2)
+        # El titulo se apaga a la vez que el fundido a negro del plano héroe.
+        fade(hero_title, title_start, end_frame, fade_in=14, fade_out=18)
 
-    # 5. Fundido de entrada y salida a negro.
+    # 5. Fundido de entrada y salida a negro, y disolvencia del panel LAN al
+    # plano del corredor.
     exec_cmd(
         "sequence.applyVideoTransition",
         {"clip": clips[SHOT_ORDER[0]]["clip"], "effect": "dip_to_black", "frames": 14, "edge": "in"},
     )
     exec_cmd(
         "sequence.applyVideoTransition",
-        {"clip": clips["12_hero"]["clip"], "effect": "dip_to_black", "frames": 22, "edge": "out"},
+        {"clip": clips["12_hero"]["clip"], "effect": "cross_dissolve", "frames": 8, "edge": "in"},
+    )
+    exec_cmd(
+        "sequence.applyVideoTransition",
+        {"clip": clips["12_hero"]["clip"], "effect": "dip_to_black", "frames": 18, "edge": "out"},
     )
 
     # 6. Exportacion.

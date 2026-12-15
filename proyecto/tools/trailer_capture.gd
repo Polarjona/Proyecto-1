@@ -28,7 +28,7 @@ const SHOT_FRAMES := {
 	"07_crumble": 120,
 	"08_glacier": 150,
 	"09_abyss": 150,
-	"10_lava": 180,
+	"10_lava": 150,
 	"11_lan": 110,
 	"12_hero": 150,
 }
@@ -98,7 +98,7 @@ func _run() -> void:
 	if _wants("05"):
 		await _shot_gate("05_pendulum", 1, "pendulums", Vector3(3.0, 1.2, 7.0))
 	if _wants("06"):
-		await _shot_action("06_spin", 2, ["spinningplatform", "spinarena"], "", 300, Vector3(8.0, 5.0, 8.0))
+		await _shot_follow("06_spin", 2, ["spinarena"], "", 300, Vector3(4.6, 2.3, 4.6), 3.2)
 	if _wants("07"):
 		await _shot_gate("07_crumble", 2, "crumble_tiles", Vector3(0.8, 2.4, 4.5))
 	if _wants("08"):
@@ -106,7 +106,10 @@ func _run() -> void:
 	if _wants("09"):
 		await _shot_follow("09_abyss", 4, ["jellyfish", "boostring"], "", 300, Vector3(2.8, 0.5, 2.8), 2.5)
 	if _wants("10"):
-		await _shot_action("10_lava", 5, ["geyser", "magma", "meteor"], "lava_geysers", 240, Vector3(7.0, 4.0, 7.0))
+		await _shot_follow(
+			"10_lava", 5, ["geyser", "magma", "meteor"], "lava_geysers", 240,
+			Vector3(4.6, 2.2, 4.6), 3.2
+		)
 	if _wants("11"):
 		await _shot_lan()
 	if _wants("12"):
@@ -166,7 +169,7 @@ func _shot_lan() -> void:
 
 
 ## Plano héroe de cierre: el corredor en la peana, cámara baja que se acerca y
-## cambio de skin cada 25 frames para enseñar varios personajes.
+## cambio de skin cada 22 frames para enseñar varios personajes.
 func _shot_hero() -> void:
 	await _show_scene(MENU_SCENE)
 	await _frames(20)
@@ -185,8 +188,8 @@ func _shot_hero() -> void:
 		var t := _ease(float(i) / float(total - 1))
 		var angle := lerpf(-0.55, 0.15, t)
 		var radius := lerpf(6.2, 4.3, t)
-		if i % 25 == 0 and stage != null and skins.size() > i / 25:
-			var swapped: Node3D = menu.call("_swap_model", stage, model, skins[i / 25], "LobbyModel")
+		if i % 22 == 0 and stage != null and skins.size() > i / 22:
+			var swapped: Node3D = menu.call("_swap_model", stage, model, skins[i / 22], "LobbyModel")
 			if swapped != null:
 				model = swapped
 		if model != null:
@@ -500,41 +503,6 @@ func _bot_near(target: Node3D) -> Node3D:
 			best_distance = distance
 			best = bot
 	return best
-
-
-## Plano de acción: espera a que los bots lleguen al obstáculo y orbita cerca.
-func _shot_action(
-	shot_name: String, round_index: int, keywords: Array, group: String, warm: int, offset: Vector3
-) -> void:
-	await _load_level(round_index)
-	_set_hud_visible(false)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var cam := _new_camera()
-	await _frames(warm)
-	var target := _pick_target(keywords, group, 34.0)
-	if target == null:
-		push_warning("%s: sin objetivo, se omite el plano" % shot_name)
-		_free_camera(cam)
-		return
-	var focus := target.global_position + Vector3(0.0, 1.0, 0.0)
-	_begin(shot_name)
-	var total := int(SHOT_FRAMES.get(shot_name, 120))
-	var spin := 0.34 if offset.length() > 5.0 else 0.22
-	for i in total:
-		var t := _ease(float(i) / float(total - 1))
-		var moved := offset.rotated(Vector3.UP, -spin * t)
-		cam.global_position = focus + moved
-		cam.look_at(focus, Vector3.UP)
-		await _save_frame()
-	_report.append(
-		{
-			"shot": shot_name,
-			"frames": total,
-			"target": String(target.name),
-			"pos": _xyz(target.global_position),
-		}
-	)
-	_free_camera(cam)
 
 
 # --- Utilidades -------------------------------------------------------------

@@ -12,8 +12,8 @@ fuera del repositorio, pensado para la ficha del proyecto.
 | `proyecto/exports/trailer/audio/trailer_bed.mp3` | Música del trailer ya recortada y con fundidos. |
 | `proyecto/exports/trailer/audio/victory_close.mp3` | Sting de victoria de 5 s para el cierre. |
 
-`proyecto/exports/` está en `.gitignore`, así que el vídeo no se versiona. El
-guion y las herramientas sí.
+El vídeo viaja por Git LFS. El README enlaza al adjunto `TumbleRush_trailer_1080p.mp4`
+del release v1.0.0: al regenerar el trailer hay que sustituir ese adjunto.
 
 ## Guion
 
@@ -21,19 +21,22 @@ guion y las herramientas sí.
 | --- | --- | --- |
 | 0–1,8 s | Entrada | Negro, línea de acento y «Corre. Cae. Vuelve a levantarte.» con fundido. |
 | 1,8–5,8 s | Parrilla de torneo | Pivot Push, 23 bots en la salida y cuenta atrás. Rótulo: «5 circuitos». |
-| 5,8–10,8 s | Pivot Push | La barra rosa del barrido cruza el cuadro y los bots saltan. Rótulo: «23 rivales». |
-| 10,8–14,8 s | Pivot Push | Los péndulos naranjas oscilan sobre la pasarela y los bots pasan por debajo. |
-| 14,8–18,8 s | Spin Go Round | Plataforma giratoria, losas frágiles y el vacío alrededor. |
-| 18,8–22,8 s | Crumble | Cámara elevada sobre el puente de losas: un bot pisa, las losas caen y queda el hueco. |
-| 22,8–26,9 s | Glacier Gallop | Muros de témpano con pinchos, arcos de hielo y el puente de placas. |
-| 26,9–31,1 s | Abyss Run | Cámara sumergida: medusa, aro de impulso y bots nadando. Rótulo: «Abyss Run». |
-| 31,1–33,5 s | Lava Vortex | Espiral de lava, géiseres y meteoros. Rótulo: «Lava Vortex». |
+| 5,8–9,8 s | Pivot Push | La barra rosa del barrido cruza el cuadro y los bots saltan. Rótulo: «23 rivales». |
+| 9,8–13,8 s | Pivot Push | Los péndulos naranjas oscilan sobre la pasarela y los bots pasan por debajo. Rótulo: «Pivot Push», con 368 m y 9 checkpoints. |
+| 13,8–17,8 s | Spin Go Round | Cámara pegada a dos bots que esquivan las barras giratorias rosa y amarilla. Rótulo: «Spin Go Round», con 339 m y 10 checkpoints. |
+| 17,8–21,8 s | Spin Go Round | Crumble: cámara elevada sobre el puente de losas; un bot pisa, las losas caen y queda el hueco. Sin rótulo. |
+| 21,8–25,9 s | Glacier Gallop | Bots corriendo por el hielo entre muros de témpano y pinchos. Rótulo: «Glacier Gallop», con 367 m y 9 checkpoints. |
+| 25,9–29,4 s | Abyss Run | Cámara sumergida: medusa, aro de impulso y bots nadando. Rótulo: «Abyss Run», con 428 m y 6 checkpoints. |
+| 29,4–33,5 s | Lava Vortex | Cámara pegada a los bots: el géiser estalla a su paso y una barra rosa cruza el puente. Rótulo: «Lava Vortex», con 510 m y 0 checkpoints. |
 | 33,5–37,1 s | Multijugador LAN | Panel LAN con una sala real de cuatro jugadores, la IP del anfitrión y «Iniciar torneo», con zoom lento y la leyenda «Juega con tus amigos». |
-| 37,1–42,1 s | Cierre | Plano héroe del corredor en la peana: la cámara se acerca, cambia de skin cada 25 frames y entra el título «Tumble Rush» sobre un sting de victoria; fundido a negro. |
+| 37,1–42,1 s | Cierre | Plano héroe del corredor en la peana: la cámara se acerca, cambia de skin cada 22 frames y entra el título «Tumble Rush» sobre un sting de victoria; fundido a negro. |
 
 La entrada de texto va sobre negro y da paso directo a la parrilla, sin lobby ni
-panel de personajes. En el cierre se ven seis skins: Chef, Cowboy, Ninja,
-Pirata, Vikingo y Caballero. Un viñeteado suave cubre todo el vídeo.
+panel de personajes. Cada circuito lleva su rótulo con la distancia y los
+checkpoints, en el mismo formato que la presentación. En el cierre se ven seis
+skins: Chef, Cowboy, Ninja, Pirata, Vikingo y Caballero. El panel LAN se disuelve
+en el plano del corredor y el título se apaga a la vez que el fundido final. Un
+viñeteado suave cubre todo el vídeo.
 
 ## Herramientas
 
@@ -56,7 +59,7 @@ Pirata, Vikingo y Caballero. Un viñeteado suave cubre todo el vídeo.
 - El cierre lleva un sting de `audio/music/victory.mp3` (5 s, fundido final),
   a −12 dB. El panel de resultados ya no está en el vídeo, así que la victoria
   suena bajo el plano del corredor.
-- SFX del juego en A3: cuenta atrás, impacto, viento, cuatro `whoosh` y meta,
+- SFX del juego en A3: cuenta atrás, impacto, viento, seis `whoosh` y meta,
   con ganancias de −7 a −20 dB.
 
 ## Regenerar
@@ -114,16 +117,19 @@ El script:
    30 fps.
 2. Pone la entrada de texto sobre negro y, después, las diez secuencias de
    imágenes seguidas en V1, con el plano LAN y el héroe al final.
-3. Recorta los planos que salen tapados: 108 frames al inicio de la lava (un
-   muro rojo) y deja 124 frames de glaciar y abisal (un bot pegado a cámara).
+3. Recorta los planos que salen tapados: 30 frames al inicio del barrido, 20 al
+   inicio del abisal y 24 al inicio de la lava (un muro rojo); deja 120 frames de
+   barrido, 124 de glaciar, 104 de abisal y 122 de lava.
    Renumera las secuencias en `%TEMP%\tumble_trailer\trim`.
 4. Monta el audio: `trailer_bed.mp3` de principio a fin, el sting de victoria en
    A2 y los SFX en A3. Si falta la pista, usa `audio/music/menu_theme.wav` como
    reserva.
 5. Dibuja el viñeteado (V2) y los rótulos (V3), y el título del cierre, y los
-   funde con keyframes de opacidad. El panel LAN lleva un zoom lento y la
-   leyenda «Juega con tus amigos» en su hueco libre.
-6. Funde desde negro al empezar y a negro al final.
+   funde con keyframes de opacidad. Cada circuito lleva su rótulo con distancia
+   y checkpoints. El panel LAN lleva un zoom lento y la leyenda «Juega con tus
+   amigos» en su hueco libre.
+6. Funde desde negro al empezar y a negro al final, disuelve el panel LAN en el
+   plano del corredor y apaga el título a la vez que el fundido final.
 7. Exporta a `exports/trailer/TumbleRush_trailer_1080p.mp4` y genera la
    miniatura con PhotoCraft.
 
@@ -153,14 +159,15 @@ Para mirar un fotograma del montaje:
   invitados headless en localhost, con nombres y personajes distintos. La peana
   del escaparate se oculta para que no asome por debajo del panel.
 - El cierre es el escenario 3D del menú a pantalla completa, sin interfaz: la
-  cámara se acerca y el modelo se cambia con `_swap_model` del menú cada 25
+  cámara se acerca y el modelo se cambia con `_swap_model` del menú cada 22
   frames. Así se ven seis personajes aunque no estén desbloqueados, porque el
   escaparate solo pinta modelos.
 - El logotipo del banner se usa solo para la miniatura; en el vídeo el cierre es
   tipográfico.
 - El barrido se captura siguiendo a un bot a la altura de un corredor, con la
   barra de frente. Péndulos y crumble usan una cámara fija delante del
-  obstáculo y esperan a que los bots lo crucen.
+  obstáculo y esperan a que los bots lo crucen; spin, glaciar, abisal y lava
+  siguen a un bot junto al obstáculo.
 - El juego no se toca: la captura oculta el HUD con `SubViewport` y un perfil
   aparte.
 - Los fundidos de los rótulos usan el efecto `opacity` con
